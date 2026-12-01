@@ -10,13 +10,13 @@ tags: [projektvision, roadmap, portfolio]
 ## Ziel
 
 Eine begehbare 2D-Pixel-Insel im Browser als Portfolio: Jedes Projekt ist ein Haus, eine Spielfigur läuft hin, dann
-öffnet sich eine Karte mit dem Projekt. Stimmung angelehnt an gemütliche Farmspiele wie Stardew Valley, aber mit
+zeigt ein Schild das Projekt, und im Haus stehen die ausführlichen Angaben. Stimmung angelehnt an gemütliche Farmspiele wie Stardew Valley, aber mit
 eigenen Grafiken.
 
 - **Ergebnis:** Hilft Besuchern, in wenigen Minuten zu sehen, was ich gebaut habe und wie ich mit KI arbeite,
   erkennbar an Rückmeldungen statt Messung: Personalverantwortliche oder Bekannte sprechen ein Projekt von der Insel
-  an, und bei einem Test mit 2–3 Bekannten finden alle innerhalb von 2 Minuten die erste Projektkarte. Vorsicht: Eine verspielte Seite darf nicht schwer zu
-  bedienen oder langsam sein, sonst gehen Besucher vor der ersten Projektkarte.
+  an, und bei einem Test mit 2–3 Bekannten finden alle innerhalb von 2 Minuten das erste Hausinnere. Vorsicht: Eine verspielte Seite darf nicht schwer zu
+  bedienen oder langsam sein, sonst gehen Besucher vor dem ersten Hausinneren.
 - **Für wen:** Wer sich meine Projekte ansehen will, und Personalverantwortliche bei einer Bewerbung, die den Link
   im Lebenslauf anklicken, oft am Laptop, manchmal am Handy.
 - **Heute ohne App:** Die Projekte sind nur auf GitHub zu sehen. GitHub zeigt Code und Verlauf gut, erklärt aber
@@ -79,7 +79,7 @@ abgeschlossen (Regel „Phasenwechsel“ in der globalen `CLAUDE.md`).
   Projektvision mit `/grill-with-docs` geschärft, Phasen 1 bis 3 geplant
   und eine leere Phaser-Szene läuft unter einer kostenlosen Adresse `….workers.dev`
 - [ ] **Phase 1 – Durchstich:** kleine Pixel-Welt, Spielfigur läuft, 3 Projekthäuser (`quiz-poker`, `musik-app`,
-  `tages-dashboard`, die öffentlichen Repos) mit Projektkarte, Textliste als Ausweg. Grafiken aus einem freien
+  `tages-dashboard`, die öffentlichen Repos) mit Schild und Hausinnerem, Textliste als Ausweg. Grafiken aus einem freien
   CC0-Paket. Nur Deutsch. Am Handy erscheint statt der Insel die Textliste. Fertig, wenn online und am Laptop im
   Browser bedienbar.
 - [ ] **Phase 2 – Ganze Insel:** alle Projekte als Häuser mit echten Inhalten aus ihren Repos, Über mich, Kontakt.
@@ -94,6 +94,41 @@ abgeschlossen (Regel „Phasenwechsel“ in der globalen `CLAUDE.md`).
 
 Nebenaufgabe ab dem Ende von Phase 2: die Grafiken des CC0-Pakets schrittweise durch eigene ersetzen, zuerst die
 Häuser ([[projects/portfolio/docs/adr/0002-grafiken-cc0-dann-eigene|ADR 0002]]).
+
+## Aufbau der Insel
+
+Festgelegt bei der Befragung zu Phase 1 am 2026-12-01.
+
+- **Grundriss:** Vom Steg oben in der Mitte führt ein Weg in den Park in der Mitte. Ein Rundweg um den Park verbindet
+  die Häuser in den vier Ecken. Die Häuser stehen weit in den Ecken, der Park ist rund mit einem Teich (Mock
+  `docs/mocks/2026-12-01-insel-schild-hausinneres.html`, Variante A). Die Insel passt auf einen Bildschirm
+  (30 × 17 Kacheln, ganzzahlig vergrößert).
+- **Häuser:** Jedes Haus hat ein Hausthema passend zum Projekt: `quiz-poker` Spielsalon, `musik-app` Musikhaus,
+  `tages-dashboard` Nachrichtenzentrum, später z. B. `claude-ecosystem` Werkstatt. In Phase 1 zeigt sich das Thema
+  über Dinge aus dem Grafikpaket am Haus. Oben links `musik-app`, oben rechts `tages-dashboard`, unten links
+  `quiz-poker`, unten rechts eine Baustelle.
+- **Spielfigur:** „Boy“ aus Ninja Adventure.
+- **Schild:** Vor jedem Haus, ausklappbar mit Leertaste oder Enter davor oder per Mausklick. Schließen mit `Esc`,
+  Leertaste oder X.
+- **Hausinneres:** Die Spielfigur geht durch die Tür hinein. Ein Mausklick auf die Tür setzt sie vor die Tür, die Tür
+  geht auf, sie läuft hinein. Raus geht es durch die Tür des Raums oder mit `Esc`, danach steht sie vor dem Haus. Neben
+  dem Raum (rechts) liegt ein Buch mit allen Angaben, damit es schnell geht. Es blättert seitenweise, eine
+  Doppelseite je Station, mit `Q`/`E` oder per Klick auf ein Lesezeichen. Die erste Seite zeigt Name, Satz, Bild,
+  Inhaltsverzeichnis und direkte Links für Eilige (Mock `docs/mocks/2026-12-01-hausinneres.html`, Variante 1). Im
+  Raum stehen Stationen, je eine für einen Abschnitt des Buchs: Regal = Was es kann, Werkbank = Stack,
+  Schreibtisch = Wie es mit KI entstand, Bilderrahmen = Bild, Briefkasten = Links. Steht die Spielfigur davor, schlägt
+  das Buch diesen Abschnitt auf. In Phase 1 ein Raum mit diesen fünf Stationen für alle Häuser, ab Phase 2 eigene
+  Gegenstände je Projekt.
+- **Projekttexte:** Entwürfe aus den READMEs im Mock, der Entwickler prüft sie vor dem Livegang. `tages-dashboard`
+  bekommt nur den Repo-Link und „Live-Seite privat (mit Anmeldung)“.
+- **Steuerung am Laptop:** Pfeiltasten und WASD. Oben ein Hinweis mit den Tasten als kleine Bilder und ein Knopf
+  „Alle Projekte als Liste“.
+- **Textliste:** eine normale HTML-Seite mit denselben ausführlichen Angaben wie im Hausinneren, aus einer gemeinsamen
+  Datei. Geräte ohne Maus oder Touchpad (`pointer: coarse`) sehen statt der Insel die Textliste. Unter der Textliste
+  steht die Namensnennung des Grafikpakets mit Link.
+- **Karte:** im Editor Tiled gezeichnet und als JSON-Datei in Phaser geladen.
+- **Schrift:** Fließtext in normaler Schrift. Überschriften und Projektnamen in einer Pixelschrift des Pakets nur,
+  wenn deren kleines „i“ sauber aussieht (bei `NormalFont.ttf` sieht es aus wie „ı“), sonst in normaler Schrift.
 
 ## Stolpersteine
 
@@ -110,7 +145,12 @@ Häuser ([[projects/portfolio/docs/adr/0002-grafiken-cc0-dann-eigene|ADR 0002]])
   wenn Phase 3 beginnt.
 - Parkplatz: Bekommen private Projekte ein Haus (mit Beschreibung und Bildern, ohne Code-Link), und wird
   `claude-ecosystem` ein eigenes Gebäude? Was davon darf öffentlich sein? Wieder aufgreifen, wenn Phase 2 beginnt.
-- Parkplatz: Was steht auf einer Projektkarte? Wieder aufgreifen beim Mock der Projektkarte in Phase 1.
+- Parkplatz: Was steht auf dem Schild und im Hausinneren? Wieder aufgreifen beim Mock von Schild und Hausinnerem in
+  Phase 1.
+- Parkplatz: Das Hausinnere hat Gegenstände, die symbolisch für Tools oder Ähnliches des Projekts stehen. Wieder
+  aufgreifen, wenn Phase 2 beginnt.
+- Parkplatz: Reicht ein Bildschirm für alle Häuser, oder braucht die Insel eine Kamera, die der Spielfigur folgt?
+  Wieder aufgreifen, wenn Phase 2 beginnt.
 - Parkplatz: Soll man auch am Handy mit der Spielfigur laufen (durch Antippen eines Ziels)? Wieder aufgreifen,
   wenn Phase 4 abgeschlossen ist.
 - Parkplatz: Technik des Inselbewohners (KI-Anbieter, Embedding-Modell, Schutz gegen Prompt Injection, Tageslimit,
