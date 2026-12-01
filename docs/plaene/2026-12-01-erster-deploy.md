@@ -1,6 +1,6 @@
 ---
 titel: "Plan: Erster Deploy (Rest von Phase 0)"
-status: aktiv
+status: abgeschlossen
 erstellt: 2026-12-01
 tags: [plan, deploy, cloudflare, phase-0]
 ---
