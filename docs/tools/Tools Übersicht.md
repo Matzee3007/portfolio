@@ -24,7 +24,7 @@ alle benutzten Befehle, Fehler.
 | Phaser | 2026-12-01 | Game-Engine für die Pixel-Welt im Browser |
 | Vite und TypeScript | 2026-12-01 | baut die Seite und startet sie lokal |
 | Vitest, ESLint und Prettier | 2026-12-01 | Tests, Code prüfen, Code formatieren |
-| Cloudflare Workers (wrangler) | 2026-12-01 | Hosting der fertigen Seite |
+| [[Cloudflare Workers]] (wrangler) | 2026-12-01 | Hosting der fertigen Seite |
 
 ## Geplant
 
