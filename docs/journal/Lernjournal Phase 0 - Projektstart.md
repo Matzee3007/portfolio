@@ -51,10 +51,10 @@ der Wunsch dazu, die Welt wie ein gemütliches Farmspiel begehbar zu machen.
 | Bauen | „Phasen 1 bis 3 geplant“ heißt: Roadmap mit „Fertig, wenn“; Umsetzungspläne entstehen je Phase | sonst plant man Dinge, die sich bis dahin ändern | Entwickler (mit dem Plan bestätigt) |
 | Betrieb | Konto-Subdomain heißt `matzee3007`, nicht mehr `quiz-poker` | gilt für alle Projekte im Konto; `portfolio.quiz-poker…` klang nach quiz-poker | Entwickler |
 | Betrieb | quiz-poker sofort nach der Umbenennung umstellen und deployen | `BETTER_AUTH_URL` und die Herkunftsprüfung lehnen sonst Anfragen ab | Entwickler |
-| Bauen | Änderungen im Ecosystem in einem Git-Worktree im Scratchpad statt Branchwechsel | dort war ein fremder Branch mit nicht committeten Änderungen ausgecheckt | ungefragt |
-| Bauen | `ADRESSE` in `scripts/datenbank.ts` von quiz-poker nur ersetzt, nicht aus `BETTER_AUTH_URL` gelesen | kleinste Änderung; Lesen aus der Konfiguration wäre ein Umbau | ungefragt |
-| Prüfen | Titel der Seite in zwei Teilen prüfen (`<title>Matthias`, `Projekt-Insel</title>`) | Prüfung mit Gedankenstrich fand nichts, Ursache ungeklärt | ungefragt |
-| Prüfen | Rezept im Ecosystem bleibt beim Stand `e60ff42` (Review-Fund nicht übernommen) | danach änderte sich nur Doku, keine Datei des Rezepts | ungefragt |
+| Bauen | Änderungen im Ecosystem in einem Git-Worktree im Scratchpad statt Branchwechsel | dort war ein fremder Branch mit nicht committeten Änderungen ausgecheckt | Entwickler |
+| Bauen | `ADRESSE` in `scripts/datenbank.ts` von quiz-poker nur ersetzt, nicht aus `BETTER_AUTH_URL` gelesen | kleinste Änderung; Lesen aus der Konfiguration wäre ein Umbau | Entwickler |
+| Prüfen | Titel der Seite in zwei Teilen prüfen (`<title>Matthias`, `Projekt-Insel</title>`) | Prüfung mit Gedankenstrich fand nichts, Ursache ungeklärt | Entwickler |
+| Prüfen | Rezept im Ecosystem bleibt beim Stand `e60ff42` (Review-Fund nicht übernommen) | danach änderte sich nur Doku, keine Datei des Rezepts | Entwickler |
 
 ## Befehle: Einrichtung
 
