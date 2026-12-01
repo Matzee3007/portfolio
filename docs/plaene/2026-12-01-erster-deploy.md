@@ -131,10 +131,10 @@ git commit -m "Deploy to workers.dev and document Cloudflare Workers"
   TypeScript 6.0, Vitest 5.1, wrangler 4.170)
 - Liefert: Rezept, mit dem `/projekt-starten` das nächste Phaser-Projekt aufsetzt
 
-- [ ] **Schritt 1: Rezept schreiben**, im Ecosystem auf einem eigenen Branch `docs/stack-phaser-cloudflare`. Den Satz
+- [x] **Schritt 1: Rezept schreiben**, im Ecosystem auf einem eigenen Branch `docs/stack-phaser-cloudflare`. Den Satz
   „Noch nie gelaufen sind eine echte Veröffentlichung“ im Svelte-Rezept nicht anfassen: Er gehört zu quiz-poker.
 
-- [ ] **Schritt 2: Prüfen, dass die genannten Dateien im Commit existieren**
+- [x] **Schritt 2: Prüfen, dass die genannten Dateien im Commit existieren**
 
 ```bash
 git -C ~/claude-ecosystem/projects/portfolio archive <commit> index.html src wrangler.jsonc package.json | tar -t
@@ -142,7 +142,7 @@ git -C ~/claude-ecosystem/projects/portfolio archive <commit> index.html src wra
 
 Erwartet: alle im Rezept genannten Pfade erscheinen, kein Fehler.
 
-- [ ] **Schritt 3: Prüfen und committen**, mit den Prüfbefehlen des Ecosystems (`bash checks.sh` im Wurzelordner
+- [x] **Schritt 3: Prüfen und committen**, mit den Prüfbefehlen des Ecosystems (`bash checks.sh` im Wurzelordner
   des Ecosystems, falls vorhanden), dann `git commit -m "Add Phaser with Cloudflare stack recipe"` und eigener PR.
 
 ## Danach: Phase 0 abschließen
