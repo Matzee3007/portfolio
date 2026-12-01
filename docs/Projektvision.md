@@ -145,8 +145,6 @@ Festgelegt bei der Befragung zu Phase 1 am 2026-12-01.
   wenn Phase 3 beginnt.
 - Parkplatz: Bekommen private Projekte ein Haus (mit Beschreibung und Bildern, ohne Code-Link), und wird
   `claude-ecosystem` ein eigenes Gebäude? Was davon darf öffentlich sein? Wieder aufgreifen, wenn Phase 2 beginnt.
-- Parkplatz: Was steht auf dem Schild und im Hausinneren? Wieder aufgreifen beim Mock von Schild und Hausinnerem in
-  Phase 1.
 - Parkplatz: Das Hausinnere hat Gegenstände, die symbolisch für Tools oder Ähnliches des Projekts stehen. Wieder
   aufgreifen, wenn Phase 2 beginnt.
 - Parkplatz: Reicht ein Bildschirm für alle Häuser, oder braucht die Insel eine Kamera, die der Spielfigur folgt?
