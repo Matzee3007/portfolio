@@ -75,7 +75,7 @@ Begründung und Alternativen: [[projects/portfolio/docs/adr/0001-stack|ADR 0001]
 Jede Phase endet mit etwas, das läuft und getestet ist. Eine fertige Phase wird in derselben Session
 abgeschlossen (Regel „Phasenwechsel“ in der globalen `CLAUDE.md`).
 
-- [ ] **Phase 0 – Fundament:** Repo und `CLAUDE.md` stehen, Stack eingerichtet, erster Test grün,
+- [x] **Phase 0 – Fundament:** Repo und `CLAUDE.md` stehen, Stack eingerichtet, erster Test grün,
   Projektvision mit `/grill-with-docs` geschärft, Phasen 1 bis 3 geplant
   und eine leere Phaser-Szene läuft unter einer kostenlosen Adresse `….workers.dev`
 - [ ] **Phase 1 – Durchstich:** kleine Pixel-Welt, Spielfigur läuft, 3 Projekthäuser (`quiz-poker`, `musik-app`,
