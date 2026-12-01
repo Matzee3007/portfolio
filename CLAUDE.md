@@ -7,8 +7,8 @@ stehen in der globalen `~/.claude/CLAUDE.md` (Repo `claude-ecosystem`, `config/C
 
 ## Projektziel
 
-Eine begehbare 2D-Pixel-Insel im Browser als Portfolio: Jedes Projekt ist ein Haus, eine Figur läuft hin, dann
-öffnet sich eine Projektkarte. Besucher (Interessierte und Personalverantwortliche bei Bewerbungen) sollen staunen
+Eine begehbare 2D-Pixel-Insel im Browser als Portfolio: Jedes Projekt ist ein Haus, eine Figur läuft hin, ein Schild
+nennt das Projekt, im Haus stehen die ausführlichen Angaben. Besucher (Interessierte und Personalverantwortliche bei Bewerbungen) sollen staunen
 und in wenigen Minuten sehen, was ich gebaut habe. Stimmung wie gemütliche Farmspiele, aber eigene Grafiken.
 
 Gleichwertiges Ziel ist das **Lernen**: eine Spielwelt im Browser mit Phaser bauen, dazu Hosting bei Cloudflare

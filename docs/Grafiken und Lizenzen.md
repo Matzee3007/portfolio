@@ -1,0 +1,21 @@
+---
+titel: Grafiken und Lizenzen
+status: aktiv
+erstellt: 2026-12-01
+tags: [grafiken, lizenzen]
+---
+
+# Grafiken und Lizenzen
+
+Jede fremde Grafik der Insel mit Quelle und Lizenz (Architekturprinzip 3, [[projects/portfolio/docs/adr/0002-grafiken-cc0-dann-eigene|ADR 0002]]).
+Gehört zu [[projects/portfolio/docs/Projektvision|Projektvision]].
+
+| Paket | Quelle | Lizenz | Benutzt für |
+|---|---|---|---|
+| Ninja Adventure (Pixel-Boy und AAA) | <https://pixel-boy.itch.io/ninja-adventure-asset-pack>, Beispielprojekt mit einem Teil der Grafiken auf GitHub: <https://github.com/pixel-boy/NinjaAdventure> | CC0 1.0 (Namensnennung nicht nötig, aber erwünscht) | Insel, Häuser, Spielfigur ([[projects/portfolio/docs/adr/0004-grafikpaket-ninja-adventure\|ADR 0004]]) |
+
+Unter der Textliste steht „Grafiken: Ninja Adventure von Pixel-Boy und AAA (CC0)“ mit Link, wie der Autor es sich
+wünscht (entschieden am 2026-12-01).
+
+Im Mock `docs/mocks/2026-12-01-grafikpaket.html` stecken zusätzlich Ausschnitte aus Kenney „Tiny Town“ und
+„Tiny Farm“ (<https://kenney.nl>, CC0 1.0). Auf der Insel werden sie nicht benutzt.
