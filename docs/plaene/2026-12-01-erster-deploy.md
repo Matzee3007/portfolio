@@ -8,7 +8,7 @@ tags: [plan, deploy, cloudflare, phase-0]
 # Plan: Erster Deploy (Rest von Phase 0)
 
 **Ziel:** Die leere Phaser-Startszene läuft öffentlich unter einer kostenlosen Adresse `portfolio.<subdomain>.workers.dev`
-(ergab am 2026-12-01: <https://portfolio.quiz-poker.workers.dev>).
+(ergab am 2026-12-01: <https://portfolio.matzee3007.workers.dev>).
 
 **Vorgehen:** Das Hosting ist schon eingerichtet (`wrangler.jsonc`, Skript `deploy`), aber noch nie echt gelaufen.
 Der Deploy kommt deshalb zuerst, solange die Seite winzig ist. Danach halten wir das erprobte Rezept fest: im
