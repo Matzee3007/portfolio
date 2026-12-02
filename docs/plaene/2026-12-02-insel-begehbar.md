@@ -103,7 +103,7 @@ zugeschnitten auf 352 × 416 ist die Warnung weg. Geprüft mit Chrome ohne Fenst
   liveHinweis: string }` und `const projekte: readonly Projekt[]` (Reihenfolge: quiz-poker, musik-app,
   tages-dashboard).
 
-- [ ] **Schritt 1: Fehlschlagende Tests schreiben**
+- [x] **Schritt 1: Fehlschlagende Tests schreiben**
 
 ```ts
 it("enthält die drei öffentlichen Projekte", () => {
@@ -125,29 +125,29 @@ it("zeigt beim tages-dashboard keine Live-Seite", () => {
 });
 ```
 
-- [ ] **Schritt 2: Tests laufen lassen, sie müssen fehlschlagen**
+- [x] **Schritt 2: Tests laufen lassen, sie müssen fehlschlagen**
 
 `npx vitest run src/projekte.test.ts`
 Erwartet: FAIL, `./projekte` nicht gefunden.
 
-- [ ] **Schritt 3: `projekte` in `src/projekte.ts`**
+- [x] **Schritt 3: `projekte` in `src/projekte.ts`**
 
 Texte aus dem Mock `docs/mocks/2026-12-01-insel-schild-hausinneres.html` übernehmen (Entwürfe aus den READMEs).
 Hausthemen: Spielsalon, Musikhaus, Nachrichtenzentrum. Live-Adressen: `quiz-poker` die aktuelle Adresse, vorher mit
 `/usr/bin/curl -sI` prüfen (`quiz-poker.matzee3007.workers.dev` oder `quiz-poker.quiz-poker.workers.dev`),
 `musik-app` `https://musik-bingo.vercel.app`.
 
-- [ ] **Schritt 4: Tests laufen lassen, sie müssen bestehen**
+- [x] **Schritt 4: Tests laufen lassen, sie müssen bestehen**
 
 `npx vitest run src/projekte.test.ts`
 Erwartet: PASS
 
-- [ ] **Schritt 5: Entwickler gibt die Texte frei**
+- [x] **Schritt 5: Entwickler gibt die Texte frei**
 
 Claude zeigt alle Texte aus `src/projekte.ts` im Chat. Der Entwickler korrigiert oder gibt frei. Ohne Freigabe kein
 Deploy (Aufgabe 3).
 
-- [ ] **Schritt 6: Prüfen und committen**
+- [x] **Schritt 6: Prüfen und committen**
 
 ```bash
 bash checks.sh
@@ -168,7 +168,7 @@ git commit -m "Add project data for the first three houses"
   `textlisteHtml(projekte: readonly Projekt[]): string`. Jeder Projektabschnitt hat die Anker-ID `liste-<id>`
   (z. B. `#liste-quiz-poker`), Aufgabe 7 springt dorthin.
 
-- [ ] **Schritt 1: Fehlschlagende Tests schreiben**
+- [x] **Schritt 1: Fehlschlagende Tests schreiben**
 
 ```ts
 // ansicht.test.ts
@@ -204,23 +204,23 @@ it("nennt das Grafikpaket mit Link", () => {
 });
 ```
 
-- [ ] **Schritt 2: Tests laufen lassen, sie müssen fehlschlagen**
+- [x] **Schritt 2: Tests laufen lassen, sie müssen fehlschlagen**
 
 `npx vitest run src/ansicht.test.ts src/textliste.test.ts`
 Erwartet: FAIL, Module nicht gefunden.
 
-- [ ] **Schritt 3: `ansichtWaehlen` und `textlisteHtml`**
+- [x] **Schritt 3: `ansichtWaehlen` und `textlisteHtml`**
 
 `ansichtWaehlen`: „liste“, wenn `grobZeiger` oder der Hash mit `#liste` beginnt. `textlisteHtml`: Überschrift
 „Alle Projekte“, je Projekt `<section id="liste-<id>">` mit Name, Kurzinfo, Was es kann, Stack, Wie es mit KI
 entstand, Links, darunter die Namensnennung. Alle Texte werden maskiert.
 
-- [ ] **Schritt 4: Tests laufen lassen, sie müssen bestehen**
+- [x] **Schritt 4: Tests laufen lassen, sie müssen bestehen**
 
 `npx vitest run src/ansicht.test.ts src/textliste.test.ts`
 Erwartet: PASS
 
-- [ ] **Schritt 5: `main.ts` und `index.html`**
+- [x] **Schritt 5: `main.ts` und `index.html`**
 
 `index.html` bekommt `<main id="textliste" hidden>`. `main.ts` ruft
 `ansichtWaehlen(matchMedia("(pointer: coarse)").matches, location.hash)` auf. Bei „liste“ füllt es `#textliste`,
@@ -232,7 +232,7 @@ den Hash zurück. `hashchange` schaltet um, ohne die Seite neu zu laden.
 `npm run dev`, dann `/#liste` öffnen: drei Abschnitte, Links gehen in neuem Tab auf. In den Entwicklerwerkzeugen
 Touch einschalten (Gerätemodus) und neu laden: Textliste statt Insel.
 
-- [ ] **Schritt 7: Prüfen und committen**
+- [x] **Schritt 7: Prüfen und committen**
 
 ```bash
 bash checks.sh
@@ -244,7 +244,7 @@ git commit -m "Add text list as fallback view"
 
 **Dateien:** keine neuen.
 
-- [ ] **Schritt 1: Deployen** (erst nach Freigabe der Texte in Aufgabe 1)
+- [x] **Schritt 1: Deployen** (erst nach Freigabe der Texte in Aufgabe 1)
 
 ```bash
 npm run deploy
