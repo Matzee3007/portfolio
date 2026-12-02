@@ -52,6 +52,19 @@ Kontakt).
    - Gegenstände im Hausinneren je Projekt, die symbolisch für seine Tools stehen.
 4. Danach `/plan-schreiben` für Phase 2, dann bauen mit `tdd`.
 
+### Aus dem Ecosystem (2026-12-02): Stack-Pakete und `checks.sh`
+
+Eigener kleiner PR, gern vor dem nächsten Schritt der Phase ([[0032-stack-pakete-als-lokaler-marktplatz|ADR 0032]], Plan [[docs/plaene/2026-12-02-stack-pakete|Stack-Pakete]]).
+
+- [ ] In `.claude/settings.json` die Pakete einschalten (Block `enabledPlugins` anlegen oder ergänzen):
+
+  ```json
+  "enabledPlugins": {
+    "web-ts@ecosystem-stacks": true
+  }
+  ```
+- [ ] Prüfen: neue Session im Projekt starten, eine `.ts`-Datei ändern lassen, die Statusmeldung „Prettier und ESLint prüfen die Datei …“ erscheint.
+
 ## Passende Skills
 
 - `grill-with-docs`: Parkplätze und Inhalt von Phase 2 klären
