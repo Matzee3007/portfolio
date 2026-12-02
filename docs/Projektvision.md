@@ -82,7 +82,8 @@ abgeschlossen (Regel „Phasenwechsel“ in der globalen `CLAUDE.md`).
   `tages-dashboard`, die öffentlichen Repos) mit Schild und Hausinnerem, Textliste als Ausweg. Grafiken aus einem freien
   CC0-Paket. Nur Deutsch. Am Handy erscheint statt der Insel die Textliste. Fertig, wenn online und am Laptop im
   Browser bedienbar.
-- [ ] **Phase 2 – Ganze Insel:** alle Projekte als Häuser mit echten Inhalten aus ihren Repos, Über mich, Kontakt.
+- [ ] **Phase 2 – Ganze Welt:** alle Projekte als Häuser mit echten Inhalten aus ihren Repos (bald 7–10 Projekte),
+  `claude-ecosystem` als Werkstatt, Kontakt. „Über mich“ entfällt vorerst (entschieden am 2026-12-02).
 - [ ] **Phase 3 – Domain und Feinschliff:** eigene Domain kaufen und verbinden, Ladezeit, Geräusche,
   Barrierefreiheit, Umschalter für die ganze Seite auf Englisch. Fertig, wenn die Seite unter der Domain erreichbar
   und für Bewerbungen nutzbar ist.
@@ -97,7 +98,8 @@ Häuser ([[projects/portfolio/docs/adr/0002-grafiken-cc0-dann-eigene|ADR 0002]])
 
 ## Aufbau der Insel
 
-Festgelegt bei der Befragung zu Phase 1 am 2026-12-01.
+Festgelegt bei der Befragung zu Phase 1 am 2026-12-01. „Grundriss“ und die Lage der Häuser beschreiben die Insel
+aus Phase 1. Ab Phase 2 gilt „Welt und Inseln“ weiter unten.
 
 - **Grundriss:** Vom Steg oben in der Mitte führt ein Weg in den Park in der Mitte. Ein Rundweg um den Park verbindet
   die Häuser in den vier Ecken. Die Häuser stehen weit in den Ecken, der Park ist rund mit einem Teich (Mock
@@ -120,12 +122,36 @@ Festgelegt bei der Befragung zu Phase 1 am 2026-12-01.
   das Buch diesen Abschnitt auf. In Phase 1 ein Raum mit diesen fünf Stationen für alle Häuser, ab Phase 2 eigene
   Gegenstände je Projekt.
 - **Projekttexte:** Entwürfe aus den READMEs im Mock, der Entwickler prüft sie vor dem Livegang. `tages-dashboard`
-  bekommt nur den Repo-Link und „Live-Seite privat (mit Anmeldung)“.
+  bekommt nur den Repo-Link und „Live-Seite privat (mit Anmeldung)“. Ab Phase 2 genauso: Claude schreibt Entwürfe aus
+  README und ADRs des Projekts, kein automatisches Holen aus GitHub beim Bauen (entschieden am 2026-12-02).
+- **Häuser ab Phase 2** (entschieden am 2026-12-02): `quiz-poker`, `musik-app`, `tages-dashboard`,
+  `claude-ecosystem`, `sport-fantasy`, `karten-app`, `football-sim-27`, `launcher`. Kein Haus für `aws-spielwiese`,
+  `Matzes-WM-Tippspiel-2026`, `quizcraft` und `portfolio`. Private Projekte bekommen Beschreibung und Bilder mit dem
+  Hinweis „Code privat“. Wird ein Repo später öffentlich, kommt der Code-Link dazu. Nicht fertige Projekte zeigen
+  „in Arbeit“ auf dem Schild.
+- **Welt und Inseln:** Ab Phase 2 heißt das Ganze Welt. Sie besteht aus mehreren Inseln, jede passt auf einen
+  Bildschirm ([[projects/portfolio/docs/adr/0006-mehrere-inseln-nach-thema|ADR 0006]], entschieden am 2026-12-03):
+  - **Startinsel:** Hier kommen Besucher an, die Spielfigur steht zu Beginn am Park in der Mitte. Keine Häuser. Vom
+    Rundweg um den Park führen Straßen aus dem Bild hinaus zu den anderen Inseln, je Straße ein Wegweiser mit Insel
+    und Projekten. Dazu der Hafen mit dem Kontaktboot („Kontakt · GitHub“ im Holz, klappt auf wie ein Schild) und
+    eine Infotafel am Park, die die Textliste öffnet. Nur die Startinsel hat einen Hafen.
+  - **Themeninseln:** Grundriss wie in Phase 1 (Park mit Rundweg, Häuser in den Ecken). Jede hat genau eine Straße
+    zurück zur Startinsel, gewechselt wird immer über die Startinsel. Gestaltung als Mock vor dem Bauen.
+  - **Spieleabend:** `quiz-poker`, `musik-app`, `karten-app`, `launcher`
+  - **Sport:** `sport-fantasy`, `football-sim-27`, dazu Baustellen
+  - **KI & News:** `tages-dashboard`, Werkstatt (`claude-ecosystem`), dazu Baustellen
+- **Werkstatt:** `claude-ecosystem` bekommt ein Haus mit dem Hausthema Werkstatt. Es zeigt, wie ich mit KI arbeite,
+  und verlinkt auf einen bereinigten, öffentlichen Auszug des privaten Repos
+  ([[projects/portfolio/docs/adr/0005-werkstatt-mit-oeffentlichem-auszug|ADR 0005]]). Bis der Auszug steht: „Repo
+  folgt“.
+- **Kontakt:** GitHub-Profil und E-Mail `matthias.dornheim@gmx.net` als `mailto:`-Link. Kein Berufsnetzwerk, kein
+  Kontaktformular (statische Seite).
 - **Steuerung am Laptop:** Pfeiltasten und WASD. Oben ein Hinweis mit den Tasten als kleine Bilder und ein Knopf
   „Alle Projekte als Liste“.
 - **Textliste:** eine normale HTML-Seite mit denselben ausführlichen Angaben wie im Hausinneren, aus einer gemeinsamen
   Datei. Geräte ohne Maus oder Touchpad (`pointer: coarse`) sehen statt der Insel die Textliste. Unter der Textliste
-  steht die Namensnennung des Grafikpakets mit Link.
+  steht die Namensnennung des Grafikpakets mit Link. Ab Phase 2 nach Inseln gegliedert, am Ende ein Abschnitt
+  „Kontakt“.
 - **Karte:** im Editor Tiled gezeichnet und als JSON-Datei in Phaser geladen.
 - **Schrift:** Fließtext in normaler Schrift. Überschriften und Projektnamen in einer Pixelschrift des Pakets nur,
   wenn deren kleines „i“ sauber aussieht (bei `NormalFont.ttf` sieht es aus wie „ı“), sonst in normaler Schrift.
@@ -143,12 +169,10 @@ Festgelegt bei der Befragung zu Phase 1 am 2026-12-01.
 
 - Parkplatz: Verkauft Cloudflare Registrar `.de`-Domains, und was kostet die Wunsch-Endung? Wieder aufgreifen,
   wenn Phase 3 beginnt.
-- Parkplatz: Bekommen private Projekte ein Haus (mit Beschreibung und Bildern, ohne Code-Link), und wird
-  `claude-ecosystem` ein eigenes Gebäude? Was davon darf öffentlich sein? Wieder aufgreifen, wenn Phase 2 beginnt.
-- Parkplatz: Das Hausinnere hat Gegenstände, die symbolisch für Tools oder Ähnliches des Projekts stehen. Wieder
-  aufgreifen, wenn Phase 2 beginnt.
-- Parkplatz: Reicht ein Bildschirm für alle Häuser, oder braucht die Insel eine Kamera, die der Spielfigur folgt?
-  Wieder aufgreifen, wenn Phase 2 beginnt.
+- Parkplatz: Das Hausinnere hat Gegenstände, die symbolisch für Tools oder Ähnliches des Projekts stehen. In Phase 2
+  bekommen die fünf Stationen nur Deko aus dem Grafikpaket passend zum Hausthema. Wieder aufgreifen, wenn die
+  Nebenaufgabe „eigene Grafiken“ beginnt.
+- Parkplatz: Über mich (was dort steht, ob mit Foto oder Lebenslauf). Wieder aufgreifen, wenn Phase 3 beginnt.
 - Parkplatz: Soll man auch am Handy mit der Spielfigur laufen (durch Antippen eines Ziels)? Wieder aufgreifen,
   wenn Phase 4 abgeschlossen ist.
 - Parkplatz: Technik des Inselbewohners (KI-Anbieter, Embedding-Modell, Schutz gegen Prompt Injection, Tageslimit,
