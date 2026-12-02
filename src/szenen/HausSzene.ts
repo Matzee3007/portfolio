@@ -1,7 +1,7 @@
 import Phaser from "phaser";
 import { inselHoertTasten } from "../ansicht";
 import { type Seite, blaettern, buchHtml, seitenTitel } from "../buch";
-import { ganzzahligerZoom } from "../massstab";
+import { ganzzahligerZoom, rahmenInPixeln } from "../massstab";
 import { type Ort, naechsterOrt } from "../naehe";
 import { type Projekt, projekte } from "../projekte";
 import { Spielfigur, aufSeite } from "./spielfigur";
@@ -105,8 +105,14 @@ export class HausSzene extends Phaser.Scene {
         "[data-seite]",
       );
       if (!knopf) return;
-      this.buchZeigen(knopf.dataset.seite as Seite);
-      if ((e as MouseEvent).detail > 0) knopf.blur();
+      const seite = knopf.dataset.seite as Seite;
+      this.buchZeigen(seite);
+      // Das Buch wird neu gezeichnet, der alte Knopf ist weg. Mit der Tastatur (detail 0) den Fokus auf das neue
+      // Lesezeichen setzen, damit Tab dort weitergeht. Nach einem Mausklick bleibt der Fokus frei für Q/E.
+      if ((e as MouseEvent).detail === 0)
+        document
+          .querySelector<HTMLElement>(`#buch [data-seite="${seite}"]`)!
+          .focus();
     });
 
     this.sichtbar(true);
@@ -195,11 +201,13 @@ export class HausSzene extends Phaser.Scene {
     const ebene = document.querySelector<HTMLElement>("#stationen")!;
     for (const o of karte.getObjectLayer("orte")!.objects) {
       if (o.name !== "station") continue;
-      const [x, y, b, h] = wert(o, "rahmen")
-        .split(",")
-        .map((n) => Number(n) * 16);
       const id = wert(o, "seite") as Seite;
-      this.stationen.push({ id, x: o.x!, y: o.y!, rahmen: { x, y, b, h } });
+      this.stationen.push({
+        id,
+        x: o.x!,
+        y: o.y!,
+        rahmen: rahmenInPixeln(wert(o, "rahmen")),
+      });
       const etikett = document.createElement("span");
       etikett.className = "schild-etikett station-etikett";
       etikett.textContent = seitenTitel(id);
@@ -211,7 +219,10 @@ export class HausSzene extends Phaser.Scene {
   private buchZeigen(seite: Seite): void {
     this.seite = seite;
     const projekt = projekte.find((p) => p.id === this.projekt)!;
-    document.querySelector("#buch")!.innerHTML = buchHtml(projekt, seite);
+    const buch = document.querySelector<HTMLElement>("#buch")!;
+    buch.innerHTML = buchHtml(projekt, seite);
+    // Jede Seite beginnt oben, auch wenn die vorige heruntergescrollt war.
+    buch.scrollTop = 0;
   }
 
   /** Leuchtender Rahmen um das Möbelstück der aktiven Station. */

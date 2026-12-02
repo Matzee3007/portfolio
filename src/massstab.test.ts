@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ganzzahligerZoom, weltZuBildschirm } from "./massstab";
+import { ganzzahligerZoom, rahmenInPixeln, weltZuBildschirm } from "./massstab";
 
 describe("ganzzahligerZoom", () => {
   it.each([
@@ -31,5 +31,15 @@ describe("weltZuBildschirm", () => {
       x: 240,
       y: 120,
     });
+  });
+});
+
+describe("rahmenInPixeln", () => {
+  it("rechnet einen Rahmen aus Kacheln in Pixel um", () => {
+    expect(rahmenInPixeln("1,5,3,1")).toEqual({ x: 16, y: 80, b: 48, h: 16 });
+  });
+
+  it("meldet einen Tippfehler, statt mit NaN weiterzurechnen", () => {
+    expect(() => rahmenInPixeln("1;5,3,1")).toThrow("rahmen");
   });
 });

@@ -51,6 +51,8 @@
       }
       #insel-leiste {
         position: fixed;
+        /* über dem Buch, sonst verdeckt es im Haus den Knopf „Alle Projekte als Liste“ */
+        z-index: 2;
         inset: 0.75rem 0.75rem auto;
         display: flex;
         justify-content: space-between;

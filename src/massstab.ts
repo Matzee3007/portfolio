@@ -32,3 +32,19 @@ export function weltZuBildschirm(
     y: (welt.y - kamera.scrollY) * kamera.zoom,
   };
 }
+
+/**
+ * Wandelt einen Rahmen aus Tiled („x,y,breite,höhe“ in Kacheln) in Pixel um.
+ * Wirft bei einem Tippfehler, damit er sofort auffällt und nicht als unsichtbarer Rahmen endet.
+ */
+export function rahmenInPixeln(
+  text: string,
+  kachel = 16,
+): { x: number; y: number; b: number; h: number } {
+  const zahlen = text.split(",").map(Number);
+  if (zahlen.length !== 4 || zahlen.some((z) => !Number.isFinite(z))) {
+    throw new Error(`Ungültiger rahmen „${text}“, erwartet „x,y,breite,höhe“`);
+  }
+  const [x, y, b, h] = zahlen.map((z) => z * kachel);
+  return { x, y, b, h };
+}

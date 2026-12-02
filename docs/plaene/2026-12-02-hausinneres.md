@@ -1,6 +1,6 @@
 ---
 titel: "Plan: Hausinneres (Phase 1, Teil 2)"
-status: aktiv
+status: abgeschlossen
 erstellt: 2026-12-02
 tags: [plan, phase-1, hausinneres, phaser, tiled]
 ---
@@ -313,7 +313,7 @@ git commit -m "Add project images for the book"
 npm run deploy
 ```
 
-- [ ] **Schritt 2: Abnahme durch den Entwickler** — am Laptop online: in jedes Haus, zu jeder Station, blättern,
+- [x] **Schritt 2: Abnahme durch den Entwickler** — am Laptop online: in jedes Haus, zu jeder Station, blättern,
   hinaus, Textliste aus dem Raum. „Fertig, wenn“ von Phase 1 (online und am Laptop bedienbar) ist damit erreicht.
-- [ ] **Schritt 3: Plan abschließen** — `plan-pruefer` prüft den Branch gegen diesen Plan, dann
+- [x] **Schritt 3: Plan abschließen** — `plan-pruefer` prüft den Branch gegen diesen Plan, dann
   `status: abgeschlossen`
