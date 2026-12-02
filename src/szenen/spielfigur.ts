@@ -94,6 +94,24 @@ export class Spielfigur {
     this.stehen();
   }
 
+  /** Läuft ohne Tasten in `dauer` Millisekunden mit den Füßen nach (x, y), z. B. durch einen Türbogen. */
+  laufenNach(x: number, y: number, blick: Blick, dauer: number): Promise<void> {
+    this.blick = blick;
+    this.sprite.setVelocity(0, 0).anims.play(`lauf-${blick}`, true);
+    return new Promise((fertig) =>
+      this.sprite.scene.tweens.add({
+        targets: this.sprite,
+        x,
+        y: y - 4,
+        duration: dauer,
+        onComplete: () => {
+          this.stehen();
+          fertig();
+        },
+      }),
+    );
+  }
+
   private stehen(): void {
     this.sprite.anims.stop();
     this.sprite.setFrame(SPALTE[this.blick]);

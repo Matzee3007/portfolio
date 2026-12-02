@@ -102,11 +102,11 @@ Umbau ohne neues Verhalten, damit Aufgabe 4 und 5 nichts doppelt schreiben.
   `fuesse(): { x: number; y: number }`, `setzen(x: number, y: number, blick: Blick): void`,
   `sprite: Phaser.Types.Physics.Arcade.SpriteWithDynamicBody`.
 
-- [ ] **Schritt 1: Herausziehen** (`maskiert` nach `src/html.ts`, Figur, Animationen und Lauftasten nach
+- [x] **Schritt 1: Herausziehen** (`maskiert` nach `src/html.ts`, Figur, Animationen und Lauftasten nach
   `src/szenen/spielfigur.ts`; `InselSzene` und `textliste.ts` nutzen sie)
-- [ ] **Schritt 2: Alle Tests bestehen unverändert** — `npm test`, erwartet: 32 Tests PASS
-- [ ] **Schritt 3: Im Browser prüfen** — Prüfskript aus Plan 1 (Laufen, Schild, Tür) läuft wie vorher
-- [ ] **Schritt 4: Prüfen und committen**
+- [x] **Schritt 2: Alle Tests bestehen unverändert** — `npm test`, erwartet: 32 Tests PASS
+- [x] **Schritt 3: Im Browser prüfen** — Prüfskript aus Plan 1 (Laufen, Schild, Tür) läuft wie vorher
+- [x] **Schritt 4: Prüfen und committen**
 
 ```bash
 bash checks.sh
@@ -124,7 +124,7 @@ git commit -m "Extract player character and HTML escaping for reuse"
 - Liefert: `ganzzahligerZoom(fensterBreite: number, fensterHoehe: number, weltBreite = INSEL_BREITE, weltHoehe = INSEL_HOEHE): number`
   (bisherige Aufrufe bleiben gültig).
 
-- [ ] **Schritt 1: Fehlschlagenden Test schreiben**
+- [x] **Schritt 1: Fehlschlagenden Test schreiben**
 
 ```ts
 it("passt auch einen Raum von 192 × 160 ein", () => {
@@ -133,11 +133,11 @@ it("passt auch einen Raum von 192 × 160 ein", () => {
 });
 ```
 
-- [ ] **Schritt 2: Test laufen lassen, er muss fehlschlagen** — `npx vitest run src/massstab.test.ts`, erwartet:
+- [x] **Schritt 2: Test laufen lassen, er muss fehlschlagen** — `npx vitest run src/massstab.test.ts`, erwartet:
   FAIL (liefert die Werte für die Insel)
-- [ ] **Schritt 3: Parameter `weltBreite`, `weltHoehe` mit Standardwerten ergänzen**
-- [ ] **Schritt 4: Tests laufen lassen, sie müssen bestehen** — erwartet: PASS, auch die alten Zoom-Tests
-- [ ] **Schritt 5: Prüfen und committen**
+- [x] **Schritt 3: Parameter `weltBreite`, `weltHoehe` mit Standardwerten ergänzen**
+- [x] **Schritt 4: Tests laufen lassen, sie müssen bestehen** — erwartet: PASS, auch die alten Zoom-Tests
+- [x] **Schritt 5: Prüfen und committen**
 
 ```bash
 bash checks.sh
@@ -158,7 +158,7 @@ git commit -m "Allow integer zoom for other world sizes"
   `buchHtml(projekt: Projekt, seite: Seite): string`. Lesezeichen im HTML tragen `data-seite="<seite>"`, Aufgabe 5
   hängt den Klick daran.
 
-- [ ] **Schritt 1: Fehlschlagende Tests schreiben**
+- [x] **Schritt 1: Fehlschlagende Tests schreiben**
 
 ```ts
 it("blättert vor und zurück", () => {
@@ -192,15 +192,15 @@ it("maskiert Texte", () => {
 });
 ```
 
-- [ ] **Schritt 2: Tests laufen lassen, sie müssen fehlschlagen** — `npx vitest run src/buch.test.ts`, erwartet: FAIL,
+- [x] **Schritt 2: Tests laufen lassen, sie müssen fehlschlagen** — `npx vitest run src/buch.test.ts`, erwartet: FAIL,
   Modul nicht gefunden
-- [ ] **Schritt 3: `SEITEN`, `blaettern`, `buchHtml` in `src/buch.ts`**
+- [x] **Schritt 3: `SEITEN`, `blaettern`, `buchHtml` in `src/buch.ts`**
 
 Jede Seite: Lesezeichen-Leiste, Überschrift mit Station („Station 2 von 5 · Werkbank“), Inhalt, Fuß
 „Seite n von 6“. Die Seite „bild“ zeigt `<img src="/haus/bilder/<id>.png" alt="Bild von <name>">`.
 
-- [ ] **Schritt 4: Tests laufen lassen, sie müssen bestehen** — erwartet: PASS
-- [ ] **Schritt 5: Prüfen und committen**
+- [x] **Schritt 4: Tests laufen lassen, sie müssen bestehen** — erwartet: PASS
+- [x] **Schritt 5: Prüfen und committen**
 
 ```bash
 bash checks.sh
@@ -220,14 +220,14 @@ git commit -m "Add the book with its pages"
   Kachelebenen `boden`, `deko`, `hindernisse`, `oben` und Objektebene `orte`: `start` (vor der Tür innen), `tuer`,
   `station` je mit Eigenschaft `seite` (`kann`, `stack`, `ki`, `bild`, `links`).
 
-- [ ] **Schritt 1: Raum zeichnen** — Claude erzeugt `raum.tmj` per Skript nach dem Mock Variante 1 (Boden
+- [x] **Schritt 1: Raum zeichnen** — Claude erzeugt `raum.tmj` per Skript nach dem Mock Variante 1 (Boden
   `TilesetInteriorFloor`, Wände `TilesetWallSimple`, Möbel `TilesetElement` wie im Mock, Tür unten Mitte), Tiled
   liest die Karte (`tiled --export-map`)
-- [ ] **Schritt 2: `HausSzene`** — Karte, Spielfigur am Punkt `start`, Kamera ganzzahlig vergrößert im Bereich links
+- [x] **Schritt 2: `HausSzene`** — Karte, Spielfigur am Punkt `start`, Kamera ganzzahlig vergrößert im Bereich links
   neben dem Buch (Buchbreite `min(34rem, 46vw)`), bei `resize` neu
-- [ ] **Schritt 3: Im Browser prüfen** — Szene direkt starten (Wegwerf-Aufruf), Figur läuft, stößt an Wände und Möbel,
+- [x] **Schritt 3: Im Browser prüfen** — Szene direkt starten (Wegwerf-Aufruf), Figur läuft, stößt an Wände und Möbel,
   Raum scharf bei 1280 × 800 und 1100 × 700
-- [ ] **Schritt 4: Prüfen und committen**
+- [x] **Schritt 4: Prüfen und committen**
 
 ```bash
 bash checks.sh
@@ -245,16 +245,16 @@ git commit -m "Add the house interior room"
 - Nutzt: `naechsterOrt`, `Ort` (Plan 1), `buchHtml`, `blaettern`, `Seite` (Aufgabe 3), `weltZuBildschirm` (Plan 1)
 - Liefert: `REICHWEITE_STATION = 20` in `HausSzene.ts`
 
-- [ ] **Schritt 1: Buch** — `#buch` rechts zeigt `buchHtml(projekt, seite)`, beim Betreten die Titelseite. `Q`/`E`
+- [x] **Schritt 1: Buch** — `#buch` rechts zeigt `buchHtml(projekt, seite)`, beim Betreten die Titelseite. `Q`/`E`
   blättern über `blaettern`, Klick auf ein Lesezeichen springt zur Seite. Tasten nur ohne Fokus auf Knopf oder Link
   (`inselHoertTasten`).
-- [ ] **Schritt 2: Stationen** — Etikett mit dem Abschnittsnamen über jeder Station (HTML, wie die Schilder).
+- [x] **Schritt 2: Stationen** — Etikett mit dem Abschnittsnamen über jeder Station (HTML, wie die Schilder).
   `naechsterOrt(figur, stationen, REICHWEITE_STATION)` ergibt eine neue Station → Buch auf deren Seite, Etikett
   gelb, ein leuchtender Rahmen um die Station.
-- [ ] **Schritt 3: Hinweisleiste im Raum** — `#hinweis` zeigt im Raum die Fassung aus „Feste Vorgaben“, auf der Insel
+- [x] **Schritt 3: Hinweisleiste im Raum** — `#hinweis` zeigt im Raum die Fassung aus „Feste Vorgaben“, auf der Insel
   die bisherige
-- [ ] **Schritt 4: Im Browser prüfen** — zu jeder Station laufen: richtige Seite, Leuchten; Q/E und Lesezeichen
-- [ ] **Schritt 5: Prüfen und committen**
+- [x] **Schritt 4: Im Browser prüfen** — zu jeder Station laufen: richtige Seite, Leuchten; Q/E und Lesezeichen
+- [x] **Schritt 5: Prüfen und committen**
 
 ```bash
 bash checks.sh
@@ -270,15 +270,15 @@ git commit -m "Connect stations to the book"
 **Schnittstellen:**
 - Nutzt: Szene `"haus"` mit `init({ projekt })` (Aufgabe 4)
 
-- [ ] **Schritt 1: Hinein** — Tür auf der Insel (Laufen oder Klick): Figur vor die Tür, eine Kachel hinein,
+- [x] **Schritt 1: Hinein** — Tür auf der Insel (Laufen oder Klick): Figur vor die Tür, eine Kachel hinein,
   Ausblenden 300 ms, `scene.switch("haus", { projekt })`. `HausSzene` übernimmt das Projekt in `init()` (erstes Mal) **und** im Ereignis
   `wake` (jedes weitere Mal, siehe Versuch)
-- [ ] **Schritt 2: Hinaus** — `Esc` oder Tür im Raum: Ausblenden, `scene.switch("insel")`. Die Insel setzt beim
+- [x] **Schritt 2: Hinaus** — `Esc` oder Tür im Raum: Ausblenden, `scene.switch("insel")`. Die Insel setzt beim
   Aufwecken die Figur eine Kachel vor die Tür des Hauses (Blick nach unten) und vergisst alte Tastenzustände.
-- [ ] **Schritt 3: Textliste in beiden Szenen** — `main.ts` pausiert die gerade aktive Szene und setzt genau diese
+- [x] **Schritt 3: Textliste in beiden Szenen** — `main.ts` pausiert die gerade aktive Szene und setzt genau diese
   fort, die Szenen prüfen in `create()` wie bisher, ob die Textliste schon offen ist
-- [ ] **Schritt 4: Im Browser prüfen** — Prüf-Schwerpunkte 1 bis 3 per DevTools-Protokoll, dazu alle drei Häuser
-- [ ] **Schritt 5: Prüfen und committen**
+- [x] **Schritt 4: Im Browser prüfen** — Prüf-Schwerpunkte 1 bis 3 per DevTools-Protokoll, dazu alle drei Häuser
+- [x] **Schritt 5: Prüfen und committen**
 
 ```bash
 bash checks.sh

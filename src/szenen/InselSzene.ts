@@ -38,6 +38,10 @@ export class InselSzene extends Phaser.Scene {
   private etiketten = new Map<string, HTMLElement>();
   private offenesSchild: string | null = null;
   private tuerVorher: string | null = null;
+  /** Läuft gerade der Wechsel ins Haus? Dann ruhen Steuerung und Schilder. */
+  private wechselt = false;
+  /** Tür, durch die die Figur zuletzt hineinging: Dort kommt sie wieder heraus. */
+  private letzteTuer: Ort | null = null;
 
   constructor() {
     super("insel");
@@ -79,12 +83,19 @@ export class InselSzene extends Phaser.Scene {
     // Figur mit einer Taste weiter, die längst losgelassen ist.
     this.events.on("pause", () => this.schildSchliessen());
     this.events.on("resume", () => this.input.keyboard!.resetKeys());
+    this.events.on("sleep", () => {
+      this.schildSchliessen();
+      document.querySelector<HTMLElement>("#schilder")!.hidden = true;
+    });
+    this.events.on("wake", () => this.zurueckAusDemHaus());
+    document.querySelector<HTMLElement>("#schilder")!.hidden = false;
     // Wurde die Textliste geöffnet, während die Insel noch lud, hat Phaser das Pausieren ignoriert: jetzt nachholen.
     if (!document.querySelector<HTMLElement>("#textliste")!.hidden)
       this.scene.pause();
   }
 
   update(): void {
+    if (this.wechselt) return;
     const laeuft = this.figur.steuern();
     const fuesse = this.figur.fuesse();
     // JustDown immer abfragen, damit kein alter Tastendruck liegen bleibt; auswerten nur ohne Fokus auf Knopf/Link.
@@ -110,7 +121,8 @@ export class InselSzene extends Phaser.Scene {
 
     // Eine Tür zählt nur beim Betreten, nicht solange die Figur noch darauf steht.
     const tuer = naechsterOrt(fuesse, this.tueren, REICHWEITE_TUER);
-    if (tuer && tuer !== this.tuerVorher) this.hausBetreten(tuer);
+    if (tuer && tuer !== this.tuerVorher)
+      void this.hausBetreten(this.tueren.find((t) => t.id === tuer)!);
     this.tuerVorher = tuer;
 
     this.htmlPlatzieren();
@@ -161,10 +173,10 @@ export class InselSzene extends Phaser.Scene {
         .zone(tuer.x, tuer.y - 8, 16, 32)
         .setInteractive({ cursor: "pointer" })
         .on("pointerdown", () => {
-          // Bis zum Hausinneren (Plan 2) führt die Tür zur Textliste. Die Figur wartet vor der Tür.
+          if (this.wechselt) return;
+          // Die Figur erscheint vor der Tür und geht hinein.
           this.figur.setzen(tuer.x, tuer.y + 16, "oben");
-          this.tuerVorher = null;
-          this.hausBetreten(tuer.id);
+          void this.hausBetreten(tuer);
         });
     }
     document
@@ -197,8 +209,27 @@ export class InselSzene extends Phaser.Scene {
     this.offenesSchild = null;
   }
 
-  private hausBetreten(id: string): void {
-    location.hash = `#liste-${id}`;
+  /** Figur geht durch den Türbogen, das Bild blendet aus, dann öffnet sich das Hausinnere. */
+  private async hausBetreten(tuer: Ort): Promise<void> {
+    this.wechselt = true;
+    this.letzteTuer = tuer;
+    this.schildSchliessen();
+    await this.figur.laufenNach(tuer.x, tuer.y - 6, "oben", 250);
+    this.cameras.main.fadeOut(300);
+    this.cameras.main.once("camerafadeoutcomplete", () =>
+      this.scene.switch("haus", { projekt: tuer.id }),
+    );
+  }
+
+  /** Beim Aufwecken: Figur eine Kachel vor die Tür, Blick nach unten, alte Tasten vergessen, einblenden. */
+  private zurueckAusDemHaus(): void {
+    if (this.letzteTuer)
+      this.figur.setzen(this.letzteTuer.x, this.letzteTuer.y + 16, "unten");
+    this.tuerVorher = null;
+    this.wechselt = false;
+    this.input.keyboard!.resetKeys();
+    document.querySelector<HTMLElement>("#schilder")!.hidden = false;
+    this.cameras.main.fadeIn(300);
   }
 
   /** Legt Etiketten und offenes Schild über die passenden Stellen der Insel, auch nach Größenänderung. */

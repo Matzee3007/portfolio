@@ -27,7 +27,13 @@ type Station = Ort & {
   rahmen: { x: number; y: number; b: number; h: number };
 };
 
-type Buchtasten = Record<"zurueck" | "vor", Phaser.Input.Keyboard.Key>;
+type Buchtasten = Record<
+  "zurueck" | "vor" | "hinaus",
+  Phaser.Input.Keyboard.Key
+>;
+
+/** Abstand in Pixeln, ab dem die Spielfigur auf der Tür des Raums steht. */
+const REICHWEITE_TUER = 6;
 
 /**
  * Das Hausinnere: ein Raum für alle Häuser, links das Spielfeld, rechts das Buch (`#buch` in index.html).
@@ -42,6 +48,11 @@ export class HausSzene extends Phaser.Scene {
   private etiketten = new Map<Seite, HTMLElement>();
   private leuchten!: Phaser.GameObjects.Graphics;
   private tasten!: Buchtasten;
+  private tuer!: Ort;
+  private start!: Ort;
+  private tuerVorher = false;
+  /** Läuft gerade der Wechsel zurück auf die Insel? Dann ruht die Steuerung. */
+  private wechselt = false;
 
   constructor() {
     super("haus");
@@ -72,6 +83,9 @@ export class HausSzene extends Phaser.Scene {
     karte.createLayer("oben", saetze)!.setDepth(10);
 
     const start = karte.findObject("orte", (o) => o.name === "start")!;
+    const tuer = karte.findObject("orte", (o) => o.name === "tuer")!;
+    this.start = { id: "start", x: start.x!, y: start.y! };
+    this.tuer = { id: "tuer", x: tuer.x!, y: tuer.y! };
     this.figur = new Spielfigur(this, start.x!, start.y!, hindernisse, {
       breite: RAUM_BREITE,
       hoehe: RAUM_HOEHE,
@@ -81,7 +95,11 @@ export class HausSzene extends Phaser.Scene {
 
     const k = this.input.keyboard!;
     const C = Phaser.Input.Keyboard.KeyCodes;
-    this.tasten = { zurueck: k.addKey(C.Q, false), vor: k.addKey(C.E, false) };
+    this.tasten = {
+      zurueck: k.addKey(C.Q, false),
+      vor: k.addKey(C.E, false),
+      hinaus: k.addKey(C.ESC, false),
+    };
     document.querySelector("#buch")!.addEventListener("click", (e) => {
       const knopf = (e.target as HTMLElement).closest<HTMLElement>(
         "[data-seite]",
@@ -93,13 +111,47 @@ export class HausSzene extends Phaser.Scene {
 
     this.sichtbar(true);
     this.events.on("sleep", () => this.sichtbar(false));
-    this.events.on("wake", () => this.sichtbar(true));
+    // Weckt die Insel das Haus erneut auf, läuft `init()` nicht noch einmal: Das Projekt kommt hier an.
+    this.events.on("wake", (_: unknown, daten: { projekt: Projekt["id"] }) =>
+      this.betreten(daten.projekt),
+    );
+    this.events.on("resume", () => this.input.keyboard!.resetKeys());
     this.buchZeigen("titel");
     this.kameraAnpassen();
     this.scale.on("resize", this.kameraAnpassen, this);
+    this.cameras.main.fadeIn(300);
+    // Wurde die Textliste schon geöffnet, bevor der Raum stand, hat Phaser das Pausieren ignoriert: nachholen.
+    if (!document.querySelector<HTMLElement>("#textliste")!.hidden)
+      this.scene.pause();
+  }
+
+  /** Neuer Besuch (auch bei schon angelegter Szene): Figur an den Start, Titelseite, einblenden. */
+  private betreten(projekt: Projekt["id"]): void {
+    this.projekt = projekt;
+    this.figur.setzen(this.start.x, this.start.y, "oben");
+    this.aktiveStation = null;
+    this.leuchtenZeichnen();
+    this.buchZeigen("titel");
+    this.tuerVorher = false;
+    this.wechselt = false;
+    this.input.keyboard!.resetKeys();
+    this.sichtbar(true);
+    this.kameraAnpassen();
+    this.cameras.main.fadeIn(300);
+  }
+
+  /** Figur geht durch die Tür hinaus, das Bild blendet aus, dann ist die Insel wieder da. */
+  private async verlassen(): Promise<void> {
+    this.wechselt = true;
+    await this.figur.laufenNach(this.tuer.x, this.tuer.y + 6, "unten", 200);
+    this.cameras.main.fadeOut(300);
+    this.cameras.main.once("camerafadeoutcomplete", () =>
+      this.scene.switch("insel"),
+    );
   }
 
   update(): void {
+    if (this.wechselt) return;
     this.figur.steuern();
 
     const hoert = inselHoertTasten(document.activeElement?.tagName);
@@ -108,6 +160,18 @@ export class HausSzene extends Phaser.Scene {
     const vor = Phaser.Input.Keyboard.JustDown(this.tasten.vor) && hoert;
     if (zurueck) this.buchZeigen(blaettern(this.seite, -1));
     if (vor) this.buchZeigen(blaettern(this.seite, 1));
+    if (Phaser.Input.Keyboard.JustDown(this.tasten.hinaus) && hoert) {
+      void this.verlassen();
+      return;
+    }
+    // Die Tür zählt nur beim Betreten, nicht solange die Figur noch darauf steht.
+    const aufTuer =
+      naechsterOrt(this.figur.fuesse(), [this.tuer], REICHWEITE_TUER) !== null;
+    if (aufTuer && !this.tuerVorher) {
+      void this.verlassen();
+      return;
+    }
+    this.tuerVorher = aufTuer;
 
     // Eine Station schlägt ihre Seite nur beim Herantreten auf, danach darf man frei blättern.
     const station = naechsterOrt(

@@ -9,7 +9,6 @@ const grobZeiger = matchMedia("(pointer: coarse)").matches;
 const app = document.querySelector<HTMLElement>("#app")!;
 const textliste = document.querySelector<HTMLElement>("#textliste")!;
 const inselLeiste = document.querySelector<HTMLElement>("#insel-leiste")!;
-const schilder = document.querySelector<HTMLElement>("#schilder")!;
 let spiel: Phaser.Game | null = null;
 
 textliste.innerHTML =
@@ -33,11 +32,13 @@ function anzeigen(): void {
   textliste.hidden = !liste;
   app.hidden = liste;
   inselLeiste.hidden = liste;
-  schilder.hidden = liste;
   // Die Insel ruht, solange die Textliste offen ist: Tasten sollen dort blättern, nicht die Figur bewegen.
-  if (liste) spiel?.scene.pause("insel");
-  else {
-    spiel?.scene.resume("insel");
+  // Pausiert wird die gerade laufende Szene (Insel oder Haus), fortgesetzt genau die pausierte.
+  const szenen = ["insel", "haus"];
+  if (liste) {
+    for (const s of szenen) if (spiel?.scene.isActive(s)) spiel.scene.pause(s);
+  } else {
+    for (const s of szenen) if (spiel?.scene.isPaused(s)) spiel.scene.resume(s);
     // Während #app ausgeblendet war, hat Phaser die Größe 0 × 0 gemessen. `refresh()` allein nimmt die zuletzt
     // gemessene Größe, deshalb erst mit `getParentBounds()` neu messen.
     spiel?.scale.getParentBounds();
