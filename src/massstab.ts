@@ -2,16 +2,19 @@
 export const INSEL_BREITE = 480;
 export const INSEL_HOEHE = 272;
 
-/** Größter ganzzahliger Faktor, mit dem die Insel ins Fenster passt, mindestens 1. Nur so bleiben Pixel scharf. */
+/**
+ * Größter ganzzahliger Faktor, mit dem eine Welt (ohne Angabe: die Insel) in den Bereich passt, mindestens 1.
+ * Nur so bleiben Pixel scharf.
+ */
 export function ganzzahligerZoom(
   fensterBreite: number,
   fensterHoehe: number,
+  weltBreite = INSEL_BREITE,
+  weltHoehe = INSEL_HOEHE,
 ): number {
   return Math.max(
     1,
-    Math.floor(
-      Math.min(fensterBreite / INSEL_BREITE, fensterHoehe / INSEL_HOEHE),
-    ),
+    Math.floor(Math.min(fensterBreite / weltBreite, fensterHoehe / weltHoehe)),
   );
 }
 

@@ -13,6 +13,13 @@ describe("ganzzahligerZoom", () => {
   });
 });
 
+describe("ganzzahligerZoom für andere Welten", () => {
+  it("passt auch einen Raum von 192 × 160 ein", () => {
+    expect(ganzzahligerZoom(700, 760, 192, 160)).toBe(3);
+    expect(ganzzahligerZoom(500, 400, 192, 160)).toBe(2);
+  });
+});
+
 describe("weltZuBildschirm", () => {
   it("rechnet Weltpunkte in Bildschirmpunkte um", () => {
     expect(
