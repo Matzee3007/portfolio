@@ -1,14 +1,9 @@
 import Phaser from "phaser";
 import { inselHoertTasten } from "../ansicht";
-import { type Blick, TEMPO, blickrichtung, geschwindigkeit } from "../bewegung";
-import {
-  INSEL_BREITE,
-  INSEL_HOEHE,
-  ganzzahligerZoom,
-  weltZuBildschirm,
-} from "../massstab";
+import { INSEL_BREITE, INSEL_HOEHE, ganzzahligerZoom } from "../massstab";
 import { type Ort, REICHWEITE_SCHILD, naechsterOrt } from "../naehe";
 import { projekte } from "../projekte";
+import { FIGUR_BILD, Spielfigur, aufSeite } from "./spielfigur";
 
 /** Kachelsätze der Karte, Namen wie in Tiled und wie die Dateien in public/insel/. */
 const KACHELSAETZE = [
@@ -21,14 +16,6 @@ const KACHELSAETZE = [
   "TilesetField",
 ];
 
-/** Spalte im Spritesheet der Spielfigur je Blickrichtung. Die Zeilen 0–3 sind die Laufbilder. */
-const SPALTE: Record<Blick, number> = {
-  unten: 0,
-  oben: 1,
-  links: 2,
-  rechts: 3,
-};
-
 /** Abstand in Pixeln, ab dem die Spielfigur auf einer Tür steht. */
 const REICHWEITE_TUER = 6;
 
@@ -37,19 +24,15 @@ const BAUSTELLE = {
   kurzinfo: "Hier entsteht bald ein weiteres Projekt.",
 };
 
-type Steuertasten = Record<
-  "hoch" | "runter" | "links" | "rechts" | "lesen" | "zu",
-  Phaser.Input.Keyboard.Key[]
->;
+type Schildtasten = Record<"lesen" | "zu", Phaser.Input.Keyboard.Key[]>;
 
 /**
  * Die begehbare Insel: Karte aus Tiled, Spielfigur, Schilder und Türen.
  * Die Schilder sind HTML über dem Spielfeld (`#schilder`, `#schild-box` in index.html), damit Text scharf bleibt.
  */
 export class InselSzene extends Phaser.Scene {
-  private figur!: Phaser.Types.Physics.Arcade.SpriteWithDynamicBody;
-  private tasten!: Steuertasten;
-  private blick: Blick = "unten";
+  private figur!: Spielfigur;
+  private tasten!: Schildtasten;
   private schilder: Ort[] = [];
   private tueren: Ort[] = [];
   private etiketten = new Map<string, HTMLElement>();
@@ -63,7 +46,7 @@ export class InselSzene extends Phaser.Scene {
   preload(): void {
     this.load.tilemapTiledJSON("insel", "insel/insel.tmj");
     for (const name of KACHELSAETZE) this.load.image(name, `insel/${name}.png`);
-    this.load.spritesheet("boy", "insel/boy.png", {
+    this.load.spritesheet(FIGUR_BILD, "insel/boy.png", {
       frameWidth: 16,
       frameHeight: 16,
     });
@@ -82,7 +65,11 @@ export class InselSzene extends Phaser.Scene {
     hindernisse.setCollisionByExclusion([-1]);
     karte.createLayer("oben", saetze)!.setDepth(10);
 
-    this.figurAnlegen(karte, hindernisse);
+    const steg = karte.findObject("orte", (o) => o.name === "steg")!;
+    this.figur = new Spielfigur(this, steg.x!, steg.y!, hindernisse, {
+      breite: INSEL_BREITE,
+      hoehe: INSEL_HOEHE,
+    });
     this.tasten = this.tastenAnlegen();
     this.orteAnlegen(karte);
 
@@ -98,23 +85,8 @@ export class InselSzene extends Phaser.Scene {
   }
 
   update(): void {
-    const gedrueckt = {
-      hoch: this.tasten.hoch.some((t) => t.isDown),
-      runter: this.tasten.runter.some((t) => t.isDown),
-      links: this.tasten.links.some((t) => t.isDown),
-      rechts: this.tasten.rechts.some((t) => t.isDown),
-    };
-    const v = geschwindigkeit(gedrueckt, TEMPO);
-    const laeuft = v.x !== 0 || v.y !== 0;
-    this.figur.setVelocity(v.x, v.y);
-    this.blick = blickrichtung(gedrueckt, this.blick);
-    if (laeuft) this.figur.anims.play(`lauf-${this.blick}`, true);
-    else {
-      this.figur.anims.stop();
-      this.figur.setFrame(SPALTE[this.blick]);
-    }
-
-    const fuesse = this.figur.body.center;
+    const laeuft = this.figur.steuern();
+    const fuesse = this.figur.fuesse();
     // JustDown immer abfragen, damit kein alter Tastendruck liegen bleibt; auswerten nur ohne Fokus auf Knopf/Link.
     const hoert = inselHoertTasten(document.activeElement?.tagName);
     const lesen =
@@ -144,45 +116,12 @@ export class InselSzene extends Phaser.Scene {
     this.htmlPlatzieren();
   }
 
-  private figurAnlegen(
-    karte: Phaser.Tilemaps.Tilemap,
-    hindernisse: Phaser.Tilemaps.TilemapLayer | Phaser.Tilemaps.TilemapGPULayer,
-  ): void {
-    for (const [blick, spalte] of Object.entries(SPALTE)) {
-      this.anims.create({
-        key: `lauf-${blick}`,
-        frames: this.anims.generateFrameNumbers("boy", {
-          frames: [0, 1, 2, 3].map((z) => z * 4 + spalte),
-        }),
-        frameRate: 8,
-        repeat: -1,
-      });
-    }
-    const steg = karte.findObject("orte", (o) => o.name === "steg")!;
-    // Der Punkt `steg` meint die Füße: Die Figur steht mit ihrer unteren Hälfte darauf.
-    this.figur = this.physics.add
-      .sprite(steg.x!, steg.y! - 4, "boy", SPALTE.unten)
-      .setDepth(5);
-    // Nur die Füße stoßen an, so kann die Figur dicht vor Häusern und Bäumen stehen.
-    this.figur.body.setSize(10, 8).setOffset(3, 8);
-    this.figur.setCollideWorldBounds(true);
-    this.physics.world.setBounds(0, 0, INSEL_BREITE, INSEL_HOEHE);
-    this.physics.add.collider(this.figur, hindernisse);
-  }
-
-  private tastenAnlegen(): Steuertasten {
+  private tastenAnlegen(): Schildtasten {
     const k = this.input.keyboard!;
     const C = Phaser.Input.Keyboard.KeyCodes;
     // `false`: Tasten nicht für die ganze Seite abfangen, sonst gingen Leertaste und Enter in der Textliste nicht.
     const taste = (code: number) => k.addKey(code, false);
-    return {
-      hoch: [taste(C.UP), taste(C.W)],
-      runter: [taste(C.DOWN), taste(C.S)],
-      links: [taste(C.LEFT), taste(C.A)],
-      rechts: [taste(C.RIGHT), taste(C.D)],
-      lesen: [taste(C.SPACE), taste(C.ENTER)],
-      zu: [taste(C.ESC)],
-    };
+    return { lesen: [taste(C.SPACE), taste(C.ENTER)], zu: [taste(C.ESC)] };
   }
 
   private orteAnlegen(karte: Phaser.Tilemaps.Tilemap): void {
@@ -223,7 +162,7 @@ export class InselSzene extends Phaser.Scene {
         .setInteractive({ cursor: "pointer" })
         .on("pointerdown", () => {
           // Bis zum Hausinneren (Plan 2) führt die Tür zur Textliste. Die Figur wartet vor der Tür.
-          this.figur.setPosition(tuer.x, tuer.y + 16 - 4);
+          this.figur.setzen(tuer.x, tuer.y + 16, "oben");
           this.tuerVorher = null;
           this.hausBetreten(tuer.id);
         });
@@ -264,19 +203,7 @@ export class InselSzene extends Phaser.Scene {
 
   /** Legt Etiketten und offenes Schild über die passenden Stellen der Insel, auch nach Größenänderung. */
   private htmlPlatzieren(): void {
-    const kamera = this.cameras.main;
-    const rand = this.game.canvas.getBoundingClientRect();
-    const aufBildschirm = (x: number, y: number) => {
-      const p = weltZuBildschirm(
-        { x, y },
-        {
-          scrollX: kamera.worldView.x,
-          scrollY: kamera.worldView.y,
-          zoom: kamera.zoom,
-        },
-      );
-      return { x: rand.left + p.x, y: rand.top + p.y };
-    };
+    const aufBildschirm = (x: number, y: number) => aufSeite(this, x, y);
     for (const schild of this.schilder) {
       // Etikett über dem Schildkopf (der liegt eine Kachel über dem Punkt).
       const p = aufBildschirm(schild.x, schild.y - 34);
