@@ -1,4 +1,5 @@
 import Phaser from "phaser";
+import { inselHoertTasten } from "../ansicht";
 import { type Blick, TEMPO, blickrichtung, geschwindigkeit } from "../bewegung";
 import {
   INSEL_BREITE,
@@ -91,6 +92,9 @@ export class InselSzene extends Phaser.Scene {
     // Figur mit einer Taste weiter, die längst losgelassen ist.
     this.events.on("pause", () => this.schildSchliessen());
     this.events.on("resume", () => this.input.keyboard!.resetKeys());
+    // Wurde die Textliste geöffnet, während die Insel noch lud, hat Phaser das Pausieren ignoriert: jetzt nachholen.
+    if (!document.querySelector<HTMLElement>("#textliste")!.hidden)
+      this.scene.pause();
   }
 
   update(): void {
@@ -111,15 +115,20 @@ export class InselSzene extends Phaser.Scene {
     }
 
     const fuesse = this.figur.body.center;
-    if (this.tasten.lesen.some((t) => Phaser.Input.Keyboard.JustDown(t))) {
+    // JustDown immer abfragen, damit kein alter Tastendruck liegen bleibt; auswerten nur ohne Fokus auf Knopf/Link.
+    const hoert = inselHoertTasten(document.activeElement?.tagName);
+    const lesen =
+      this.tasten.lesen.some((t) => Phaser.Input.Keyboard.JustDown(t)) && hoert;
+    const zu =
+      this.tasten.zu.some((t) => Phaser.Input.Keyboard.JustDown(t)) && hoert;
+    if (lesen) {
       if (this.offenesSchild) this.schildSchliessen();
       else {
         const nah = naechsterOrt(fuesse, this.schilder, REICHWEITE_SCHILD);
         if (nah) this.schildOeffnen(nah);
       }
     }
-    if (this.tasten.zu.some((t) => Phaser.Input.Keyboard.JustDown(t)))
-      this.schildSchliessen();
+    if (zu) this.schildSchliessen();
     // Wer wegläuft, klappt das Schild zu. Ein per Klick von weitem geöffnetes Schild bleibt offen, bis man läuft.
     if (this.offenesSchild && laeuft) {
       const offen = this.schilder.filter((s) => s.id === this.offenesSchild);
@@ -194,7 +203,12 @@ export class InselSzene extends Phaser.Scene {
       etikett.type = "button";
       etikett.className = "schild-etikett";
       etikett.textContent = this.angabenZu(schild.id).name;
-      etikett.addEventListener("click", () => this.schildUmschalten(schild.id));
+      etikett.addEventListener("click", (e) => {
+        this.schildUmschalten(schild.id);
+        // Nach einem Mausklick (detail > 0) den Fokus abgeben, sonst löst die Leertaste später dieses Etikett aus.
+        // Mit der Tastatur bleibt der Fokus, damit man mit Tab weiterkommt.
+        if (e.detail > 0) etikett.blur();
+      });
       ebene.append(etikett);
       this.etiketten.set(schild.id, etikett);
       // Klick auf das Schild selbst (2 Kacheln hoch, der Punkt liegt auf der unteren).
@@ -269,7 +283,6 @@ export class InselSzene extends Phaser.Scene {
       const etikett = this.etiketten.get(schild.id)!;
       etikett.style.left = `${p.x}px`;
       etikett.style.top = `${p.y}px`;
-      etikett.hidden = schild.id === this.offenesSchild;
     }
     const offen = this.schilder.find((s) => s.id === this.offenesSchild);
     if (offen) {
@@ -277,7 +290,11 @@ export class InselSzene extends Phaser.Scene {
       const p = aufBildschirm(offen.x, offen.y - 30);
       const halb = box.offsetWidth / 2;
       box.style.left = `${Math.min(Math.max(p.x, halb + 8), innerWidth - halb - 8)}px`;
-      box.style.top = `${p.y}px`;
+      // Nicht über den oberen Rand und nicht unter die Hinweisleiste rutschen.
+      const leiste = document
+        .querySelector("#insel-leiste")!
+        .getBoundingClientRect().bottom;
+      box.style.top = `${Math.max(p.y, leiste + 8 + box.offsetHeight)}px`;
     }
   }
 

@@ -35,7 +35,13 @@ function anzeigen(): void {
   schilder.hidden = liste;
   // Die Insel ruht, solange die Textliste offen ist: Tasten sollen dort blättern, nicht die Figur bewegen.
   if (liste) spiel?.scene.pause("insel");
-  else spiel?.scene.resume("insel");
+  else {
+    spiel?.scene.resume("insel");
+    // Während #app ausgeblendet war, hat Phaser die Größe 0 × 0 gemessen. `refresh()` allein nimmt die zuletzt
+    // gemessene Größe, deshalb erst mit `getParentBounds()` neu messen.
+    spiel?.scale.getParentBounds();
+    spiel?.scale.refresh();
+  }
   if (!liste) spielStarten();
   // Der Browser springt beim Laden selbst zum Anker, solange die Liste noch leer ist, und setzt danach die
   // Position zurück. Deshalb einen Takt später selbst hinspringen.

@@ -4,3 +4,11 @@ export type Ansicht = "insel" | "liste";
 export function ansichtWaehlen(grobZeiger: boolean, hash: string): Ansicht {
   return grobZeiger || hash.startsWith("#liste") ? "liste" : "insel";
 }
+
+/**
+ * Ob die Insel Leertaste, Enter und Esc auswertet. Hat ein Knopf oder Link den Fokus, gehören die Tasten ihm,
+ * sonst lösen beide aus (Schild geht auf und sofort wieder zu). `tagName` ist der des fokussierten Elements.
+ */
+export function inselHoertTasten(tagName: string | undefined): boolean {
+  return tagName !== "BUTTON" && tagName !== "A";
+}

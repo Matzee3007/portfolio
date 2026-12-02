@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ansichtWaehlen } from "./ansicht";
+import { ansichtWaehlen, inselHoertTasten } from "./ansicht";
 
 describe("ansichtWaehlen", () => {
   it("zeigt am Laptop die Insel", () => {
@@ -17,5 +17,20 @@ describe("ansichtWaehlen", () => {
   it("zeigt bei Touch immer die Textliste", () => {
     expect(ansichtWaehlen(true, "")).toBe("liste");
     expect(ansichtWaehlen(true, "#liste")).toBe("liste");
+  });
+});
+
+describe("inselHoertTasten", () => {
+  it("überlässt Leertaste und Enter einem Knopf mit Fokus", () => {
+    expect(inselHoertTasten("BUTTON")).toBe(false);
+  });
+
+  it("überlässt sie auch einem Link mit Fokus", () => {
+    expect(inselHoertTasten("A")).toBe(false);
+  });
+
+  it("hört ohne Fokus auf einem Knopf oder Link", () => {
+    expect(inselHoertTasten("BODY")).toBe(true);
+    expect(inselHoertTasten(undefined)).toBe(true);
   });
 });
