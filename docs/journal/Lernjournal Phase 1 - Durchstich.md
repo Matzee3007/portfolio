@@ -41,10 +41,10 @@ Fortsetzung von [[Lernjournal Phase 0 - Projektstart]]. Gehört zu [[projects/po
 | Bauen | Zwei Pläne für Phase 1 (Insel, Hausinneres) | jeder für sich lauffähig, kürzer zu prüfen | Entwickler |
 | Bauen | Insel als erste Fassung per Skript aus dem Mock, Entwickler ändert in Tiled | schneller Start, Tiled bleibt das Werkzeug | Entwickler |
 | Technik | Textliste als Bereich in `index.html` über `#liste`, keine zweite Seite | keine Vite-Konfiguration, Link teilbar | Entwickler (Plan) |
-| Technik | Tasten ohne Abfangen (`addKey(code, false)`), aktive Szene pausiert während der Textliste | sonst gingen Leertaste und Enter in der Textliste nicht | ungefragt |
-| Technik | Gegenstände (Amboss, Hammer, Buch, Feder, Brief) als eigener Kachelsatz `HausGegenstaende.png` | im Paket einzelne Bilder, so normal in Tiled nutzbar | ungefragt |
-| Technik | Stationen tragen in Tiled die Eigenschaft `rahmen` | leuchtender Rahmen liegt genau um das Möbelstück | ungefragt |
-| Prüfen | Browser-Prüfungen über das DevTools-Protokoll gegen den fertigen Build (`vite preview`) | der Dev-Server lädt bei langsamem Netz neu | ungefragt |
+| Technik | Tasten ohne Abfangen (`addKey(code, false)`), aktive Szene pausiert während der Textliste | sonst gingen Leertaste und Enter in der Textliste nicht | Entwickler (bestätigt) |
+| Technik | Gegenstände (Amboss, Hammer, Buch, Feder, Brief) als eigener Kachelsatz `HausGegenstaende.png` | im Paket einzelne Bilder, so normal in Tiled nutzbar | Entwickler (bestätigt) |
+| Technik | Stationen tragen in Tiled die Eigenschaft `rahmen` | leuchtender Rahmen liegt genau um das Möbelstück | Entwickler (bestätigt) |
+| Prüfen | Browser-Prüfungen über das DevTools-Protokoll gegen den fertigen Build (`vite preview`) | der Dev-Server lädt bei langsamem Netz neu | Entwickler (bestätigt) |
 | Prüfen | Code-Review Fund 4 (Pfeiltasten scrollen das Buch mit) so gelassen | harmlos, Fokus nur auf Knöpfen und Links | Entwickler |
 
 ## Befehle: Karte und Grafiken
