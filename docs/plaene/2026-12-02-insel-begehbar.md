@@ -28,7 +28,11 @@ Insel“. Dazu [[projects/portfolio/docs/Glossar|Glossar]], ADR 0002 und 0004, M
 5 × 5 Kacheln anlegen, mit `TilesetWater.png` und `TilesetFloor.png` (ist 417 Pixel hoch, kein Vielfaches von 16),
 Kachelsätze eingebettet, eine Ebene `hindernisse`, als JSON exportieren. In Phaser mit `pixelArt: true` und dreifachem
 Zoom laden, eine Ebene mit Kollision anlegen. Prüfen: Kacheln scharf und an der richtigen Stelle, keine Warnung in der
-Konsole, die Kollision greift. Ergebnis: _(trägt / trägt nicht, weil …)_
+Konsole, die Kollision greift. Ergebnis (2026-12-02): **trägt.** Karte mit eingebetteten Kachelsätzen lädt, Kacheln
+scharf, die Kollision hält die Figur genau an der Wasserkante (x = 20 bei Wasser bis 16 und halber Körperbreite 4).
+`TilesetFloor.png` löst die Warnung „Image tile area not tile size multiple“ aus. Die unterste Pixelzeile ist leer,
+zugeschnitten auf 352 × 416 ist die Warnung weg. Geprüft mit Chrome ohne Fenster, dort läuft Phaser nur mit
+`fps: { forceSetTimeOut: true }`.
 
 ## Feste Vorgaben
 
@@ -37,6 +41,7 @@ Konsole, die Kollision greift. Ergebnis: _(trägt / trägt nicht, weil …)_
 - Die Insel hat 30 × 17 Kacheln zu 16 Pixeln (480 × 272 Pixel). Vergrößert wird nur ganzzahlig.
 - Nur Grafiken aus Ninja Adventure (CC0, ADR 0004). Nur benutzte Dateien kommen nach `public/`, nicht das ganze Paket.
   Jede neue Datei steht in `docs/Grafiken und Lizenzen.md`.
+- `TilesetFloor.png` kommt auf 352 × 416 zugeschnitten nach `public/insel/` (leere unterste Pixelzeile, siehe Versuch).
 - Spielfigur „Boy“ (`Actor/Character/Boy/SpriteSheet.png`, 64 × 112, 16 × 16 je Bild, Spalten = unten, oben, links,
   rechts, Zeilen 0–3 = Laufbilder).
 - Häuser: oben links `musik-app`, oben rechts `tages-dashboard`, unten links `quiz-poker`, unten rechts Baustelle.
