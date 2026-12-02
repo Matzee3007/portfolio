@@ -728,6 +728,11 @@
        "name": "seite",
        "type": "string",
        "value": "kann"
+      },
+      {
+       "name": "rahmen",
+       "type": "string",
+       "value": "1,1,2,2"
       }
      ]
     },
@@ -747,6 +752,11 @@
        "name": "seite",
        "type": "string",
        "value": "bild"
+      },
+      {
+       "name": "rahmen",
+       "type": "string",
+       "value": "5,0,2,1"
       }
      ]
     },
@@ -766,6 +776,11 @@
        "name": "seite",
        "type": "string",
        "value": "links"
+      },
+      {
+       "name": "rahmen",
+       "type": "string",
+       "value": "10,1,1,1"
       }
      ]
     },
@@ -785,6 +800,11 @@
        "name": "seite",
        "type": "string",
        "value": "stack"
+      },
+      {
+       "name": "rahmen",
+       "type": "string",
+       "value": "1,5,3,1"
       }
      ]
     },
@@ -804,6 +824,11 @@
        "name": "seite",
        "type": "string",
        "value": "ki"
+      },
+      {
+       "name": "rahmen",
+       "type": "string",
+       "value": "8,4,3,2"
       }
      ]
     }

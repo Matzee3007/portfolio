@@ -87,3 +87,8 @@ export function buchHtml(projekt: Projekt, seite: Seite): string {
     : "";
   return `<nav class="buch-lesezeichen">${lesezeichen}</nav><article class="buch-seite">${kopf}${inhalt(projekt, seite)}</article><footer class="buch-fuss">Seite ${nr} von ${SEITEN.length}</footer>`;
 }
+
+/** Überschrift einer Seite, z. B. für das Etikett ihrer Station im Raum. */
+export function seitenTitel(seite: Seite): string {
+  return ABSCHNITT[seite].titel;
+}

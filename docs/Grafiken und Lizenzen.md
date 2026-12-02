@@ -21,7 +21,7 @@ Benutzte Dateien aus Ninja Adventure in `public/insel/`:
 | `TilesetWater.png`, `TilesetFloorDetail.png`, `TilesetNature.png`, `TilesetHouse.png`, `TilesetElement.png`, `TilesetField.png` | `Backgrounds/Tilesets/` (unverändert) |
 | `TilesetFloor.png` | `Backgrounds/Tilesets/TilesetFloor.png`, auf 352 × 416 zugeschnitten (leere unterste Pixelzeile) |
 | `boy.png` | `Actor/Character/Boy/SpriteSheet.png` |
-| `tasten/KeyUp.png`, `KeyDown.png`, `KeyLeft.png`, `KeyRight.png`, `KeySpace.png` | `Ui/Input/Keyboard/` (unverändert) |
+| `tasten/KeyUp.png`, `KeyDown.png`, `KeyLeft.png`, `KeyRight.png`, `KeySpace.png`, `KeyQ.png`, `KeyE.png`, `KeyEscape.png` | `Ui/Input/Keyboard/` (unverändert) |
 
 Benutzte Dateien aus Ninja Adventure in `public/haus/`:
 

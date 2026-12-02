@@ -241,6 +241,14 @@
         color: #8a5a2b;
         text-align: center;
       }
+      .station-etikett {
+        cursor: default;
+        pointer-events: none;
+      }
+      .station-etikett.aktiv {
+        background: #ffe066;
+        color: #2b2118;
+      }
     </style>
   </head>
   <body>
@@ -255,6 +263,20 @@
         <span class="trenner">·</span>
         <img src="/insel/tasten/KeySpace.png" alt="Leertaste" />
         <span>Schild lesen</span>
+      </p>
+      <p id="hinweis-haus" hidden>
+        <img src="/insel/tasten/KeyUp.png" alt="Pfeil hoch" />
+        <img src="/insel/tasten/KeyDown.png" alt="Pfeil runter" />
+        <img src="/insel/tasten/KeyLeft.png" alt="Pfeil links" />
+        <img src="/insel/tasten/KeyRight.png" alt="Pfeil rechts" />
+        <span>laufen</span>
+        <span class="trenner">·</span>
+        <img src="/insel/tasten/KeyQ.png" alt="Q" />
+        <img src="/insel/tasten/KeyE.png" alt="E" />
+        <span>blättern</span>
+        <span class="trenner">·</span>
+        <img src="/insel/tasten/KeyEscape.png" alt="Esc" />
+        <span>zurück zur Insel</span>
       </p>
       <a id="zur-liste" href="#liste">Alle Projekte als Liste</a>
     </div>
@@ -273,6 +295,7 @@
         >
       </p>
     </div>
+    <div id="stationen" hidden></div>
     <aside id="buch" aria-label="Buch zum Projekt" hidden></aside>
     <main id="textliste" hidden></main>
     <script type="module" src="/src/main.ts"></script>

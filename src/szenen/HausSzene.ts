@@ -1,12 +1,17 @@
 import Phaser from "phaser";
-import { type Seite, buchHtml } from "../buch";
+import { inselHoertTasten } from "../ansicht";
+import { type Seite, blaettern, buchHtml, seitenTitel } from "../buch";
 import { ganzzahligerZoom } from "../massstab";
+import { type Ort, naechsterOrt } from "../naehe";
 import { type Projekt, projekte } from "../projekte";
-import { Spielfigur } from "./spielfigur";
+import { Spielfigur, aufSeite } from "./spielfigur";
 
 /** Größe des Raums in Pixeln: 12 × 10 Kacheln zu 16 Pixeln. */
 export const RAUM_BREITE = 192;
 export const RAUM_HOEHE = 160;
+
+/** Abstand in Pixeln, bis zu dem eine Station die Spielfigur bemerkt. */
+export const REICHWEITE_STATION = 20;
 
 /** Kachelsätze des Raums: Name in Tiled → Datei unter public/. */
 const KACHELSAETZE: Record<string, string> = {
@@ -16,6 +21,14 @@ const KACHELSAETZE: Record<string, string> = {
   HausGegenstaende: "haus/HausGegenstaende.png",
 };
 
+/** Eine Station: Punkt davor (zum Annähern) und Rahmen um das Möbelstück, beides in Weltpixeln. */
+type Station = Ort & {
+  id: Seite;
+  rahmen: { x: number; y: number; b: number; h: number };
+};
+
+type Buchtasten = Record<"zurueck" | "vor", Phaser.Input.Keyboard.Key>;
+
 /**
  * Das Hausinnere: ein Raum für alle Häuser, links das Spielfeld, rechts das Buch (`#buch` in index.html).
  * Wird von der Insel mit `scene.switch("haus", { projekt })` geöffnet.
@@ -23,6 +36,12 @@ const KACHELSAETZE: Record<string, string> = {
 export class HausSzene extends Phaser.Scene {
   private figur!: Spielfigur;
   private projekt: Projekt["id"] = "quiz-poker";
+  private seite: Seite = "titel";
+  private stationen: Station[] = [];
+  private aktiveStation: Seite | null = null;
+  private etiketten = new Map<Seite, HTMLElement>();
+  private leuchten!: Phaser.GameObjects.Graphics;
+  private tasten!: Buchtasten;
 
   constructor() {
     super("haus");
@@ -40,11 +59,6 @@ export class HausSzene extends Phaser.Scene {
   }
 
   create(): void {
-    // Das Buch gehört zum Haus: sichtbar, solange die Szene läuft, versteckt, solange sie schläft.
-    const buch = document.querySelector<HTMLElement>("#buch")!;
-    buch.hidden = false;
-    this.events.on("sleep", () => (buch.hidden = true));
-    this.events.on("wake", () => (buch.hidden = false));
     const karte = this.make.tilemap({ key: "raum" });
     const saetze = Object.keys(KACHELSAETZE).map((name) =>
       karte.addTilesetImage(name, name)!,
@@ -62,22 +76,116 @@ export class HausSzene extends Phaser.Scene {
       breite: RAUM_BREITE,
       hoehe: RAUM_HOEHE,
     });
+    this.stationenAnlegen(karte);
+    this.leuchten = this.add.graphics().setDepth(4);
 
+    const k = this.input.keyboard!;
+    const C = Phaser.Input.Keyboard.KeyCodes;
+    this.tasten = { zurueck: k.addKey(C.Q, false), vor: k.addKey(C.E, false) };
+    document.querySelector("#buch")!.addEventListener("click", (e) => {
+      const knopf = (e.target as HTMLElement).closest<HTMLElement>(
+        "[data-seite]",
+      );
+      if (!knopf) return;
+      this.buchZeigen(knopf.dataset.seite as Seite);
+      if ((e as MouseEvent).detail > 0) knopf.blur();
+    });
+
+    this.sichtbar(true);
+    this.events.on("sleep", () => this.sichtbar(false));
+    this.events.on("wake", () => this.sichtbar(true));
     this.buchZeigen("titel");
     this.kameraAnpassen();
     this.scale.on("resize", this.kameraAnpassen, this);
-    this.events.once("shutdown", () =>
-      this.scale.off("resize", this.kameraAnpassen, this),
-    );
   }
 
   update(): void {
     this.figur.steuern();
+
+    const hoert = inselHoertTasten(document.activeElement?.tagName);
+    const zurueck =
+      Phaser.Input.Keyboard.JustDown(this.tasten.zurueck) && hoert;
+    const vor = Phaser.Input.Keyboard.JustDown(this.tasten.vor) && hoert;
+    if (zurueck) this.buchZeigen(blaettern(this.seite, -1));
+    if (vor) this.buchZeigen(blaettern(this.seite, 1));
+
+    // Eine Station schlägt ihre Seite nur beim Herantreten auf, danach darf man frei blättern.
+    const station = naechsterOrt(
+      this.figur.fuesse(),
+      this.stationen,
+      REICHWEITE_STATION,
+    ) as Seite | null;
+    if (station !== this.aktiveStation) {
+      this.aktiveStation = station;
+      if (station) this.buchZeigen(station);
+      this.leuchtenZeichnen();
+    }
+    this.htmlPlatzieren();
+  }
+
+  private stationenAnlegen(karte: Phaser.Tilemaps.Tilemap): void {
+    const wert = (o: Phaser.Types.Tilemaps.TiledObject, name: string): string =>
+      (o.properties as { name: string; value: string }[]).find(
+        (p) => p.name === name,
+      )!.value;
+    const ebene = document.querySelector<HTMLElement>("#stationen")!;
+    for (const o of karte.getObjectLayer("orte")!.objects) {
+      if (o.name !== "station") continue;
+      const [x, y, b, h] = wert(o, "rahmen")
+        .split(",")
+        .map((n) => Number(n) * 16);
+      const id = wert(o, "seite") as Seite;
+      this.stationen.push({ id, x: o.x!, y: o.y!, rahmen: { x, y, b, h } });
+      const etikett = document.createElement("span");
+      etikett.className = "schild-etikett station-etikett";
+      etikett.textContent = seitenTitel(id);
+      ebene.append(etikett);
+      this.etiketten.set(id, etikett);
+    }
   }
 
   private buchZeigen(seite: Seite): void {
+    this.seite = seite;
     const projekt = projekte.find((p) => p.id === this.projekt)!;
     document.querySelector("#buch")!.innerHTML = buchHtml(projekt, seite);
+  }
+
+  /** Leuchtender Rahmen um das Möbelstück der aktiven Station. */
+  private leuchtenZeichnen(): void {
+    this.leuchten.clear();
+    const s = this.stationen.find((st) => st.id === this.aktiveStation);
+    for (const [id, etikett] of this.etiketten)
+      etikett.classList.toggle("aktiv", id === this.aktiveStation);
+    if (!s) return;
+    this.leuchten
+      .lineStyle(1, 0xffe066, 1)
+      .strokeRect(
+        s.rahmen.x - 1,
+        s.rahmen.y - 1,
+        s.rahmen.b + 2,
+        s.rahmen.h + 2,
+      );
+    this.leuchten
+      .fillStyle(0xffe066, 0.18)
+      .fillRect(s.rahmen.x, s.rahmen.y, s.rahmen.b, s.rahmen.h);
+  }
+
+  /** Etiketten über den Möbeln, auch nach Größenänderung. */
+  private htmlPlatzieren(): void {
+    for (const s of this.stationen) {
+      const p = aufSeite(this, s.rahmen.x + s.rahmen.b / 2, s.rahmen.y - 2);
+      const etikett = this.etiketten.get(s.id)!;
+      etikett.style.left = `${p.x}px`;
+      etikett.style.top = `${p.y}px`;
+    }
+  }
+
+  /** Buch, Etiketten und Hinweis des Raums zeigen (Haus aktiv) oder verstecken (Haus schläft). */
+  private sichtbar(an: boolean): void {
+    document.querySelector<HTMLElement>("#buch")!.hidden = !an;
+    document.querySelector<HTMLElement>("#stationen")!.hidden = !an;
+    document.querySelector<HTMLElement>("#hinweis-haus")!.hidden = !an;
+    document.querySelector<HTMLElement>("#hinweis")!.hidden = an;
   }
 
   /** Raum links neben dem Buch, ganzzahlig vergrößert und mittig in seinem Bereich. */
