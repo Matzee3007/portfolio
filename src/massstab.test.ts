@@ -1,0 +1,28 @@
+import { describe, expect, it } from "vitest";
+import { ganzzahligerZoom, weltZuBildschirm } from "./massstab";
+
+describe("ganzzahligerZoom", () => {
+  it.each([
+    [1440, 900, 3],
+    [1280, 720, 2],
+    [1920, 1080, 3],
+    [800, 400, 1],
+    [300, 200, 1],
+  ])("Fenster %i × %i ergibt Zoom %i", (breite, hoehe, zoom) => {
+    expect(ganzzahligerZoom(breite, hoehe)).toBe(zoom);
+  });
+});
+
+describe("weltZuBildschirm", () => {
+  it("rechnet Weltpunkte in Bildschirmpunkte um", () => {
+    expect(
+      weltZuBildschirm(
+        { x: 100, y: 50 },
+        { scrollX: 20, scrollY: 10, zoom: 3 },
+      ),
+    ).toEqual({
+      x: 240,
+      y: 120,
+    });
+  });
+});

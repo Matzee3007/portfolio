@@ -25,6 +25,7 @@ alle benutzten Befehle, Fehler.
 | Vite und TypeScript | 2026-12-01 | baut die Seite und startet sie lokal |
 | Vitest, ESLint und Prettier | 2026-12-01 | Tests, Code prüfen, Code formatieren |
 | [[Cloudflare Workers]] (wrangler) | 2026-12-01 | Hosting der fertigen Seite |
+| [[Tiled]] | 2026-12-02 | Karteneditor für die Insel (Tilemap) |
 
 ## Geplant
 

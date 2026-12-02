@@ -14,6 +14,15 @@ Gehört zu [[projects/portfolio/docs/Projektvision|Projektvision]].
 |---|---|---|---|
 | Ninja Adventure (Pixel-Boy und AAA) | <https://pixel-boy.itch.io/ninja-adventure-asset-pack>, Beispielprojekt mit einem Teil der Grafiken auf GitHub: <https://github.com/pixel-boy/NinjaAdventure> | CC0 1.0 (Namensnennung nicht nötig, aber erwünscht) | Insel, Häuser, Spielfigur ([[projects/portfolio/docs/adr/0004-grafikpaket-ninja-adventure\|ADR 0004]]) |
 
+Benutzte Dateien aus Ninja Adventure in `public/insel/`:
+
+| Datei im Projekt | Datei im Paket |
+|---|---|
+| `TilesetWater.png`, `TilesetFloorDetail.png`, `TilesetNature.png`, `TilesetHouse.png`, `TilesetElement.png`, `TilesetField.png` | `Backgrounds/Tilesets/` (unverändert) |
+| `TilesetFloor.png` | `Backgrounds/Tilesets/TilesetFloor.png`, auf 352 × 416 zugeschnitten (leere unterste Pixelzeile) |
+| `boy.png` | `Actor/Character/Boy/SpriteSheet.png` |
+| `tasten/KeyUp.png`, `KeyDown.png`, `KeyLeft.png`, `KeyRight.png`, `KeySpace.png` | `Ui/Input/Keyboard/` (unverändert) |
+
 Unter der Textliste steht „Grafiken: Ninja Adventure von Pixel-Boy und AAA (CC0)“ mit Link, wie der Autor es sich
 wünscht (entschieden am 2026-12-01).
 
