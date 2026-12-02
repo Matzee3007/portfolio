@@ -1,0 +1,53 @@
+import { describe, expect, it } from "vitest";
+import { SEITEN, blaettern, buchHtml } from "./buch";
+import { projekte } from "./projekte";
+
+describe("blaettern", () => {
+  it("blättert vor und zurück", () => {
+    expect(blaettern("titel", 1)).toBe("kann");
+    expect(blaettern("stack", -1)).toBe("kann");
+  });
+
+  it("bleibt am Anfang und am Ende stehen", () => {
+    expect(blaettern("titel", -1)).toBe("titel");
+    expect(blaettern("links", 1)).toBe("links");
+  });
+});
+
+describe("buchHtml", () => {
+  it("zeigt auf der Titelseite das Inhaltsverzeichnis mit fünf Stationen", () => {
+    const html = buchHtml(projekte[0], "titel");
+    for (const station of [
+      "Regal",
+      "Werkbank",
+      "Schreibtisch",
+      "Bilderrahmen",
+      "Briefkasten",
+    ]) {
+      expect(html).toContain(station);
+    }
+    expect(html).toContain(
+      'href="https://github.com/Matzee3007/quiz-poker" target="_blank" rel="noopener"',
+    );
+  });
+
+  it("zeigt auf der Stack-Seite jeden Eintrag des Stacks", () => {
+    const html = buchHtml(projekte[1], "stack");
+    for (const s of projekte[1].stack) expect(html).toContain(s);
+  });
+
+  it("nennt die Seitenzahl", () => {
+    expect(buchHtml(projekte[0], "stack")).toContain("Seite 3 von 6");
+  });
+
+  it("hat ein Lesezeichen je Seite", () => {
+    const html = buchHtml(projekte[0], "titel");
+    for (const s of SEITEN) expect(html).toContain(`data-seite="${s}"`);
+  });
+
+  it("maskiert Texte", () => {
+    expect(
+      buchHtml({ ...projekte[0], wasEsKann: "<b>&</b>" }, "kann"),
+    ).toContain("&lt;b&gt;&amp;&lt;/b&gt;");
+  });
+});

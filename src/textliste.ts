@@ -1,9 +1,5 @@
-import { maskiert } from "./html";
+import { link, maskiert } from "./html";
 import type { Projekt } from "./projekte";
-
-function link(adresse: string, text: string): string {
-  return `<a href="${maskiert(adresse)}" target="_blank" rel="noopener">${text}</a>`;
-}
 
 function abschnitt(p: Projekt): string {
   const live = p.live
