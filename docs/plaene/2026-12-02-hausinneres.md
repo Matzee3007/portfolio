@@ -307,7 +307,7 @@ git commit -m "Add project images for the book"
 
 ### Aufgabe 8: Online und Abnahme
 
-- [ ] **Schritt 1: Deployen und alle Dateien einmal abrufen** (Zwischenspeicher von Cloudflare füllen)
+- [x] **Schritt 1: Deployen und alle Dateien einmal abrufen** (Zwischenspeicher von Cloudflare füllen)
 
 ```bash
 npm run deploy
