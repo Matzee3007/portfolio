@@ -1,6 +1,6 @@
 ---
 titel: "Plan: Insel begehbar (Phase 1, Teil 1)"
-status: aktiv
+status: abgeschlossen
 erstellt: 2026-12-02
 tags: [plan, phase-1, insel, phaser, tiled]
 ---
@@ -227,7 +227,7 @@ Erwartet: PASS
 blendet `#app` aus und startet Phaser nicht. Ein Link „Zur Insel“ oben in der Liste (nur ohne Touch sichtbar) setzt
 den Hash zurück. `hashchange` schaltet um, ohne die Seite neu zu laden.
 
-- [ ] **Schritt 6: Im Browser prüfen**
+- [x] **Schritt 6: Im Browser prüfen**
 
 `npm run dev`, dann `/#liste` öffnen: drei Abschnitte, Links gehen in neuem Tab auf. In den Entwicklerwerkzeugen
 Touch einschalten (Gerätemodus) und neu laden: Textliste statt Insel.
@@ -250,7 +250,7 @@ git commit -m "Add text list as fallback view"
 npm run deploy
 ```
 
-- [ ] **Schritt 2: Von außen prüfen**
+- [x] **Schritt 2: Von außen prüfen**
 
 `/usr/bin/curl -s https://portfolio.matzee3007.workers.dev/ | grep -c 'id="textliste"'` ergibt `1`. Der Entwickler
 öffnet die Seite am Handy: Er sieht die Textliste mit drei Projekten.
@@ -500,12 +500,12 @@ git commit -m "Add signs and doors to the houses"
 npm run deploy
 ```
 
-- [ ] **Schritt 2: Von außen prüfen**
+- [x] **Schritt 2: Von außen prüfen**
 
 `/usr/bin/curl -s -o /dev/null -w '%{http_code}' https://portfolio.matzee3007.workers.dev/insel/insel.tmj` ergibt
 `200`. Der Entwickler öffnet die Seite am Laptop: vom Steg zu jedem Haus laufen, jedes Schild lesen, Textliste
 öffnen und zurück. Am Handy erscheint die Textliste.
 
-- [ ] **Schritt 3: Plan abschließen**
+- [x] **Schritt 3: Plan abschließen**
 
 `plan-pruefer` prüft den Branch gegen diesen Plan, dann `status: abgeschlossen`.
