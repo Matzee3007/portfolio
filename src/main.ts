@@ -29,6 +29,13 @@ function anzeigen(): void {
   textliste.hidden = !liste;
   app.hidden = liste;
   if (!liste) spielStarten();
+  // Der Browser springt beim Laden selbst zum Anker, solange die Liste noch leer ist, und setzt danach die
+  // Position zurück. Deshalb einen Takt später selbst hinspringen.
+  else
+    setTimeout(
+      () => document.getElementById(location.hash.slice(1))?.scrollIntoView(),
+      0,
+    );
 }
 
 addEventListener("hashchange", anzeigen);
