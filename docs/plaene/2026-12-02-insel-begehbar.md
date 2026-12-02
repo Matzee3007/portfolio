@@ -273,7 +273,7 @@ npm run deploy
   Spielfigur), `schild` und `tuer` je mit Eigenschaft `projekt` (Projekt-ID), `schild` mit `projekt = "baustelle"`
   für die Baustelle.
 
-- [ ] **Schritt 1: Fehlschlagende Tests schreiben**
+- [x] **Schritt 1: Fehlschlagende Tests schreiben**
 
 ```ts
 it.each([
@@ -290,21 +290,21 @@ it("rechnet Weltpunkte in Bildschirmpunkte um", () => {
 });
 ```
 
-- [ ] **Schritt 2: Tests laufen lassen, sie müssen fehlschlagen**
+- [x] **Schritt 2: Tests laufen lassen, sie müssen fehlschlagen**
 
 `npx vitest run src/massstab.test.ts`
 Erwartet: FAIL, Modul nicht gefunden.
 
-- [ ] **Schritt 3: `ganzzahligerZoom` und `weltZuBildschirm` in `src/massstab.ts`**
+- [x] **Schritt 3: `ganzzahligerZoom` und `weltZuBildschirm` in `src/massstab.ts`**
 
 Zoom = größte ganze Zahl, bei der 480 × 272 ins Fenster passt, mindestens 1.
 
-- [ ] **Schritt 4: Tests laufen lassen, sie müssen bestehen**
+- [x] **Schritt 4: Tests laufen lassen, sie müssen bestehen**
 
 `npx vitest run src/massstab.test.ts`
 Erwartet: PASS
 
-- [ ] **Schritt 5: Tiled einrichten** (Entwickler im eigenen Terminal)
+- [x] **Schritt 5: Tiled einrichten** (Entwickler im eigenen Terminal)
 
 ```bash
 brew install --cask tiled
@@ -313,25 +313,25 @@ brew install --cask tiled
 Claude schreibt `docs/tools/Tiled.md` (Zweck, Einrichtung, Export als JSON mit eingebetteten Kachelsätzen) und trägt
 Tiled in `docs/tools/Tools Übersicht.md` ein.
 
-- [ ] **Schritt 6: Insel zeichnen**
+- [x] **Schritt 6: Insel zeichnen**
 
 Claude kopiert die benutzten Kachelsätze aus dem Paket nach `public/insel/` und legt `insel.tmj` mit den Ebenen aus
 „Schnittstellen“ an. Grundriss nach Mock Variante A: Wasser am Rand, Steg oben Mitte, Weg zum runden Park mit Teich,
 Rundweg, drei Häuser mit Dingen zum Hausthema, Baustelle. Der Entwickler öffnet die Karte in Tiled und ändert, was
 ihm nicht gefällt. Jede Grafik kommt in `docs/Grafiken und Lizenzen.md`.
 
-- [ ] **Schritt 7: `InselSzene` statt `StartSzene`**
+- [x] **Schritt 7: `InselSzene` statt `StartSzene`**
 
 `InselSzene` (Schlüssel `"insel"`) lädt Karte und Kachelsätze und legt die Ebenen an. Die Kamera zeigt die ganze Insel
 mit `ganzzahligerZoom(...)` und ist zentriert, bei `resize` neu berechnet. `StartSzene`, `begruessung.ts` und ihr Test
 werden gelöscht, `main.ts` startet `InselSzene`, die Hintergrundfarbe ist die Wasserfarbe des Kachelsatzes.
 
-- [ ] **Schritt 8: Im Browser prüfen**
+- [x] **Schritt 8: Im Browser prüfen**
 
 `npm run dev`: Insel scharf und mittig. Fenster kleiner und größer ziehen: Der Zoom springt in ganzen Stufen, keine
 unscharfen Pixel, keine Warnung in der Konsole.
 
-- [ ] **Schritt 9: Prüfen und committen**
+- [x] **Schritt 9: Prüfen und committen**
 
 ```bash
 bash checks.sh
@@ -353,7 +353,7 @@ git commit -m "Draw the island in Tiled and show it in Phaser"
   `geschwindigkeit(tasten: Tasten, tempo: number): { x: number; y: number }`,
   `blickrichtung(tasten: Tasten, bisher: Blick): Blick`, `TEMPO = 64` (Pixel pro Sekunde).
 
-- [ ] **Schritt 1: Fehlschlagende Tests schreiben**
+- [x] **Schritt 1: Fehlschlagende Tests schreiben**
 
 ```ts
 const keine = { hoch: false, runter: false, links: false, rechts: false };
@@ -370,30 +370,30 @@ it("schaut schräg in die waagerechte Richtung", () =>
   expect(blickrichtung({ ...keine, hoch: true, rechts: true }, "unten")).toBe("rechts"));
 ```
 
-- [ ] **Schritt 2: Tests laufen lassen, sie müssen fehlschlagen**
+- [x] **Schritt 2: Tests laufen lassen, sie müssen fehlschlagen**
 
 `npx vitest run src/bewegung.test.ts`
 Erwartet: FAIL, Modul nicht gefunden.
 
-- [ ] **Schritt 3: `geschwindigkeit` und `blickrichtung` in `src/bewegung.ts`**
+- [x] **Schritt 3: `geschwindigkeit` und `blickrichtung` in `src/bewegung.ts`**
 
-- [ ] **Schritt 4: Tests laufen lassen, sie müssen bestehen**
+- [x] **Schritt 4: Tests laufen lassen, sie müssen bestehen**
 
 `npx vitest run src/bewegung.test.ts`
 Erwartet: PASS
 
-- [ ] **Schritt 5: Spielfigur in `InselSzene`**
+- [x] **Schritt 5: Spielfigur in `InselSzene`**
 
 Spritesheet `boy.png` (16 × 16), vier Laufanimationen `lauf-<blick>` aus den Spalten, Stand = Zeile 0 der Spalte.
 Start am Punkt `steg`. Arcade-Physik: Kollision mit `hindernisse` und dem Inselrand, Körper nur die unteren 8 Pixel
 der Figur, damit sie vor Häusern und Bäumen stehen kann. Tasten: Pfeiltasten und WASD.
 
-- [ ] **Schritt 6: Im Browser prüfen**
+- [x] **Schritt 6: Im Browser prüfen**
 
 Spielfigur läuft in alle vier Richtungen mit Animation, bleibt an Wasser, Häusern und Bäumen stehen, verschwindet
 hinter Dächern und Baumkronen (Ebene `oben`).
 
-- [ ] **Schritt 7: Prüfen und committen**
+- [x] **Schritt 7: Prüfen und committen**
 
 ```bash
 bash checks.sh
@@ -407,17 +407,17 @@ git commit -m "Let the player character walk on the island"
 - Neu: `public/insel/tasten/*.png` (KeyUp, KeyDown, KeyLeft, KeyRight, KeySpace aus `Ui/Input/Keyboard`)
 - Ändern: `index.html`, `src/main.ts`, `docs/Grafiken und Lizenzen.md`
 
-- [ ] **Schritt 1: Hinweisleiste und Knopf in `index.html`**
+- [x] **Schritt 1: Hinweisleiste und Knopf in `index.html`**
 
 Oben links über der Insel: Tastenbilder ⬆⬇⬅➡ „laufen“ · Leertaste „Schild lesen“. Oben rechts ein `<a href="#liste">`
 „Alle Projekte als Liste“. Beides nur in der Ansicht „insel“. Nach dem Klick verliert der Knopf den Fokus.
 
-- [ ] **Schritt 2: Im Browser prüfen**
+- [x] **Schritt 2: Im Browser prüfen**
 
 Knopf führt zur Textliste, „Zur Insel“ zurück, danach reagiert die Leertaste nicht auf den Knopf (Prüf-Schwerpunkt 2,
 prüfbar, sobald Aufgabe 7 steht, dort erneut abhaken). Tastenbilder sind scharf (`image-rendering: pixelated`).
 
-- [ ] **Schritt 3: Prüfen und committen**
+- [x] **Schritt 3: Prüfen und committen**
 
 ```bash
 bash checks.sh
@@ -439,7 +439,7 @@ git commit -m "Add hint bar and link to the text list"
   `naechsterOrt(figur: { x: number; y: number }, orte: readonly Ort[], reichweite: number): string | null`,
   `REICHWEITE_SCHILD = 20` (Pixel).
 
-- [ ] **Schritt 1: Fehlschlagende Tests schreiben**
+- [x] **Schritt 1: Fehlschlagende Tests schreiben**
 
 ```ts
 const orte = [
@@ -454,19 +454,19 @@ it("findet außer Reichweite nichts", () => expect(naechsterOrt({ x: 300, y: 300
 it("zählt genau die Reichweite noch mit", () => expect(naechsterOrt({ x: 100, y: 120 }, orte, 20)).toBe("quiz-poker"));
 ```
 
-- [ ] **Schritt 2: Tests laufen lassen, sie müssen fehlschlagen**
+- [x] **Schritt 2: Tests laufen lassen, sie müssen fehlschlagen**
 
 `npx vitest run src/naehe.test.ts`
 Erwartet: FAIL, Modul nicht gefunden.
 
-- [ ] **Schritt 3: `naechsterOrt` in `src/naehe.ts`**
+- [x] **Schritt 3: `naechsterOrt` in `src/naehe.ts`**
 
-- [ ] **Schritt 4: Tests laufen lassen, sie müssen bestehen**
+- [x] **Schritt 4: Tests laufen lassen, sie müssen bestehen**
 
 `npx vitest run src/naehe.test.ts`
 Erwartet: PASS
 
-- [ ] **Schritt 5: Schilder in `InselSzene` und `index.html`**
+- [x] **Schritt 5: Schilder in `InselSzene` und `index.html`**
 
 Über jedem Schild steht eingeklappt der Projektname (bei der Baustelle „Baustelle“). Ausgeklappt zeigt eine Box im
 HTML über dem Schild, mit `weltZuBildschirm` platziert: Name, `kurzinfo`, „Leertaste: schließen · Tür: hineingehen“
@@ -474,17 +474,17 @@ und ein X. Die Baustelle zeigt „Hier entsteht bald ein weiteres Projekt“. Ö
 `naechsterOrt(...)` ein Schild findet, oder Mausklick auf das Schild von überall. Schließen: Leertaste, Enter, `Esc`
 oder X. Läuft die Spielfigur außer Reichweite, klappt das Schild zu. Es ist immer nur ein Schild offen.
 
-- [ ] **Schritt 6: Türen in `InselSzene`**
+- [x] **Schritt 6: Türen in `InselSzene`**
 
 Läuft die Spielfigur auf einen Punkt `tuer` oder klickt der Besucher auf eine Tür, öffnet sich die Textliste am Anker
 `#liste-<projekt>`. Das ersetzt Plan 2 durch das Hausinnere.
 
-- [ ] **Schritt 7: Im Browser prüfen**
+- [x] **Schritt 7: Im Browser prüfen**
 
 Alle drei Schilder und die Baustelle mit Taste und Klick, Prüf-Schwerpunkte 1 und 2 (Fenstergröße ändern bei offenem
 Schild, Leertaste nach Rückkehr von der Textliste), jede Tür führt zum richtigen Abschnitt.
 
-- [ ] **Schritt 8: Prüfen und committen**
+- [x] **Schritt 8: Prüfen und committen**
 
 ```bash
 bash checks.sh
@@ -494,7 +494,7 @@ git commit -m "Add signs and doors to the houses"
 
 ### Aufgabe 8: Insel online
 
-- [ ] **Schritt 1: Deployen**
+- [x] **Schritt 1: Deployen**
 
 ```bash
 npm run deploy
