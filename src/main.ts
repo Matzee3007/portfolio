@@ -20,6 +20,7 @@ function spielStarten(): void {
     backgroundColor: "#71ddee",
     pixelArt: true,
     scale: { mode: Phaser.Scale.RESIZE },
+    physics: { default: "arcade" },
     scene: [InselSzene],
   });
 }
