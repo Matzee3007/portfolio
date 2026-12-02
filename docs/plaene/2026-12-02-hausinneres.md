@@ -25,7 +25,11 @@ Station, Hausinneres) und Mock `docs/mocks/2026-12-01-hausinneres.html`, Variant
 **Versuch:** Trägt `scene.switch("haus", daten)` und zurück `scene.switch("insel")`, ohne dass die Insel ihren Stand
 verliert? Wegwerf-Code: eine leere `HausSzene`, die Insel wechselt beim Betreten einer Tür hinein, `Esc` wechselt
 zurück. Prüfen per DevTools-Protokoll: Figur steht danach dort, wo sie vor dem Wechsel stand, Tasten, die beim Wechsel
-gedrückt waren, laufen nicht weiter, kein Fehler in der Konsole. Ergebnis: _(trägt / trägt nicht, weil …)_
+gedrückt waren, laufen nicht weiter, kein Fehler in der Konsole. Ergebnis (2026-12-02): **trägt.** Die Insel
+schläft im Haus und steht danach unverändert da (Figur bei 100, 150 vor und nach dem Wechsel), eine beim Wechsel
+gedrückte Pfeiltaste wirkt nicht nach (`resetKeys()` beim Ereignis `wake`), keine Fehler oder Warnungen. **Aber:**
+Weckt `scene.switch` eine schlafende Szene auf, ruft Phaser `init()` nicht noch einmal auf. Das zweite Haus meldete
+weiter das Projekt des ersten. Die Daten kommen beim Aufwecken nur über das Ereignis `wake` an (siehe Aufgabe 6).
 
 ## Feste Vorgaben
 
@@ -267,7 +271,8 @@ git commit -m "Connect stations to the book"
 - Nutzt: Szene `"haus"` mit `init({ projekt })` (Aufgabe 4)
 
 - [ ] **Schritt 1: Hinein** — Tür auf der Insel (Laufen oder Klick): Figur vor die Tür, eine Kachel hinein,
-  Ausblenden 300 ms, `scene.switch("haus", { projekt })`
+  Ausblenden 300 ms, `scene.switch("haus", { projekt })`. `HausSzene` übernimmt das Projekt in `init()` (erstes Mal) **und** im Ereignis
+  `wake` (jedes weitere Mal, siehe Versuch)
 - [ ] **Schritt 2: Hinaus** — `Esc` oder Tür im Raum: Ausblenden, `scene.switch("insel")`. Die Insel setzt beim
   Aufwecken die Figur eine Kachel vor die Tür des Hauses (Blick nach unten) und vergisst alte Tastenzustände.
 - [ ] **Schritt 3: Textliste in beiden Szenen** — `main.ts` pausiert die gerade aktive Szene und setzt genau diese
