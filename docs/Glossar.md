@@ -12,13 +12,23 @@ Technische Abkürzungen stehen in [[Abkürzungen]].
 
 ## Begriffe
 
+**Welt**:
+Die ganze begehbare Pixel-Welt, die das Portfolio zeigt. Sie besteht aus mehreren Inseln.
+_Nicht verwenden_: Karte, Map, Spiel
+
 **Insel**:
-Die begehbare Pixel-Welt, die das ganze Portfolio zeigt.
-_Nicht verwenden_: Karte, Level, Map
+Ein Teil der Welt, der auf einen Bildschirm passt. Die Startinsel verbindet alle anderen, jede andere Insel hat ein
+Thema (z. B. Sport) mit den Häusern dazu.
+_Nicht verwenden_: Inselteil, Level, Bereich
 
 **Besucher**:
 Ein Mensch, der die Insel im Browser öffnet, z. B. Personalverantwortliche bei einer Bewerbung.
 _Nicht verwenden_: Spieler, Nutzer
+
+**Startinsel**:
+Die Insel, auf der Besucher ankommen. Sie hat keine Häuser, sondern den Hafen, den Park und Straßen zu allen anderen
+Inseln.
+_Nicht verwenden_: Hauptinsel, Hub, Lobby
 
 **Spielfigur**:
 Die Figur, die der Besucher über die Insel steuert.
@@ -37,13 +47,31 @@ _Nicht verwenden_: Projektkarte, Karte, Popup, Infobox
 Der Raum, in den die Spielfigur durch die Tür eines Hauses geht. Dort stehen die ausführlichen Angaben zum Projekt.
 _Nicht verwenden_: Projektkarte, Projektseite, Detailansicht
 
-**Steg**:
-Die Anlegestelle oben in der Mitte der Insel. Dort steht die Spielfigur zu Beginn, von dort führt ein Weg zum Park.
-_Nicht verwenden_: Start, Spawn, Hafen
-
 **Park**:
-Die Grünfläche in der Mitte der Insel. Ein Rundweg um den Park verbindet alle Häuser.
-_Nicht verwenden_: Platz, Kreisel, Zentrum
+Die Grünfläche in der Mitte einer Insel. Auf der Startinsel steht die Spielfigur zu Beginn dort, und vom Rundweg um
+den Park gehen die Straßen zu den anderen Inseln ab. Auf den anderen Inseln verbindet der Rundweg die Häuser.
+_Nicht verwenden_: Platz, Kreisel, Kreisverkehr, Zentrum
+
+**Straße**:
+Ein Weg, der aus dem Bild hinaus zu einer anderen Insel führt. Läuft die Spielfigur hinaus, steht sie auf der anderen
+Insel.
+_Nicht verwenden_: Brücke, Ausgang, Portal
+
+**Wegweiser**:
+Steht auf der Startinsel an jeder Straße und nennt die Insel, zu der sie führt, und deren Projekte.
+_Nicht verwenden_: Schild (das gehört zu einem Haus)
+
+**Hafen**:
+Liegt nur auf der Startinsel. Dort liegt das Kontaktboot.
+_Nicht verwenden_: Steg, Anlegestelle
+
+**Kontaktboot**:
+Das Boot im Hafen mit „Kontakt · GitHub“ im Holz. Davor klappt es auf wie ein Schild und zeigt die Kontaktwege.
+_Nicht verwenden_: Kontaktseite, Impressum
+
+**Infotafel**:
+Steht am Park der Startinsel und öffnet die Textliste, damit Besucher alles erfahren, ohne jede Insel zu besuchen.
+_Nicht verwenden_: Übersicht, Menü
 
 **Hausthema**:
 Wofür ein Haus steht, passend zur Idee seines Projekts, z. B. Nachrichtenzentrum für `tages-dashboard`.
