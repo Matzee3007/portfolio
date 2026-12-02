@@ -113,7 +113,7 @@ Festgelegt bei der Befragung zu Phase 1 am 2026-12-01.
 - **Hausinneres:** Die Spielfigur geht durch die Tür hinein. Ein Mausklick auf die Tür setzt sie vor die Tür, und sie
   läuft durch den offenen Türbogen hinein (keine Öffnungs-Animation, entschieden am 2026-12-02). Raus geht es durch die Tür des Raums oder mit `Esc`, danach steht sie vor dem Haus. Neben
   dem Raum (rechts) liegt ein Buch mit allen Angaben, damit es schnell geht. Es blättert seitenweise, eine
-  Doppelseite je Station, mit `Q`/`E` oder per Klick auf ein Lesezeichen. Die erste Seite zeigt Name, Satz, Bild,
+  Seite je Station (statt der Doppelseite aus dem Mock, entschieden am 2026-12-02), mit `Q`/`E` oder per Klick auf ein Lesezeichen. Die erste Seite zeigt Name, Satz, Bild,
   Inhaltsverzeichnis und direkte Links für Eilige (Mock `docs/mocks/2026-12-01-hausinneres.html`, Variante 1). Im
   Raum stehen Stationen, je eine für einen Abschnitt des Buchs: Regal = Was es kann, Werkbank = Stack,
   Schreibtisch = Wie es mit KI entstand, Bilderrahmen = Bild, Briefkasten = Links. Steht die Spielfigur davor, schlägt
