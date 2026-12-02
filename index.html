@@ -90,6 +90,63 @@
       #zur-liste:focus-visible {
         background: #f2bd84;
       }
+      .schild-etikett {
+        position: fixed;
+        transform: translate(-50%, -100%);
+        padding: 0.1rem 0.4rem;
+        border: 2px solid #2b2118;
+        border-radius: 4px;
+        background: #3b2a1e;
+        color: #fdf6e3;
+        font:
+          600 0.8rem/1.2 system-ui,
+          sans-serif;
+        white-space: nowrap;
+        cursor: pointer;
+      }
+      #schild-box {
+        position: fixed;
+        transform: translate(-50%, -100%);
+        box-sizing: border-box;
+        width: min(20rem, calc(100vw - 1rem));
+        padding: 0.7rem 2rem 0.7rem 0.9rem;
+        border: 3px solid #2b2118;
+        border-radius: 8px;
+        background: #fdf6e3;
+        color: #2b2118;
+        font:
+          0.95rem/1.45 system-ui,
+          sans-serif;
+        box-shadow: 0 4px 0 rgb(0 0 0 / 0.25);
+      }
+      #schild-box h2 {
+        margin: 0 0 0.2rem;
+        font-size: 1.05rem;
+      }
+      #schild-box p {
+        margin: 0;
+      }
+      #schild-box .schild-hinweis {
+        margin-top: 0.5rem;
+        font-size: 0.8rem;
+        opacity: 0.8;
+      }
+      #schild-box .schild-hinweis img {
+        height: 13px;
+        vertical-align: -2px;
+        image-rendering: pixelated;
+      }
+      #schild-zu {
+        position: absolute;
+        top: 0.3rem;
+        right: 0.4rem;
+        border: 0;
+        background: none;
+        font-size: 1.3rem;
+        line-height: 1;
+        cursor: pointer;
+        color: inherit;
+      }
     </style>
   </head>
   <body>
@@ -106,6 +163,21 @@
         <span>Schild lesen</span>
       </p>
       <a id="zur-liste" href="#liste">Alle Projekte als Liste</a>
+    </div>
+    <div id="schilder" hidden></div>
+    <div id="schild-box" role="dialog" aria-labelledby="schild-name" hidden>
+      <button id="schild-zu" type="button" aria-label="Schild schließen">
+        ×
+      </button>
+      <h2 id="schild-name"></h2>
+      <p id="schild-text"></p>
+      <p class="schild-hinweis">
+        <img src="/insel/tasten/KeySpace.png" alt="Leertaste" /> schließen<span
+          id="schild-tuer"
+        >
+          · Tür: hineingehen</span
+        >
+      </p>
     </div>
     <main id="textliste" hidden></main>
     <script type="module" src="/src/main.ts"></script>

@@ -1,6 +1,13 @@
 import Phaser from "phaser";
 import { type Blick, TEMPO, blickrichtung, geschwindigkeit } from "../bewegung";
-import { INSEL_BREITE, INSEL_HOEHE, ganzzahligerZoom } from "../massstab";
+import {
+  INSEL_BREITE,
+  INSEL_HOEHE,
+  ganzzahligerZoom,
+  weltZuBildschirm,
+} from "../massstab";
+import { type Ort, REICHWEITE_SCHILD, naechsterOrt } from "../naehe";
+import { projekte } from "../projekte";
 
 /** Kachelsätze der Karte, Namen wie in Tiled und wie die Dateien in public/insel/. */
 const KACHELSAETZE = [
@@ -21,16 +28,32 @@ const SPALTE: Record<Blick, number> = {
   rechts: 3,
 };
 
+/** Abstand in Pixeln, ab dem die Spielfigur auf einer Tür steht. */
+const REICHWEITE_TUER = 6;
+
+const BAUSTELLE = {
+  name: "Baustelle",
+  kurzinfo: "Hier entsteht bald ein weiteres Projekt.",
+};
+
 type Steuertasten = Record<
-  "hoch" | "runter" | "links" | "rechts",
+  "hoch" | "runter" | "links" | "rechts" | "lesen" | "zu",
   Phaser.Input.Keyboard.Key[]
 >;
 
-/** Die begehbare Insel: Karte aus Tiled, Spielfigur, Kamera zeigt alles ganz und ganzzahlig vergrößert. */
+/**
+ * Die begehbare Insel: Karte aus Tiled, Spielfigur, Schilder und Türen.
+ * Die Schilder sind HTML über dem Spielfeld (`#schilder`, `#schild-box` in index.html), damit Text scharf bleibt.
+ */
 export class InselSzene extends Phaser.Scene {
   private figur!: Phaser.Types.Physics.Arcade.SpriteWithDynamicBody;
   private tasten!: Steuertasten;
   private blick: Blick = "unten";
+  private schilder: Ort[] = [];
+  private tueren: Ort[] = [];
+  private etiketten = new Map<string, HTMLElement>();
+  private offenesSchild: string | null = null;
+  private tuerVorher: string | null = null;
 
   constructor() {
     super("insel");
@@ -60,9 +83,14 @@ export class InselSzene extends Phaser.Scene {
 
     this.figurAnlegen(karte, hindernisse);
     this.tasten = this.tastenAnlegen();
+    this.orteAnlegen(karte);
 
     this.kameraAnpassen();
     this.scale.on("resize", this.kameraAnpassen, this);
+    // Während die Textliste offen ist, ruht die Szene. Danach alte Tastenzustände vergessen, sonst läuft die
+    // Figur mit einer Taste weiter, die längst losgelassen ist.
+    this.events.on("pause", () => this.schildSchliessen());
+    this.events.on("resume", () => this.input.keyboard!.resetKeys());
   }
 
   update(): void {
@@ -73,14 +101,38 @@ export class InselSzene extends Phaser.Scene {
       rechts: this.tasten.rechts.some((t) => t.isDown),
     };
     const v = geschwindigkeit(gedrueckt, TEMPO);
+    const laeuft = v.x !== 0 || v.y !== 0;
     this.figur.setVelocity(v.x, v.y);
     this.blick = blickrichtung(gedrueckt, this.blick);
-    if (v.x !== 0 || v.y !== 0)
-      this.figur.anims.play(`lauf-${this.blick}`, true);
+    if (laeuft) this.figur.anims.play(`lauf-${this.blick}`, true);
     else {
       this.figur.anims.stop();
       this.figur.setFrame(SPALTE[this.blick]);
     }
+
+    const fuesse = this.figur.body.center;
+    if (this.tasten.lesen.some((t) => Phaser.Input.Keyboard.JustDown(t))) {
+      if (this.offenesSchild) this.schildSchliessen();
+      else {
+        const nah = naechsterOrt(fuesse, this.schilder, REICHWEITE_SCHILD);
+        if (nah) this.schildOeffnen(nah);
+      }
+    }
+    if (this.tasten.zu.some((t) => Phaser.Input.Keyboard.JustDown(t)))
+      this.schildSchliessen();
+    // Wer wegläuft, klappt das Schild zu. Ein per Klick von weitem geöffnetes Schild bleibt offen, bis man läuft.
+    if (this.offenesSchild && laeuft) {
+      const offen = this.schilder.filter((s) => s.id === this.offenesSchild);
+      if (!naechsterOrt(fuesse, offen, REICHWEITE_SCHILD))
+        this.schildSchliessen();
+    }
+
+    // Eine Tür zählt nur beim Betreten, nicht solange die Figur noch darauf steht.
+    const tuer = naechsterOrt(fuesse, this.tueren, REICHWEITE_TUER);
+    if (tuer && tuer !== this.tuerVorher) this.hausBetreten(tuer);
+    this.tuerVorher = tuer;
+
+    this.htmlPlatzieren();
   }
 
   private figurAnlegen(
@@ -112,12 +164,121 @@ export class InselSzene extends Phaser.Scene {
   private tastenAnlegen(): Steuertasten {
     const k = this.input.keyboard!;
     const C = Phaser.Input.Keyboard.KeyCodes;
+    // `false`: Tasten nicht für die ganze Seite abfangen, sonst gingen Leertaste und Enter in der Textliste nicht.
+    const taste = (code: number) => k.addKey(code, false);
     return {
-      hoch: [k.addKey(C.UP), k.addKey(C.W)],
-      runter: [k.addKey(C.DOWN), k.addKey(C.S)],
-      links: [k.addKey(C.LEFT), k.addKey(C.A)],
-      rechts: [k.addKey(C.RIGHT), k.addKey(C.D)],
+      hoch: [taste(C.UP), taste(C.W)],
+      runter: [taste(C.DOWN), taste(C.S)],
+      links: [taste(C.LEFT), taste(C.A)],
+      rechts: [taste(C.RIGHT), taste(C.D)],
+      lesen: [taste(C.SPACE), taste(C.ENTER)],
+      zu: [taste(C.ESC)],
     };
+  }
+
+  private orteAnlegen(karte: Phaser.Tilemaps.Tilemap): void {
+    const projektVon = (o: Phaser.Types.Tilemaps.TiledObject): string =>
+      (o.properties as { name: string; value: string }[]).find(
+        (p) => p.name === "projekt",
+      )!.value;
+    for (const o of karte.getObjectLayer("orte")!.objects) {
+      if (o.name === "schild")
+        this.schilder.push({ id: projektVon(o), x: o.x!, y: o.y! });
+      if (o.name === "tuer")
+        this.tueren.push({ id: projektVon(o), x: o.x!, y: o.y! });
+    }
+
+    const ebene = document.querySelector<HTMLElement>("#schilder")!;
+    for (const schild of this.schilder) {
+      const etikett = document.createElement("button");
+      etikett.type = "button";
+      etikett.className = "schild-etikett";
+      etikett.textContent = this.angabenZu(schild.id).name;
+      etikett.addEventListener("click", () => this.schildUmschalten(schild.id));
+      ebene.append(etikett);
+      this.etiketten.set(schild.id, etikett);
+      // Klick auf das Schild selbst (2 Kacheln hoch, der Punkt liegt auf der unteren).
+      this.add
+        .zone(schild.x, schild.y - 8, 16, 32)
+        .setInteractive({ cursor: "pointer" })
+        .on("pointerdown", () => this.schildUmschalten(schild.id));
+    }
+    for (const tuer of this.tueren) {
+      this.add
+        .zone(tuer.x, tuer.y - 8, 16, 32)
+        .setInteractive({ cursor: "pointer" })
+        .on("pointerdown", () => {
+          // Bis zum Hausinneren (Plan 2) führt die Tür zur Textliste. Die Figur wartet vor der Tür.
+          this.figur.setPosition(tuer.x, tuer.y + 16 - 4);
+          this.tuerVorher = null;
+          this.hausBetreten(tuer.id);
+        });
+    }
+    document
+      .querySelector<HTMLElement>("#schild-zu")!
+      .addEventListener("click", () => this.schildSchliessen());
+  }
+
+  private angabenZu(id: string): { name: string; kurzinfo: string } {
+    return projekte.find((p) => p.id === id) ?? BAUSTELLE;
+  }
+
+  private schildUmschalten(id: string): void {
+    if (this.offenesSchild === id) this.schildSchliessen();
+    else this.schildOeffnen(id);
+  }
+
+  private schildOeffnen(id: string): void {
+    const { name, kurzinfo } = this.angabenZu(id);
+    document.querySelector("#schild-name")!.textContent = name;
+    document.querySelector("#schild-text")!.textContent = kurzinfo;
+    document.querySelector<HTMLElement>("#schild-tuer")!.hidden =
+      id === "baustelle";
+    document.querySelector<HTMLElement>("#schild-box")!.hidden = false;
+    this.offenesSchild = id;
+    this.htmlPlatzieren();
+  }
+
+  private schildSchliessen(): void {
+    document.querySelector<HTMLElement>("#schild-box")!.hidden = true;
+    this.offenesSchild = null;
+  }
+
+  private hausBetreten(id: string): void {
+    location.hash = `#liste-${id}`;
+  }
+
+  /** Legt Etiketten und offenes Schild über die passenden Stellen der Insel, auch nach Größenänderung. */
+  private htmlPlatzieren(): void {
+    const kamera = this.cameras.main;
+    const rand = this.game.canvas.getBoundingClientRect();
+    const aufBildschirm = (x: number, y: number) => {
+      const p = weltZuBildschirm(
+        { x, y },
+        {
+          scrollX: kamera.worldView.x,
+          scrollY: kamera.worldView.y,
+          zoom: kamera.zoom,
+        },
+      );
+      return { x: rand.left + p.x, y: rand.top + p.y };
+    };
+    for (const schild of this.schilder) {
+      // Etikett über dem Schildkopf (der liegt eine Kachel über dem Punkt).
+      const p = aufBildschirm(schild.x, schild.y - 34);
+      const etikett = this.etiketten.get(schild.id)!;
+      etikett.style.left = `${p.x}px`;
+      etikett.style.top = `${p.y}px`;
+      etikett.hidden = schild.id === this.offenesSchild;
+    }
+    const offen = this.schilder.find((s) => s.id === this.offenesSchild);
+    if (offen) {
+      const box = document.querySelector<HTMLElement>("#schild-box")!;
+      const p = aufBildschirm(offen.x, offen.y - 30);
+      const halb = box.offsetWidth / 2;
+      box.style.left = `${Math.min(Math.max(p.x, halb + 8), innerWidth - halb - 8)}px`;
+      box.style.top = `${p.y}px`;
+    }
   }
 
   private kameraAnpassen(): void {

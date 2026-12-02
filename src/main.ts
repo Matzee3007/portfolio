@@ -8,6 +8,7 @@ const grobZeiger = matchMedia("(pointer: coarse)").matches;
 const app = document.querySelector<HTMLElement>("#app")!;
 const textliste = document.querySelector<HTMLElement>("#textliste")!;
 const inselLeiste = document.querySelector<HTMLElement>("#insel-leiste")!;
+const schilder = document.querySelector<HTMLElement>("#schilder")!;
 let spiel: Phaser.Game | null = null;
 
 textliste.innerHTML =
@@ -31,6 +32,10 @@ function anzeigen(): void {
   textliste.hidden = !liste;
   app.hidden = liste;
   inselLeiste.hidden = liste;
+  schilder.hidden = liste;
+  // Die Insel ruht, solange die Textliste offen ist: Tasten sollen dort blättern, nicht die Figur bewegen.
+  if (liste) spiel?.scene.pause("insel");
+  else spiel?.scene.resume("insel");
   if (!liste) spielStarten();
   // Der Browser springt beim Laden selbst zum Anker, solange die Liste noch leer ist, und setzt danach die
   // Position zurück. Deshalb einen Takt später selbst hinspringen.
