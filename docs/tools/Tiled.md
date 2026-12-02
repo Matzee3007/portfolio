@@ -20,6 +20,10 @@ Startpunkte. Phaser kann die Karte als JSON-Datei direkt laden.
 Die Insel: `public/insel/insel.tmj`. Die erste Fassung hat Claude am 2026-12-02 per Skript aus dem Mock erzeugt,
 seitdem wird sie in Tiled bearbeitet.
 
+Seit 2026-12-02 auch der Raum des Hausinneren: `public/haus/raum.tmj` (12 × 10 Kacheln), ebenfalls per Skript als
+erste Fassung erzeugt. Ebenen `boden`, `deko`, `dinge` (Gegenstände auf Möbeln), `hindernisse`, `oben`. Objektebene
+`orte` mit `start`, `tuer` und `station` (Eigenschaft `seite`: `kann`, `stack`, `ki`, `bild`, `links`).
+
 ## Wichtige Begriffe
 
 - **Kachelebene (Tile Layer):** eine Schicht Kacheln. Unsere Ebenen, von unten nach oben:

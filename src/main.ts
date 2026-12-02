@@ -1,6 +1,7 @@
 import Phaser from "phaser";
 import { ansichtWaehlen } from "./ansicht";
 import { projekte } from "./projekte";
+import { HausSzene } from "./szenen/HausSzene";
 import { InselSzene } from "./szenen/InselSzene";
 import { textlisteHtml } from "./textliste";
 
@@ -23,7 +24,7 @@ function spielStarten(): void {
     pixelArt: true,
     scale: { mode: Phaser.Scale.RESIZE },
     physics: { default: "arcade" },
-    scene: [InselSzene],
+    scene: [InselSzene, HausSzene],
   });
 }
 

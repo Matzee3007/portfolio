@@ -23,6 +23,15 @@ Benutzte Dateien aus Ninja Adventure in `public/insel/`:
 | `boy.png` | `Actor/Character/Boy/SpriteSheet.png` |
 | `tasten/KeyUp.png`, `KeyDown.png`, `KeyLeft.png`, `KeyRight.png`, `KeySpace.png` | `Ui/Input/Keyboard/` (unverändert) |
 
+Benutzte Dateien aus Ninja Adventure in `public/haus/`:
+
+| Datei im Projekt | Datei im Paket |
+|---|---|
+| `TilesetInteriorFloor.png`, `TilesetWallSimple.png` | `Backgrounds/Tilesets/Interior/` (unverändert) |
+| `HausGegenstaende.png` | zusammengesetzt aus `Items/Tool/Anvil.png`, `Items/Tool/Hammer.png`, `Items/Resource/BarIron.png`, `Items/Object/Book.png`, `Items/Other/Letter.png`, `Items/Resource/feather.png` (je 16 × 16 nebeneinander) |
+
+Der Raum nutzt außerdem `public/insel/TilesetElement.png`.
+
 Unter der Textliste steht „Grafiken: Ninja Adventure von Pixel-Boy und AAA (CC0)“ mit Link, wie der Autor es sich
 wünscht (entschieden am 2026-12-01).
 
