@@ -268,7 +268,7 @@ npm run deploy
 - Liefert: `INSEL_BREITE = 480`, `INSEL_HOEHE = 272`,
   `ganzzahligerZoom(fensterBreite: number, fensterHoehe: number): number`,
   `weltZuBildschirm(welt: { x: number; y: number }, kamera: { scrollX: number; scrollY: number; zoom: number }): { x: number; y: number }`.
-- Karte `insel.tmj`: Kachelsätze eingebettet. Kachelebenen `boden`, `deko`, `hindernisse` (jede Kachel dort blockiert),
+- Karte `insel.tmj`: Kachelsätze eingebettet. Kachelebenen `boden`, `weg` (Wege und Bodendetails), `deko`, `hindernisse` (jede Kachel dort blockiert),
   `oben` (über der Spielfigur, z. B. Dächer und Baumkronen). Objektebene `orte` mit Punkten: `steg` (Start der
   Spielfigur), `schild` und `tuer` je mit Eigenschaft `projekt` (Projekt-ID), `schild` mit `projekt = "baustelle"`
   für die Baustelle.

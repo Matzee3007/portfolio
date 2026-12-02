@@ -1,7 +1,7 @@
 import Phaser from "phaser";
 import { ansichtWaehlen } from "./ansicht";
 import { projekte } from "./projekte";
-import { StartSzene } from "./szenen/StartSzene";
+import { InselSzene } from "./szenen/InselSzene";
 import { textlisteHtml } from "./textliste";
 
 const grobZeiger = matchMedia("(pointer: coarse)").matches;
@@ -17,10 +17,10 @@ function spielStarten(): void {
   spiel ??= new Phaser.Game({
     type: Phaser.AUTO,
     parent: "app",
-    backgroundColor: "#3a7d44",
+    backgroundColor: "#71ddee",
     pixelArt: true,
     scale: { mode: Phaser.Scale.RESIZE },
-    scene: [StartSzene],
+    scene: [InselSzene],
   });
 }
 
