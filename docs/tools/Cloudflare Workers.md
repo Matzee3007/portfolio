@@ -69,3 +69,10 @@ npm run deploy                      # Bauen und hochladen
   - Ursache: nicht geklärt. Die Bytes des Gedankenstrichs sind gleich. Vermutlich unterscheidet sich ein Zeichen im
     getippten Befehl.
   - Lösung: in zwei Teilen prüfen, `grep -c '<title>Matthias'` und `grep -c 'Projekt-Insel</title>'`.
+- **Insel erscheint direkt nach einem Deploy erst nach rund 10 Sekunden** (2026-12-02, Chrome am MacBook)
+  - Ursache: Nach dem Deploy liegen die Dateien noch nicht im Zwischenspeicher (Cache) des Cloudflare-Standorts
+    Frankfurt. Der erste Abruf jeder Datei wartete 0,8 bis 4,5 Sekunden auf das erste Byte (gemessen mit
+    `curl -w '%{time_starttransfer}'`). Danach `cf-cache-status: HIT` und rund 0,15 Sekunden je Datei, die Insel steht
+    in unter 1 Sekunde.
+  - Lösung: kein Fehler im Code. Den ersten Abruf nach einem Deploy nicht als Maß für die Ladezeit nehmen. Weniger
+    einzelne Dateien (z. B. Kachelsätze zusammenfassen) und ein Ladehinweis gehören zu „Ladezeit“ in Phase 3.
