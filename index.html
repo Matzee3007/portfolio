@@ -51,6 +51,8 @@
       }
       #insel-leiste {
         position: fixed;
+        /* über dem Buch, sonst verdeckt es im Haus den Knopf „Alle Projekte als Liste“ */
+        z-index: 2;
         inset: 0.75rem 0.75rem auto;
         display: flex;
         justify-content: space-between;
@@ -147,6 +149,110 @@
         cursor: pointer;
         color: inherit;
       }
+      #buch {
+        position: fixed;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        box-sizing: border-box;
+        width: min(34rem, 46vw);
+        overflow-y: auto;
+        padding: 4.5rem 1.5rem 1.5rem;
+        border-left: 4px solid #2b2118;
+        background: #f6e7c8;
+        color: #2b2118;
+        font:
+          1rem/1.55 system-ui,
+          sans-serif;
+      }
+      body:has(#textliste:not([hidden])) #schilder,
+      body:has(#textliste:not([hidden])) #stationen,
+      body:has(#textliste:not([hidden])) #buch {
+        display: none;
+      }
+      .buch-lesezeichen {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.3rem;
+        margin-bottom: 1rem;
+      }
+      .buch-lesezeichen button {
+        padding: 0.2rem 0.55rem;
+        border: 2px solid #8a5a2b;
+        border-radius: 4px 4px 0 0;
+        background: #e9cf9f;
+        color: #2b2118;
+        font: inherit;
+        font-size: 0.85rem;
+        cursor: pointer;
+      }
+      .buch-lesezeichen button[aria-current="page"] {
+        background: #8a3b12;
+        border-color: #8a3b12;
+        color: #fdf6e3;
+      }
+      .buch-seite h2 {
+        margin: 0 0 0.5rem;
+        font-size: 1.35rem;
+      }
+      .buch-seite h3 {
+        margin: 1rem 0 0.3rem;
+        font-size: 1rem;
+      }
+      .buch-station {
+        margin: 0;
+        font-size: 0.8rem;
+        color: #8a5a2b;
+      }
+      .buch-bild {
+        display: block;
+        width: 100%;
+        margin: 0.75rem 0;
+        border: 2px solid #8a5a2b;
+        border-radius: 4px;
+        background: #e9cf9f;
+      }
+      .buch-inhalt {
+        margin: 0;
+        padding-left: 1.2rem;
+      }
+      .buch-inhalt small {
+        color: #8a5a2b;
+      }
+      .buch-stack {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.35rem;
+        padding: 0;
+        list-style: none;
+      }
+      .buch-stack li {
+        padding: 0.1rem 0.5rem;
+        border: 1px solid #8a5a2b;
+        border-radius: 4px;
+        background: #fdf6e3;
+      }
+      .buch-links {
+        padding-left: 1.2rem;
+      }
+      .buch-seite a {
+        color: #8a3b12;
+        font-weight: 600;
+      }
+      .buch-fuss {
+        margin-top: 1.25rem;
+        font-size: 0.8rem;
+        color: #8a5a2b;
+        text-align: center;
+      }
+      .station-etikett {
+        cursor: default;
+        pointer-events: none;
+      }
+      .station-etikett.aktiv {
+        background: #ffe066;
+        color: #2b2118;
+      }
     </style>
   </head>
   <body>
@@ -161,6 +267,20 @@
         <span class="trenner">·</span>
         <img src="/insel/tasten/KeySpace.png" alt="Leertaste" />
         <span>Schild lesen</span>
+      </p>
+      <p id="hinweis-haus" hidden>
+        <img src="/insel/tasten/KeyUp.png" alt="Pfeil hoch" />
+        <img src="/insel/tasten/KeyDown.png" alt="Pfeil runter" />
+        <img src="/insel/tasten/KeyLeft.png" alt="Pfeil links" />
+        <img src="/insel/tasten/KeyRight.png" alt="Pfeil rechts" />
+        <span>laufen</span>
+        <span class="trenner">·</span>
+        <img src="/insel/tasten/KeyQ.png" alt="Q" />
+        <img src="/insel/tasten/KeyE.png" alt="E" />
+        <span>blättern</span>
+        <span class="trenner">·</span>
+        <img src="/insel/tasten/KeyEscape.png" alt="Esc" />
+        <span>zurück zur Insel</span>
       </p>
       <a id="zur-liste" href="#liste">Alle Projekte als Liste</a>
     </div>
@@ -179,6 +299,8 @@
         >
       </p>
     </div>
+    <div id="stationen" hidden></div>
+    <aside id="buch" aria-label="Buch zum Projekt" hidden></aside>
     <main id="textliste" hidden></main>
     <script type="module" src="/src/main.ts"></script>
   </body>

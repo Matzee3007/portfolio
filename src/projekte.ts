@@ -13,6 +13,8 @@ export type Projekt = {
   live: string | null;
   /** Steht neben dem Live-Link oder an seiner Stelle. */
   liveHinweis: string;
+  /** Gibt es ein Bild unter `public/haus/bilder/<id>.png`? */
+  bild: boolean;
 };
 
 export const projekte: readonly Projekt[] = [
@@ -41,6 +43,7 @@ export const projekte: readonly Projekt[] = [
     repo: "https://github.com/Matzee3007/quiz-poker",
     live: "https://quiz-poker.matzee3007.workers.dev",
     liveHinweis: "Beispiel-Quiz ohne Anmeldung",
+    bild: true,
   },
   {
     id: "musik-app",
@@ -68,6 +71,7 @@ export const projekte: readonly Projekt[] = [
     repo: "https://github.com/Matzee3007/musik-app",
     live: "https://musik-bingo.vercel.app",
     liveHinweis: "„Demo starten“ ohne Spotify-Konto",
+    bild: true,
   },
   {
     id: "tages-dashboard",
@@ -94,5 +98,6 @@ export const projekte: readonly Projekt[] = [
     repo: "https://github.com/Matzee3007/tages-dashboard",
     live: null,
     liveHinweis: "Live-Seite privat (mit Anmeldung)",
+    bild: false,
   },
 ];

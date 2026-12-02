@@ -1,17 +1,5 @@
+import { link, maskiert } from "./html";
 import type { Projekt } from "./projekte";
-
-/** Macht Text sicher für HTML: Zeichen wie < und & werden nicht als Markup gelesen. */
-function maskiert(text: string): string {
-  return text
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;");
-}
-
-function link(adresse: string, text: string): string {
-  return `<a href="${maskiert(adresse)}" target="_blank" rel="noopener">${text}</a>`;
-}
 
 function abschnitt(p: Projekt): string {
   const live = p.live

@@ -21,7 +21,26 @@ Benutzte Dateien aus Ninja Adventure in `public/insel/`:
 | `TilesetWater.png`, `TilesetFloorDetail.png`, `TilesetNature.png`, `TilesetHouse.png`, `TilesetElement.png`, `TilesetField.png` | `Backgrounds/Tilesets/` (unverändert) |
 | `TilesetFloor.png` | `Backgrounds/Tilesets/TilesetFloor.png`, auf 352 × 416 zugeschnitten (leere unterste Pixelzeile) |
 | `boy.png` | `Actor/Character/Boy/SpriteSheet.png` |
-| `tasten/KeyUp.png`, `KeyDown.png`, `KeyLeft.png`, `KeyRight.png`, `KeySpace.png` | `Ui/Input/Keyboard/` (unverändert) |
+| `tasten/KeyUp.png`, `KeyDown.png`, `KeyLeft.png`, `KeyRight.png`, `KeySpace.png`, `KeyQ.png`, `KeyE.png`, `KeyEscape.png` | `Ui/Input/Keyboard/` (unverändert) |
+
+Benutzte Dateien aus Ninja Adventure in `public/haus/`:
+
+| Datei im Projekt | Datei im Paket |
+|---|---|
+| `TilesetInteriorFloor.png`, `TilesetWallSimple.png` | `Backgrounds/Tilesets/Interior/` (unverändert) |
+| `HausGegenstaende.png` | zusammengesetzt aus `Items/Tool/Anvil.png`, `Items/Tool/Hammer.png`, `Items/Resource/BarIron.png`, `Items/Object/Book.png`, `Items/Other/Letter.png`, `Items/Resource/feather.png` (je 16 × 16 nebeneinander) |
+
+Der Raum nutzt außerdem `public/insel/TilesetElement.png`.
+
+Eigene Bilder der Projekte in `public/haus/bilder/` (Bildschirmfotos der eigenen Live-Seiten, 2026-12-02,
+640 × 400):
+
+| Datei | Quelle |
+|---|---|
+| `quiz-poker.png` | Startseite <https://quiz-poker.matzee3007.workers.dev> |
+| `musik-app.png` | Startseite <https://musik-bingo.vercel.app> |
+
+`tages-dashboard` hat vorerst kein Bild (Seite nur mit Anmeldung), das Buch zeigt „Bild folgt“.
 
 Unter der Textliste steht „Grafiken: Ninja Adventure von Pixel-Boy und AAA (CC0)“ mit Link, wie der Autor es sich
 wünscht (entschieden am 2026-12-01).
