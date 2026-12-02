@@ -78,7 +78,7 @@ abgeschlossen (Regel „Phasenwechsel“ in der globalen `CLAUDE.md`).
 - [x] **Phase 0 – Fundament:** Repo und `CLAUDE.md` stehen, Stack eingerichtet, erster Test grün,
   Projektvision mit `/grill-with-docs` geschärft, Phasen 1 bis 3 geplant
   und eine leere Phaser-Szene läuft unter einer kostenlosen Adresse `….workers.dev`
-- [ ] **Phase 1 – Durchstich:** kleine Pixel-Welt, Spielfigur läuft, 3 Projekthäuser (`quiz-poker`, `musik-app`,
+- [x] **Phase 1 – Durchstich:** kleine Pixel-Welt, Spielfigur läuft, 3 Projekthäuser (`quiz-poker`, `musik-app`,
   `tages-dashboard`, die öffentlichen Repos) mit Schild und Hausinnerem, Textliste als Ausweg. Grafiken aus einem freien
   CC0-Paket. Nur Deutsch. Am Handy erscheint statt der Insel die Textliste. Fertig, wenn online und am Laptop im
   Browser bedienbar.
