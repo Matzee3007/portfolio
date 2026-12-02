@@ -50,4 +50,11 @@ describe("buchHtml", () => {
       buchHtml({ ...projekte[0], wasEsKann: "<b>&</b>" }, "kann"),
     ).toContain("&lt;b&gt;&amp;&lt;/b&gt;");
   });
+
+  it("zeigt „Bild folgt“, solange ein Projekt kein Bild hat", () => {
+    const ohne = { ...projekte[0], bild: false };
+    expect(buchHtml(ohne, "bild")).toContain("Bild folgt");
+    expect(buchHtml(ohne, "bild")).not.toContain("<img");
+    expect(buchHtml(ohne, "titel")).not.toContain("<img");
+  });
 });

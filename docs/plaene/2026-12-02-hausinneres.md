@@ -292,11 +292,12 @@ git commit -m "Walk into houses and back out"
 - Neu: `public/haus/bilder/quiz-poker.png`, `musik-app.png`, `tages-dashboard.png`
 - Ändern: `docs/Grafiken und Lizenzen.md`
 
-- [ ] **Schritt 1: Bilder** — Claude macht Bildschirmfotos der öffentlichen Live-Seiten von `quiz-poker` und
+- [x] **Schritt 1: Bilder** — Claude macht Bildschirmfotos der öffentlichen Live-Seiten von `quiz-poker` und
   `musik-app` (Chrome ohne Fenster, 1280 × 800, verkleinert auf 640 Pixel Breite). `tages-dashboard` ist nur mit
-  Anmeldung erreichbar: Der Entwickler legt ein eigenes Bild ab.
-- [ ] **Schritt 2: Entwickler gibt die Bilder frei**
-- [ ] **Schritt 3: Prüfen und committen**
+  Anmeldung erreichbar: vorerst ohne Bild, das Buch zeigt „Bild folgt“ (Entscheidung des Entwicklers am
+  2026-12-02). Dafür bekommt `Projekt` die Angabe `bild: boolean`.
+- [x] **Schritt 2: Entwickler gibt die Bilder frei**
+- [x] **Schritt 3: Prüfen und committen**
 
 ```bash
 bash checks.sh

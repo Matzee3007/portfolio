@@ -47,6 +47,7 @@ function linksHtml(p: Projekt): string {
 }
 
 function bildHtml(p: Projekt): string {
+  if (!p.bild) return "";
   return `<img class="buch-bild" src="/haus/bilder/${p.id}.png" alt="Bild von ${maskiert(p.name)}" />`;
 }
 
@@ -68,7 +69,7 @@ function inhalt(p: Projekt, seite: Seite): string {
     case "ki":
       return `<p>${maskiert(p.wieMitKi)}</p>`;
     case "bild":
-      return bildHtml(p);
+      return bildHtml(p) || "<p>Bild folgt.</p>";
     case "links":
       return linksHtml(p);
   }
