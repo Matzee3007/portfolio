@@ -13,10 +13,47 @@
         height: 100%;
         background: #3a7d44;
       }
+      body:has(#textliste:not([hidden])) {
+        background: #fdf6e3;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      #textliste {
+        box-sizing: border-box;
+        max-width: 42rem;
+        margin: 0 auto;
+        padding: 1.5rem 1rem 3rem;
+        background: #fdf6e3;
+        color: #2b2118;
+        font:
+          1rem/1.55 system-ui,
+          sans-serif;
+        min-height: 100%;
+      }
+      #textliste section {
+        padding-top: 1rem;
+        border-top: 2px solid #d9c9a3;
+      }
+      #textliste h3 {
+        margin-bottom: 0.2rem;
+        font-size: 1rem;
+      }
+      #textliste h3 + p {
+        margin-top: 0;
+      }
+      #textliste a {
+        color: #8a3b12;
+      }
+      #textliste footer {
+        margin-top: 2rem;
+        font-size: 0.875rem;
+      }
     </style>
   </head>
   <body>
     <div id="app"></div>
+    <main id="textliste" hidden></main>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>
