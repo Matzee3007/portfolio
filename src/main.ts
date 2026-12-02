@@ -7,6 +7,7 @@ import { textlisteHtml } from "./textliste";
 const grobZeiger = matchMedia("(pointer: coarse)").matches;
 const app = document.querySelector<HTMLElement>("#app")!;
 const textliste = document.querySelector<HTMLElement>("#textliste")!;
+const inselLeiste = document.querySelector<HTMLElement>("#insel-leiste")!;
 let spiel: Phaser.Game | null = null;
 
 textliste.innerHTML =
@@ -29,6 +30,7 @@ function anzeigen(): void {
   const liste = ansichtWaehlen(grobZeiger, location.hash) === "liste";
   textliste.hidden = !liste;
   app.hidden = liste;
+  inselLeiste.hidden = liste;
   if (!liste) spielStarten();
   // Der Browser springt beim Laden selbst zum Anker, solange die Liste noch leer ist, und setzt danach die
   // Position zurück. Deshalb einen Takt später selbst hinspringen.
@@ -39,5 +41,9 @@ function anzeigen(): void {
     );
 }
 
+// Nach dem Klick den Fokus abgeben, sonst löst die Leertaste auf der Insel den Knopf noch einmal aus.
+document
+  .querySelector<HTMLElement>("#zur-liste")!
+  .addEventListener("click", (e) => (e.currentTarget as HTMLElement).blur());
 addEventListener("hashchange", anzeigen);
 anzeigen();

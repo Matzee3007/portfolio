@@ -21,6 +21,7 @@ Benutzte Dateien aus Ninja Adventure in `public/insel/`:
 | `TilesetWater.png`, `TilesetFloorDetail.png`, `TilesetNature.png`, `TilesetHouse.png`, `TilesetElement.png`, `TilesetField.png` | `Backgrounds/Tilesets/` (unverändert) |
 | `TilesetFloor.png` | `Backgrounds/Tilesets/TilesetFloor.png`, auf 352 × 416 zugeschnitten (leere unterste Pixelzeile) |
 | `boy.png` | `Actor/Character/Boy/SpriteSheet.png` |
+| `tasten/KeyUp.png`, `KeyDown.png`, `KeyLeft.png`, `KeyRight.png`, `KeySpace.png` | `Ui/Input/Keyboard/` (unverändert) |
 
 Unter der Textliste steht „Grafiken: Ninja Adventure von Pixel-Boy und AAA (CC0)“ mit Link, wie der Autor es sich
 wünscht (entschieden am 2026-12-01).

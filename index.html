@@ -49,10 +49,64 @@
         margin-top: 2rem;
         font-size: 0.875rem;
       }
+      #insel-leiste {
+        position: fixed;
+        inset: 0.75rem 0.75rem auto;
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 0.75rem;
+        pointer-events: none;
+        font:
+          0.95rem/1.2 system-ui,
+          sans-serif;
+      }
+      #insel-leiste > * {
+        pointer-events: auto;
+        display: flex;
+        align-items: center;
+        gap: 0.35rem;
+        padding: 0.4rem 0.7rem;
+        border: 2px solid #2b2118;
+        border-radius: 6px;
+        background: #3b2a1e;
+        color: #fdf6e3;
+      }
+      #insel-leiste img {
+        height: 26px;
+        image-rendering: pixelated;
+      }
+      #insel-leiste .trenner {
+        margin: 0 0.3rem;
+        opacity: 0.6;
+      }
+      #zur-liste {
+        background: #e8a25c;
+        color: #2b2118;
+        font-weight: 600;
+        text-decoration: none;
+      }
+      #zur-liste:hover,
+      #zur-liste:focus-visible {
+        background: #f2bd84;
+      }
     </style>
   </head>
   <body>
     <div id="app"></div>
+    <div id="insel-leiste" hidden>
+      <p id="hinweis">
+        <img src="/insel/tasten/KeyUp.png" alt="Pfeil hoch" />
+        <img src="/insel/tasten/KeyDown.png" alt="Pfeil runter" />
+        <img src="/insel/tasten/KeyLeft.png" alt="Pfeil links" />
+        <img src="/insel/tasten/KeyRight.png" alt="Pfeil rechts" />
+        <span>laufen</span>
+        <span class="trenner">·</span>
+        <img src="/insel/tasten/KeySpace.png" alt="Leertaste" />
+        <span>Schild lesen</span>
+      </p>
+      <a id="zur-liste" href="#liste">Alle Projekte als Liste</a>
+    </div>
     <main id="textliste" hidden></main>
     <script type="module" src="/src/main.ts"></script>
   </body>
