@@ -58,3 +58,17 @@ describe("projekte", () => {
     expect(dashboard?.liveHinweis).toBe("Live-Seite privat (mit Anmeldung)");
   });
 });
+
+/** Dateinamen in public/haus/bilder/, nur die Schlüssel zählen. */
+const bilder = Object.keys(import.meta.glob("../public/haus/bilder/*.png")).map(
+  (pfad) => pfad.split("/").pop()!.replace(".png", ""),
+);
+
+describe("Bilder im Buch", () => {
+  it.each(projekte.map((p) => p.id))(
+    "%s hat genau dann ein Bild, wenn die Datei existiert",
+    (id) => {
+      expect(projekte.find((p) => p.id === id)!.bild).toBe(bilder.includes(id));
+    },
+  );
+});

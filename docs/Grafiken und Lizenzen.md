@@ -43,8 +43,10 @@ Eigene Bilder der Projekte in `public/haus/bilder/` (Bildschirmfotos der eigenen
 |---|---|
 | `quiz-poker.png` | Startseite <https://quiz-poker.matzee3007.workers.dev> |
 | `musik-app.png` | Startseite <https://musik-bingo.vercel.app> |
+| `tages-dashboard.png` | Seite „Heute“ nach der Anmeldung, Bildschirmfoto des Entwicklers vom 2026-12-03, Menüleiste von macOS abgeschnitten |
 
-`tages-dashboard` hat vorerst kein Bild (Seite nur mit Anmeldung), das Buch zeigt „Bild folgt“.
+Im Bild von `tages-dashboard` sind Vereinswappen und Schlagzeilen fremder Nachrichtenseiten zu sehen, so wie die App
+sie anzeigt. Der Entwickler hat das Bild am 2026-12-03 so für die Seite freigegeben.
 
 Unter der Textliste steht „Grafiken: Ninja Adventure von Pixel-Boy und AAA (CC0)“ mit Link, wie der Autor es sich
 wünscht (entschieden am 2026-12-01).
