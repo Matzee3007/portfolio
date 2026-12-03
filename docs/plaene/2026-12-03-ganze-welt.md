@@ -197,7 +197,7 @@ git commit -m "Add five projects with island and private repo note"
     `ankunft(orte: readonly Kartenort[], von: InselId | null): { x: number; y: number }`: bei `null` der Ort `start`,
     sonst der Ort `ankunft` mit passendem `von`. Wirft mit Nennung von `von`, wenn keiner passt.
 
-- [ ] **Schritt 1: Fehlschlagende Tests schreiben**
+- [x] **Schritt 1: Fehlschlagende Tests schreiben**
 
 ```ts
 it("Startinsel hat keine Häuser, jede Themeninsel höchstens vier", () => {
@@ -231,19 +231,19 @@ it("Ankunft: ohne Herkunft am Start, sonst am passenden Ankunftspunkt", () => {
 });
 ```
 
-- [ ] **Schritt 2: Tests laufen lassen, sie müssen fehlschlagen**
+- [x] **Schritt 2: Tests laufen lassen, sie müssen fehlschlagen**
 
 `npx vitest run src/welt.test.ts`
 Erwartet: FAIL, Exporte fehlen.
 
-- [ ] **Schritt 3: Funktionen in `src/welt.ts`**, Text über `maskiert` aus `html.ts`.
+- [x] **Schritt 3: Funktionen in `src/welt.ts`**, Text über `maskiert` aus `html.ts`.
 
-- [ ] **Schritt 4: Tests laufen lassen, sie müssen bestehen**
+- [x] **Schritt 4: Tests laufen lassen, sie müssen bestehen**
 
 `npx vitest run src/welt.test.ts`
 Erwartet: PASS
 
-- [ ] **Schritt 5: Prüfen und committen**
+- [x] **Schritt 5: Prüfen und committen**
 
 ```bash
 bash checks.sh
