@@ -1,0 +1,737 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mock: Startinsel, Themeninsel und Textliste (Phase 2)</title>
+<style>
+  body{margin:0;background:#1f2329;color:#ece6d9;font:15px/1.5 system-ui,sans-serif}
+  main{max-width:1000px;margin:0 auto;padding:24px 16px 60px}
+  h1{font-size:26px;margin:0 0 6px}
+  h2{font-size:22px;margin:52px 0 2px;padding-top:14px;border-top:1px solid #3a3f48}
+  h3{font-size:18px;margin:30px 0 4px}
+  .kopf p{margin:4px 0;color:#c8c2b5}
+  .kopf small{color:#9d978a;font-size:13px}
+  .satz{margin:0 0 12px;color:#c8c2b5}
+  .beispiel{display:inline-block;background:#b5542b;color:#fff;font-size:11px;font-weight:700;letter-spacing:.04em;padding:1px 6px;border-radius:3px;vertical-align:middle}
+  .buehne{position:relative;overflow:hidden;border-radius:6px;box-shadow:0 4px 18px rgba(0,0,0,.45);background:#121614}
+  .welt{position:absolute;left:0;top:0;transform-origin:0 0}
+  .welt canvas{position:absolute;left:0;top:0;image-rendering:pixelated}
+  ul.notiz{margin:12px 0 0;padding-left:20px;color:#c8c2b5}
+  ul.notiz li{margin:2px 0}
+  .paar{display:flex;flex-wrap:wrap;gap:22px}
+  .paar figure{margin:0}
+  .paar figcaption{margin-top:6px;color:#c8c2b5;font-size:14px;max-width:576px}
+  .fehler{background:#7a2f12;color:#fff;padding:10px 14px;border-radius:6px;display:none}
+  .quellen{margin-top:44px;font-size:13px;color:#9d978a}
+
+  /* ---------- Überlagerungen in Welt-Pixeln (werden mit der Welt vergrößert), Stil wie index.html ---------- */
+  .hud{position:absolute;left:4px;top:4px;display:flex;align-items:center;gap:2px;padding:2px 4px;white-space:nowrap;
+       background:#3b2a1e;color:#fdf6e3;border:1px solid #2b2118;border-radius:3px;font:7px/1.2 system-ui,sans-serif}
+  .hud img{height:9px;image-rendering:pixelated;display:block}
+  .hud .trenn{margin:0 2px;opacity:.6}
+  .hud .ort{margin-left:3px;padding:0 3px;border-radius:2px;background:#fdf6e3;color:#2b2118;font-weight:700}
+  .knopf{position:absolute;right:4px;top:4px;background:#e8a25c;color:#2b2118;font:600 7px/1.2 system-ui,sans-serif;
+         padding:2px 5px;border:1px solid #2b2118;border-radius:3px;white-space:nowrap}
+  .etikett{position:absolute;transform:translate(-50%,-100%);padding:1px 3px;border:1px solid #2b2118;border-radius:2px;
+           background:#3b2a1e;color:#fdf6e3;font:600 6.4px/1.2 system-ui,sans-serif;white-space:nowrap}
+  .etikett.hell{background:#fdf6e3;color:#2b2118}
+  .arbeit{display:inline-block;margin-left:2px;padding:0 2px;border-radius:2px;background:#e8a25c;color:#2b2118;
+          font-size:5.2px;font-weight:700;vertical-align:.4px}
+  .schild{position:absolute;box-sizing:border-box;padding:4px 6px 4px;border:1.5px solid #2b2118;border-radius:4px;
+          background:#fdf6e3;color:#2b2118;font:5.8px/1.4 system-ui,sans-serif;box-shadow:0 2px 0 rgba(0,0,0,.25)}
+  .schild h4{margin:0 0 1px;font-size:7.2px}
+  .schild p{margin:0}
+  .schild .hinweis{margin-top:3px;font-size:4.8px;opacity:.75;display:flex;align-items:center;gap:2px}
+  .schild .hinweis img{height:5px;image-rendering:pixelated}
+  .schild .zu{position:absolute;right:3px;top:1px;font-size:7px}
+  .schild::after{content:"";position:absolute;bottom:-6px;left:var(--spitze,20px);border:3px solid transparent;border-top-color:#2b2118}
+  .schild.oben::after{bottom:auto;top:-6px;border-top-color:transparent;border-bottom-color:#2b2118}
+  .schild .zeile{display:flex;gap:4px;align-items:baseline;margin-top:1px}
+  .schild .zeile span:first-child{width:24px;font-weight:700}
+  .schild a{color:#8a3b12}
+  .schild ul{margin:1px 0 0;padding-left:8px}
+  /* Wegweiser */
+  .weg{position:absolute;box-sizing:border-box;padding:2px 4px 3px;border:1px solid #2b2118;border-radius:2px;
+       background:#5a3a22;color:#fdf6e3;box-shadow:0 1.5px 0 rgba(0,0,0,.35);font-family:system-ui,sans-serif}
+  .weg b{display:block;font:700 7.4px/1.2 system-ui,sans-serif}
+  .weg .proj{display:block;font:5.6px/1.35 system-ui,sans-serif;color:#f1dcb8}
+  .weg.gross{padding:3px 6px 4px;border-width:1.5px}
+  .weg.gross b{font-size:10px}
+  .weg.gross .proj{font-size:6.4px}
+  .weg.kompakt{border-left:4px solid var(--farbe)}
+  .weg.kompakt .proj{font-size:5.2px}
+  /* Pfeile am Bildrand (Variante B) */
+  .rand{position:absolute;display:flex;align-items:center;justify-content:center;color:#fdf6e3;
+        font:700 11px/1 system-ui,sans-serif;text-shadow:0 1px 0 #2b2118;animation:schub 1.2s ease-in-out infinite}
+  .rand.l{background:linear-gradient(90deg,rgba(43,33,24,.8),rgba(43,33,24,0));--dx:-2px}
+  .rand.r{background:linear-gradient(270deg,rgba(43,33,24,.8),rgba(43,33,24,0));--dx:2px}
+  .rand.u{background:linear-gradient(0deg,rgba(43,33,24,.8),rgba(43,33,24,0));--dy:2px}
+  @keyframes schub{50%{transform:translate(var(--dx,0),var(--dy,0))}}
+  /* Schrift im Holz des Kontaktboots */
+  .holz{position:absolute;transform:translateX(-50%);font:800 5.2px/1 system-ui,sans-serif;color:#3b2414;white-space:nowrap;
+        letter-spacing:.02em;text-shadow:0 .5px 0 rgba(255,225,180,.55)}
+
+  /* ---------- Textliste (Stil aus index.html, #textliste) ---------- */
+  .textliste{box-sizing:border-box;max-width:42rem;margin:0;padding:1.5rem 1rem 2rem;background:#fdf6e3;color:#2b2118;
+             font:1rem/1.55 system-ui,sans-serif;border-radius:6px}
+  .textliste h1{font-size:1.5rem;margin:0 0 .3rem}
+  .textliste nav{font-size:.9rem;margin-bottom:1rem}
+  .textliste nav a{margin-right:.6rem}
+  .textliste section{padding-top:1rem;border-top:2px solid #d9c9a3;margin-top:1rem}
+  .textliste h2{font-size:1.2rem;margin:0 0 .2rem;border:0;padding:0}
+  .textliste .inselsatz{margin:0 0 .4rem;color:#6d5440;font-size:.9rem}
+  .textliste h3{margin:.8rem 0 .1rem;font-size:1rem}
+  .textliste h3 + p{margin-top:0}
+  .textliste p{margin:.2rem 0}
+  .textliste a{color:#8a3b12}
+  .textliste .marke{display:inline-block;margin-left:.3rem;padding:0 .35rem;border-radius:3px;background:#e8a25c;font-size:.75rem;font-weight:700;vertical-align:1px}
+  .textliste .marke.grau{background:#e2d6bb}
+  .textliste footer{margin-top:2rem;font-size:.875rem}
+</style>
+</head>
+<body>
+<main>
+  <div class="kopf">
+    <h1>Mock: Startinsel, Themeninsel und Textliste (Phase 2)</h1>
+    <p>Die Welt besteht aus Inseln (ADR 0006). Jede Insel hat 30 × 17 Kacheln à 16 px und wird hier 2-fach vergrößert gezeigt
+      (am Laptop also etwa so groß wie im Spiel). Kacheln und Spielfigur stammen aus <b>Ninja Adventure</b> (CC0) in <code>public/</code>,
+      Hinweisleiste, Etiketten, Schilder und Wegweiser-Texte sind HTML im Stil der laufenden App.</p>
+    <p><small><span class="beispiel">BEISPIEL</span> Projektnamen und Inseln sind echt (Projektvision). Die Kurzsätze von quiz-poker,
+      musik-app und tages-dashboard stammen aus <code>src/projekte.ts</code>; die Sätze von karten-app, launcher, sport-fantasy,
+      football-sim-27 und der Werkstatt sind ausgedachte Beispiele. Die GitHub-Adresse <code>github.com/Matzee3007</code> ist angenommen,
+      „E-Mail“ ist ein Platzhalter. Das Kontaktboot ist eine nachempfundene Pixel-Form (das Boot im Paket ist nur 2 Kacheln groß).</small></p>
+    <p class="fehler" id="fehler"></p>
+  </div>
+
+  <h2>Teil 1 – Startinsel</h2>
+  <p class="satz">Alle drei Varianten: keine Häuser, Park mit Rundweg und Teich in der Mitte, die Spielfigur steht zu Beginn am Park neben der
+    Infotafel. Drei Straßen führen aus dem Bild: links zum Spieleabend, rechts zu KI &amp; News, unten zum Sport. Die Varianten unterscheiden
+    sich darin, <b>wo die Wegweiser stehen und wie viel sie sofort zeigen</b>, und in der Lage des Hafens.</p>
+
+  <h3>Variante A: Wegweiser an der Abzweigung, Hafen oben</h3>
+  <p class="satz">Jeder Wegweiser steht dort, wo die Straße den Rundweg verlässt, und zeigt immer Inselname und alle Projekte. Der Hafen liegt oben in der Mitte, wo in Phase 1 der Steg war.</p>
+  <div class="buehne" id="startA"></div>
+  <ul class="notiz">
+    <li><b>Stärke:</b> Alles Wichtige liegt nah an der Spielfigur: Ein Blick zeigt alle drei Ziele mit ihren Projekten, die nächste Straße ist etwa 5 Kacheln entfernt.</li>
+    <li><b>Schwäche:</b> Die Straßen enden unauffällig am Bildrand; dass man dort auf eine andere Insel kommt, sagt nur der Pfeil im Wegweiser.</li>
+  </ul>
+
+  <h3>Variante B: Große Wegweiser am Bildrand, Hafen unten links</h3>
+  <p class="satz">Die Wegweiser stehen am Ende der Straßen und sind größer; am Bildrand pulsiert ein Pfeil, wo die Straße hinausführt. Der Park bleibt frei, der Hafen sitzt in einer Bucht unten links.</p>
+  <div class="buehne" id="startB"></div>
+  <ul class="notiz">
+    <li><b>Stärke:</b> Am deutlichsten, dass die Straßen aus dem Bild führen: Ausgänge sind wie Ausfahrten beschildert.</li>
+    <li><b>Schwäche:</b> Die Augen springen zwischen drei Rändern hin und her; die Wegweiser verdecken Ecken der Insel, und der Weg zur Straße ist länger (etwa 9 Kacheln bis zum Rand).</li>
+  </ul>
+
+  <h3>Variante C: Farbige Straßen, kompakte Wegweiser, Hafen oben rechts</h3>
+  <p class="satz">Jede Insel hat eine Farbe; Fahnen in dieser Farbe säumen ihre Straße. Die Wegweiser zeigen nur Inselname und Anzahl der Häuser und klappen wie ein Schild auf, wenn die Spielfigur davor steht (Nahansicht unten).</p>
+  <div class="buehne" id="startC"></div>
+  <ul class="notiz">
+    <li><b>Stärke:</b> Ruhigstes Bild; die Farbe hilft auch auf der Themeninsel und in der Textliste, sich zu orientieren.</li>
+    <li><b>Schwäche:</b> Die Projektnamen sieht man erst nach dem Aufklappen; wer ein bestimmtes Projekt sucht, muss erst zu einem Wegweiser laufen. Farben allein sind für farbschwache Besucher kein verlässliches Zeichen.</li>
+  </ul>
+
+  <h3>Variante D: Jede Straße endet in der Stimmung ihrer Zielinsel (Grundlage A)</h3>
+  <p class="satz">Wie A (Wegweiser mit allen Projekten an der Abzweigung, Hafen oben, Spielfigur am Park), aber das letzte Stück jeder Straße bis zum Bildrand
+    sieht schon aus wie die Zielinsel: <b>Spieleabend</b> Holzbohlen, Laternen und warmes Licht; <b>KI &amp; News</b> graues Pflaster, Zeitungsstand und Funkmast;
+    <b>Sport</b> Rasen mit Kreidelinien und Ball. Zwei Stärken zum Vergleich.</p>
+
+  <h3>Variante D1: dezent</h3>
+  <p class="satz">Nur der Untergrund wechselt, dazu ein oder zwei Dinge je Straße; die Insel bleibt so ruhig wie A.</p>
+  <div class="buehne" id="startD1"></div>
+  <ul class="notiz">
+    <li><b>Stärke:</b> Der Wechsel des Untergrunds zeigt, wo die Startinsel aufhört, ohne vom Wegweiser abzulenken; wenig zusätzliche Grafik nötig.</li>
+    <li><b>Schwäche:</b> Am Laptop leicht zu übersehen; Pflaster und Rasen sagen erst nach dem Lesen des Wegweisers, wofür sie stehen.</li>
+  </ul>
+
+  <h3>Variante D2: kräftig</h3>
+  <p class="satz">Die Straßenenden werden zu kleinen Vorplätzen: Landzungen bis zum Rand, warmes und kühles Licht, Spieltisch, Fässer und Wimpelkette, Werkbank und Funkmast mit Signal, ein Stück Spielfeld mit Tor, Linien und grünen Fahnen.</p>
+  <div class="buehne" id="startD2"></div>
+  <ul class="notiz">
+    <li><b>Stärke:</b> Jede Straße erzählt schon von weitem, wohin sie führt; die Insel wirkt lebendig und lädt zum Hinlaufen ein, gut für den „Staunen“-Moment.</li>
+    <li><b>Schwäche:</b> Am vollsten: Die Ränder werden bunter und lauter als der Park; mehr Grafik zu bauen, und Licht und Linien sind eigene Pixel-Formen, die zum Paket passen müssen.</li>
+  </ul>
+
+  <h3>Nahansicht: Kontaktboot und aufgeklappter Wegweiser</h3>
+  <p class="satz">Ausschnitte, 3-fach. Das Kontaktboot klappt in jeder Variante gleich auf (hier aus Variante A); der aufgeklappte Wegweiser gehört nur zu Variante C.</p>
+  <div class="paar">
+    <figure><div class="buehne" id="bootZu"></div><figcaption>Kontaktboot eingeklappt: „Kontakt · GitHub“ steht im Holz.</figcaption></figure>
+    <figure><div class="buehne" id="bootAuf"></div><figcaption>Kontaktboot aufgeklappt (Leertaste, Enter oder Klick, wenn die Spielfigur auf dem Hafen davor steht): GitHub-Profil und E-Mail als Links.</figcaption></figure>
+    <figure><div class="buehne" id="wegAuf"></div><figcaption>Variante C: Wegweiser „Spieleabend“ aufgeklappt, die Spielfigur steht auf der Straße davor.</figcaption></figure>
+  </div>
+
+  <h2>Teil 2 – Themeninsel Spieleabend</h2>
+  <p class="satz">Grundriss wie in Phase 1 (Park mit Rundweg, Häuser in den Ecken). Die Spielfigur kommt rechts auf der Straße von der Startinsel an,
+    denn der Spieleabend liegt links von ihr. karten-app und launcher sind privat und nicht fertig: Ihr Etikett trägt „in Arbeit“, das Schild von launcher ist aufgeklappt.</p>
+  <div class="buehne" id="spiel"></div>
+  <ul class="notiz">
+    <li><b>Neu gegenüber Phase 1:</b> Kein Steg oben (nur die Startinsel hat einen Hafen), dafür die Straße rechts mit dem Etikett „Startinsel →“ (entschieden am 2026-12-03); der Inselname steht in der Hinweisleiste.</li>
+    <li><b>Kompromiss:</b> Die Straße rechts trifft den Vorplatz von karten-app; dadurch entsteht dort ein größerer Erdplatz.</li>
+  </ul>
+
+  <h2>Teil 3 – Textliste nach Inseln</h2>
+  <p class="satz">Die normale HTML-Seite hinter „Alle Projekte als Liste“ und der Infotafel, ab Phase 2 nach Inseln gegliedert, am Ende „Kontakt“. Gekürzt: im echten Text folgen unter jedem Projekt die ausführlichen Angaben wie im Hausinneren.</p>
+  <div class="textliste">
+    <h1>Alle Projekte</h1>
+    <p>Matthias' Projekte als Text, nach Inseln geordnet. Die begehbare Welt zeigt dasselbe.</p>
+    <nav><a href="#">Spieleabend</a><a href="#">Sport</a><a href="#">KI &amp; News</a><a href="#">Kontakt</a></nav>
+    <section>
+      <h2>Spieleabend</h2>
+      <p class="inselsatz">Spiele und Apps für den Abend mit Freunden.</p>
+      <h3>quiz-poker</h3><p>Quiz für Spieleabende: Alle setzen Pokerchips auf ihr Wissen, bevor die Frage kommt.</p>
+      <h3>musik-app</h3><p>Musik-Bingo für Spieleabende: Ein Rad wählt die Kategorie, ein Song läuft, wer richtig liegt, hakt ein Feld ab.</p>
+      <h3>karten-app <span class="marke">in Arbeit</span><span class="marke grau">Code privat</span></h3><p>Kartenspiele am Tisch, jedes Handy ist die eigene Hand.</p>
+      <h3>launcher <span class="marke">in Arbeit</span><span class="marke grau">Code privat</span></h3><p>Ein Startfenster für die Spieleabend-Apps: ein Klick, und das Spiel läuft.</p>
+    </section>
+    <section>
+      <h2>Sport</h2>
+      <p class="inselsatz">Fantasy-Ligen und Simulationen.</p>
+      <h3>sport-fantasy</h3><p>Fantasy-Liga mit Freunden: Kader aufstellen, Punkte aus echten Spielen sammeln.</p>
+      <h3>football-sim-27</h3><p>Eine Football-Simulation: Saisons durchspielen und Teams führen.</p>
+    </section>
+    <section>
+      <h2>KI &amp; News</h2>
+      <p class="inselsatz">Wie ich mit KI arbeite und was ich täglich lese.</p>
+      <h3>tages-dashboard</h3><p>Mein persönliches Live-Dashboard: KI-News, Sport live und meine Schritte auf einen Blick.</p>
+      <h3>Werkstatt (claude-ecosystem) <span class="marke grau">Repo folgt</span></h3><p>Regeln, Skills und Agents, mit denen ich Claude Code einsetze.</p>
+    </section>
+    <section>
+      <h2>Kontakt</h2>
+      <p>GitHub: <a href="#">github.com/Matzee3007</a></p>
+      <p>E-Mail: <a href="#">E-Mail</a></p>
+    </section>
+    <footer>Grafiken: „Ninja Adventure“ von Pixel-Boy und AAA, CC0 (Link).</footer>
+  </div>
+
+  <p class="quellen">Grafiken: „Ninja Adventure“ von Pixel-Boy und AAA, CC0, aus <code>public/insel/</code> (TilesetWater, TilesetFloor,
+    TilesetFloorDetail, TilesetNature, TilesetHouse, TilesetElement, Boy, Tasten). Kontaktboot und Fahnenstangen nachempfunden.
+    Der Mock lädt die Bilder über den Pfad <code>../../public/insel/</code>; er funktioniert also nur an seinem Platz in <code>docs/mocks/</code>.</p>
+</main>
+
+<script>
+const T = 16, W = 30, H = 17;
+const DATEIEN = {
+  water: 'insel/TilesetWater.png', floor: 'insel/TilesetFloor.png', detail: 'insel/TilesetFloorDetail.png',
+  nature: 'insel/TilesetNature.png', field: 'insel/TilesetField.png', house: 'insel/TilesetHouse.png', element: 'insel/TilesetElement.png',
+  boy: 'insel/boy.png', keyUp: 'insel/tasten/KeyUp.png', keyDown: 'insel/tasten/KeyDown.png',
+  keyLeft: 'insel/tasten/KeyLeft.png', keyRight: 'insel/tasten/KeyRight.png', keySpace: 'insel/tasten/KeySpace.png',
+  keyEsc: 'insel/tasten/KeyEscape.png'
+};
+const PFAD = '../../public/';
+const B = {};
+function laden() {
+  return Promise.all(Object.entries(DATEIEN).map(([n, p]) => new Promise((ok, nein) => {
+    const i = new Image(); i.onload = () => { B[n] = i; ok(); }; i.onerror = () => nein(p); i.src = PFAD + p;
+  })));
+}
+
+// ---------- Zeichenhilfen (aus dem Mock vom 2026-12-01) ----------
+function k(g, img, c, r, x, y, w = 1, h = 1) {
+  g.drawImage(img, c * T, r * T, w * T, h * T, Math.round(x * T), Math.round(y * T), w * T, h * T);
+}
+function kSpiegel(g, img, c, r, x, y, w = 1, h = 1) {      // waagerecht gespiegelt
+  g.save(); g.translate(Math.round((x + w) * T), Math.round(y * T)); g.scale(-1, 1);
+  g.drawImage(img, c * T, r * T, w * T, h * T, 0, 0, w * T, h * T); g.restore();
+}
+function kKopf(g, img, c, r, x, y) {                        // senkrecht gespiegelt
+  g.save(); g.translate(Math.round(x * T), Math.round((y + 1) * T)); g.scale(1, -1);
+  g.drawImage(img, c * T, r * T, T, T, 0, 0, T, T); g.restore();
+}
+function zufall(x, y, s) {
+  let h = (x * 374761393 + y * 668265263 + s * 982451653) | 0;
+  h = Math.imul(h ^ (h >>> 13), 1274126177);
+  return ((h ^ (h >>> 16)) >>> 0) / 4294967295;
+}
+function uebergang(g, img, bo, io, istA, x, y) {
+  const n = istA(x, y - 1), s = istA(x, y + 1), w = istA(x - 1, y), e = istA(x + 1, y);
+  let t = null;
+  if (n && w) t = [io[0], io[1]];
+  else if (n && e) t = [io[0] + 1, io[1]];
+  else if (s && w) t = [io[0], io[1] + 1];
+  else if (s && e) t = [io[0] + 1, io[1] + 1];
+  else if (n) t = [bo[0] + 1, bo[1] + 2];
+  else if (s) t = [bo[0] + 1, bo[1]];
+  else if (w) t = [bo[0] + 2, bo[1] + 1];
+  else if (e) t = [bo[0], bo[1] + 1];
+  else if (istA(x - 1, y - 1)) t = [bo[0] + 2, bo[1] + 2];
+  else if (istA(x + 1, y - 1)) t = [bo[0], bo[1] + 2];
+  else if (istA(x - 1, y + 1)) t = [bo[0] + 2, bo[1]];
+  else if (istA(x + 1, y + 1)) t = [bo[0], bo[1]];
+  if (t) k(g, img, t[0], t[1], x, y);
+  return !!t;
+}
+function wegKachel(g, img, bo, io, istB, x, y) {
+  const n = istB(x, y - 1), s = istB(x, y + 1), w = istB(x - 1, y), e = istB(x + 1, y);
+  let t = [bo[0] + 1, bo[1] + 1];
+  if (n && w) t = [bo[0], bo[1]];
+  else if (n && e) t = [bo[0] + 2, bo[1]];
+  else if (s && w) t = [bo[0], bo[1] + 2];
+  else if (s && e) t = [bo[0] + 2, bo[1] + 2];
+  else if (n) t = [bo[0] + 1, bo[1]];
+  else if (s) t = [bo[0] + 1, bo[1] + 2];
+  else if (w) t = [bo[0], bo[1] + 1];
+  else if (e) t = [bo[0] + 2, bo[1] + 1];
+  else if (istB(x - 1, y - 1)) t = [io[0] + 1, io[1] + 1];
+  else if (istB(x + 1, y - 1)) t = [io[0], io[1] + 1];
+  else if (istB(x - 1, y + 1)) t = [io[0] + 1, io[1]];
+  else if (istB(x + 1, y + 1)) t = [io[0], io[1]];
+  k(g, img, t[0], t[1], x, y);
+}
+
+// ---------- Inseln als Kachelmengen ----------
+const key = (x, y) => x + ',' + y;
+function rundRechteck(x0, x1, y0, y1) {
+  return (x, y) => {
+    if (x < x0 || x > x1 || y < y0 || y > y1) return false;
+    if ((y === y0 || y === y1) && (x <= x0 + 2 || x >= x1 - 2)) return false;
+    if ((y === y0 + 1 || y === y1 - 1) && (x === x0 || x === x1)) return false;
+    return true;
+  };
+}
+function neueInsel(basis) { return { basis, land: new Set(), wasser: new Set(), pfad: new Set() }; }
+function istLand(I, x, y) {
+  const s = key(x, y);
+  if (I.land.has(s)) return true;
+  if (I.wasser.has(s)) return false;
+  return I.basis(x, y);
+}
+function flaeche(menge, x0, x1, y0, y1) { for (let x = x0; x <= x1; x++) for (let y = y0; y <= y1; y++) menge.add(key(x, y)); }
+// Straße 2 Kacheln breit bis über den Bildrand hinaus, mit 1 Kachel Ufer auf jeder Seite
+function strasse(I, richtung, a, von) {
+  if (richtung === 'links') { flaeche(I.land, -3, von, a - 1, a + 2); flaeche(I.pfad, -3, von, a, a + 1); }
+  if (richtung === 'rechts') { flaeche(I.land, von, W + 2, a - 1, a + 2); flaeche(I.pfad, von, W + 2, a, a + 1); }
+  if (richtung === 'unten') { flaeche(I.land, a - 1, a + 2, von, H + 2); flaeche(I.pfad, a, a + 1, von, H + 2); }
+}
+function rundweg(I, x0, x1, y0, y1) {
+  for (let x = x0; x <= x1; x++) for (const y of [y0, y0 + 1, y1 - 1, y1]) I.pfad.add(key(x, y));
+  for (let y = y0; y <= y1; y++) for (const x of [x0, x0 + 1, x1 - 1, x1]) I.pfad.add(key(x, y));
+  for (const [x, y] of [[x0 + 2, y0 + 2], [x1 - 2, y0 + 2], [x0 + 2, y1 - 2], [x1 - 2, y1 - 2]]) I.pfad.add(key(x, y));   // runde Ecken
+}
+
+function zeichneGrund(g, I, seerosen) {
+  const istWasser = (x, y) => !istLand(I, x, y);
+  const istPfad = (x, y) => I.pfad.has(key(x, y));
+  const WB = [0, 6], WI = [5, 7], PB = [0, 7], PI = [5, 8];
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    if (istWasser(x, y)) { k(g, B.water, 1, 7, x, y); continue; }
+    k(g, B.floor, 0, 12, x, y);
+    if (uebergang(g, B.water, WB, WI, istWasser, x, y)) continue;
+    if (istPfad(x, y)) { wegKachel(g, B.floor, PB, PI, (a, b) => !istPfad(a, b), x, y); continue; }
+    const r = zufall(x, y, 7);
+    if (r < 0.10) k(g, B.detail, Math.floor(r * 40) % 4, 2, x, y);
+    else if (r < 0.13) k(g, B.detail, 5, 2, x, y);
+  }
+  for (const [x, y, c, r] of seerosen) k(g, B.water, c, r, x, y);
+}
+const baum = (g, x, y) => k(g, B.nature, 0, 0, x, y, 2, 2);
+const tanne = (g, x, y) => k(g, B.nature, 2, 0, x, y, 2, 2);
+const rundbaum = (g, x, y) => k(g, B.nature, 16, 0, x, y, 2, 2);
+const busch = (g, x, y, i = 1) => k(g, B.nature, i, 10, x, y);
+const blume = (g, x, y, i) => k(g, B.nature, i, 11, x, y);
+function teich(g, x, y) {
+  const sp = [0, 1, 1, 2];
+  for (let i = 0; i < 4; i++) for (let j = 0; j < 3; j++) k(g, B.water, sp[i], 6 + j, x + i, y + j);
+  k(g, B.water, 11, 3, x + 2, y + 1);
+}
+const infotafel = (g, x, y) => k(g, B.element, 11, 1, x, y, 3, 1);
+// Wegweiser: Pfeilschild aus TilesetNature, nach links gespiegelt
+function wegweiser(g, x, y, links) { if (links) kSpiegel(g, B.nature, 5, 8, x, y); else k(g, B.nature, 5, 8, x, y); }
+// Hafen: Holzsteg aus TilesetWater, nach oben (Ende oben) oder unten (Ende unten)
+function hafen(g, x, y0, y1, endeUnten) {
+  for (let y = y0; y <= y1; y++) {
+    const ende = endeUnten ? y === y1 : y === y0;
+    if (ende && endeUnten) { kKopf(g, B.water, 0, 12, x, y); kKopf(g, B.water, 2, 12, x + 1, y); }
+    else { k(g, B.water, 0, ende ? 12 : 13, x, y); k(g, B.water, 2, ende ? 12 : 13, x + 1, y); }
+  }
+}
+// Kontaktboot: nachempfundene Pixel-Form, 80 × 44 px, (px, py) = links oben
+function boot(g, px, py) {
+  const P = (x, y, w, h, f) => { g.fillStyle = f; g.fillRect(px + x, py + y, w, h); };
+  P(6, 42, 70, 2, 'rgba(255,255,255,.35)');                          // Kielwasser
+  P(39, 2, 3, 26, '#3b2414'); P(40, 2, 1, 26, '#8a4a22');             // Mast
+  for (let i = 0; i < 22; i++) {                                     // Segel
+    const w = Math.round(i * 1.05) + 2;
+    P(42, 4 + i, w, 1, '#f4e4c1'); P(42 + w, 4 + i, 1, 1, '#3b2414');
+  }
+  P(42, 26, 26, 1, '#3b2414'); P(55, 5, 6, 3, '#c8743a');            // Wimpel
+  for (let r = 0; r < 16; r++) {                                     // Rumpf, unten schmaler
+    const e = r < 3 ? 0 : Math.floor((r - 2) * 0.9), y = 28 + r;
+    const x0 = e, x1 = 80 - e;
+    P(x0, y, x1 - x0, 1, r % 5 === 4 ? '#8a4a22' : r < 2 ? '#e8a25c' : '#c8743a');
+    P(x0, y, 1, 1, '#3b2414'); P(x1 - 1, y, 1, 1, '#3b2414');
+  }
+  P(0, 28, 80, 1, '#3b2414'); P(10, 43, 60, 1, '#3b2414');
+  P(-2, 26, 6, 3, '#3b2414'); P(76, 26, 6, 3, '#3b2414');            // Bug und Heck
+}
+// Fahne (Banner) aus TilesetHouse, Spalte je Inselfarbe
+const banner = (g, x, y, c) => k(g, B.house, c, 20, x, y, 1, 2);
+function figur(g, x, y, richtung) { g.drawImage(B.boy, richtung * T, 0, T, T, Math.round(x * T), Math.round(y * T), T, T); }
+
+// ---------- Inseln und Projekte ----------
+const INSELN = {
+  spiel: { name: 'Spieleabend', proj: ['quiz-poker', 'musik-app', 'karten-app', 'launcher'], arbeit: ['karten-app', 'launcher'], farbe: '#9b62c4', banner: 27 },
+  ki: { name: 'KI & News', proj: ['tages-dashboard', 'Werkstatt'], arbeit: [], farbe: '#d2493a', banner: 22 },
+  sport: { name: 'Sport', proj: ['sport-fantasy', 'football-sim-27'], arbeit: [], farbe: '#62a83f', banner: 25 }
+};
+function bildTag(n) { return `<img src="${PFAD + DATEIEN[n]}" alt="">`; }
+function hud(ort) {
+  return `<div class="hud">${bildTag('keyLeft')}${bildTag('keyUp')}${bildTag('keyDown')}${bildTag('keyRight')}<span>&nbsp;laufen</span>` +
+    `<span class="trenn">·</span>${bildTag('keySpace')}<span>&nbsp;Leertaste: lesen</span>${ort ? `<span class="ort">${ort}</span>` : ''}</div>` +
+    `<div class="knopf">Alle Projekte als Liste</div>`;
+}
+function weg(i, pfeil, stil, art = '') {
+  const d = INSELN[i];
+  const unten = art === 'kompakt' ? `${d.proj.length} Häuser` : d.proj.join(' · ');
+  return `<div class="weg ${art}" style="--farbe:${d.farbe};${stil}"><b>${pfeil} ${d.name}</b><span class="proj">${unten}</span></div>`;
+}
+const holz = (px, py) => `<div class="holz" style="left:${px + 40}px;top:${py + 33}px">Kontakt · GitHub</div>`;
+const tafelEtikett = (x, y) => `<div class="etikett hell" style="left:${x * T + 24}px;top:${y * T - 1}px">Infotafel: alle Projekte als Text</div>`;
+
+// ---------- Startinsel A ----------
+function startA() {
+  const I = neueInsel(rundRechteck(1, 28, 3, 15));
+  rundweg(I, 8, 21, 5, 13);
+  strasse(I, 'links', 8, 7); strasse(I, 'rechts', 8, 22); strasse(I, 'unten', 14, 14);
+  flaeche(I.pfad, 14, 15, 4, 4);                                      // Weg vom Hafen
+  const bootPos = [262, 3];
+  return {
+    I, seerosen: [[3, 1, 11, 3], [24, 1, 11, 1], [9, 0, 11, 1], [27, 16, 11, 3], [2, 16, 11, 1]],
+    malen(g) {
+      hafen(g, 14, 1, 3, false);
+      boot(g, ...bootPos);
+      k(g, B.element, 1, 0, 12, 4); k(g, B.element, 4, 4, 16, 4, 2, 1);   // Fass, Kisten am Hafen
+      infotafel(g, 11, 7); teich(g, 14, 8);
+      rundbaum(g, 10, 9); rundbaum(g, 18, 7);
+      blume(g, 18, 10, 0); blume(g, 12, 11, 3); blume(g, 17, 11, 6); busch(g, 19, 10, 0);
+      wegweiser(g, 6, 7, true); wegweiser(g, 23, 7, false); wegweiser(g, 16, 14, false);
+      tanne(g, 2, 4); baum(g, 4, 5); busch(g, 6, 5, 2);
+      tanne(g, 2, 11); baum(g, 5, 12); busch(g, 3, 13, 0); busch(g, 7, 11, 1);
+      tanne(g, 25, 4); busch(g, 27, 6, 2); busch(g, 22, 4, 0);
+      baum(g, 24, 11); tanne(g, 26, 12); busch(g, 23, 13, 1);
+      busch(g, 11, 14, 0); baum(g, 18, 14); busch(g, 10, 4, 1); busch(g, 20, 4, 2);
+    },
+    figur: [12, 8.5, 0],
+    html: hud() +
+      weg('spiel', '←', 'left:4px;bottom:162px;max-width:124px') +
+      weg('ki', '→', 'right:4px;bottom:162px;max-width:124px') +
+      weg('sport', '↓', 'left:274px;top:222px;max-width:160px') +
+      holz(...bootPos) + tafelEtikett(11, 7)
+  };
+}
+
+// ---------- Startinsel B ----------
+function startB() {
+  const I = neueInsel(rundRechteck(1, 28, 2, 15));
+  flaeche(I.wasser, 0, 9, 12, 16);                                    // Bucht des Hafens unten links
+  rundweg(I, 8, 21, 4, 12);
+  strasse(I, 'links', 6, 7); strasse(I, 'rechts', 6, 22); strasse(I, 'unten', 14, 13);
+  flaeche(I.pfad, 3, 7, 9, 10);                                       // Weg vom Hafen zum Rundweg
+  const bootPos = [82, 199];
+  return {
+    I, seerosen: [[5, 0, 11, 3], [22, 0, 11, 1], [27, 16, 11, 3], [1, 15, 11, 1], [11, 0, 11, 1]],
+    malen(g) {
+      hafen(g, 3, 11, 14, true);
+      boot(g, ...bootPos);
+      k(g, B.element, 1, 0, 2, 10); k(g, B.element, 4, 4, 5, 8, 2, 1);
+      infotafel(g, 11, 6); teich(g, 14, 7);
+      rundbaum(g, 18, 7); rundbaum(g, 10, 8);
+      blume(g, 13, 10, 0); blume(g, 18, 6, 3); busch(g, 19, 9, 0);
+      wegweiser(g, 2, 5, true); wegweiser(g, 27, 5, false); wegweiser(g, 16, 15, false);
+      busch(g, 3, 3, 0); baum(g, 5, 2); busch(g, 7, 3, 2);
+      baum(g, 23, 2); busch(g, 26, 3, 1);
+      tanne(g, 24, 9); baum(g, 26, 11); busch(g, 23, 13, 1); busch(g, 28, 9, 2);
+      busch(g, 11, 14, 0); baum(g, 18, 13); busch(g, 2, 8, 1);
+    },
+    figur: [12, 7.5, 0],
+    html: hud() +
+      weg('spiel', '←', 'left:4px;top:26px;max-width:152px', 'gross') +
+      weg('ki', '→', 'right:4px;top:26px;max-width:152px', 'gross') +
+      weg('sport', '↓', 'left:276px;bottom:4px;max-width:160px', 'gross') +
+      `<div class="rand l" style="left:0;top:${6 * T}px;width:26px;height:32px">◀</div>` +
+      `<div class="rand r" style="right:0;top:${6 * T}px;width:26px;height:32px">▶</div>` +
+      `<div class="rand u" style="left:${14 * T}px;bottom:0;width:32px;height:22px">▼</div>` +
+      holz(...bootPos) + tafelEtikett(11, 6)
+  };
+}
+
+// ---------- Startinsel C ----------
+function startC() {
+  const I = neueInsel(rundRechteck(1, 28, 2, 15));
+  flaeche(I.wasser, 18, 31, -1, 3);                                   // Bucht des Hafens oben rechts
+  rundweg(I, 8, 21, 5, 13);
+  strasse(I, 'links', 8, 7); strasse(I, 'rechts', 8, 22); strasse(I, 'unten', 14, 14);
+  flaeche(I.pfad, 24, 25, 5, 7);                                      // Weg vom Hafen zur Straße
+  const bootPos = [298, 3];
+  return {
+    I, seerosen: [[4, 0, 11, 3], [12, 1, 11, 1], [28, 2, 11, 3], [27, 16, 11, 3], [2, 16, 11, 1]],
+    malen(g) {
+      hafen(g, 24, 1, 4, false);
+      boot(g, ...bootPos);
+      infotafel(g, 11, 7); teich(g, 14, 8);
+      rundbaum(g, 10, 9); rundbaum(g, 18, 7);
+      blume(g, 18, 10, 0); blume(g, 12, 11, 3); blume(g, 17, 11, 6); busch(g, 19, 10, 0);
+      const s = INSELN.spiel.banner, ki = INSELN.ki.banner, sp = INSELN.sport.banner;
+      for (const x of [1, 4]) banner(g, x, 6, s);
+      for (const x of [2, 5]) banner(g, x, 10, s);
+      for (const x of [23, 27]) banner(g, x, 6, ki);
+      for (const x of [24, 27]) banner(g, x, 10, ki);
+      banner(g, 13, 14, sp); banner(g, 16, 14, sp);
+      wegweiser(g, 6, 7, true); wegweiser(g, 22, 7, false); wegweiser(g, 17, 14, false);
+      tanne(g, 2, 3); baum(g, 5, 3);
+      tanne(g, 2, 12); baum(g, 5, 12); busch(g, 7, 11, 1);
+      tanne(g, 26, 12); busch(g, 23, 13, 1); baum(g, 22, 4); busch(g, 16, 4, 2);
+      busch(g, 11, 14, 0); baum(g, 19, 14); busch(g, 10, 4, 1);
+    },
+    figur: [12, 8.5, 0],
+    html: hud() +
+      weg('spiel', '←', 'left:52px;bottom:162px', 'kompakt') +
+      weg('ki', '→', 'left:330px;bottom:162px', 'kompakt') +
+      weg('sport', '↓', 'left:290px;top:222px', 'kompakt') +
+      holz(...bootPos) + tafelEtikett(11, 7)
+  };
+}
+
+// ---------- Startinsel D: Straßenenden in der Stimmung der Zielinsel (Grundlage A) ----------
+function planken(g, x0, x1, y0, y1) {                     // Holzbohlen aus TilesetWater
+  for (let x = x0; x <= x1; x++) for (let y = y0; y <= y1; y++) k(g, B.water, 5, y === y0 ? 13 : 14, x, y);
+  g.fillStyle = '#3b2414'; g.fillRect(x0 * T, y0 * T, (x1 - x0 + 1) * T, 1); g.fillRect(x0 * T, (y1 + 1) * T - 1, (x1 - x0 + 1) * T, 1);
+}
+function pflaster(g, x0, x1, y0, y1) {                    // graues Pflaster, nachempfunden
+  for (let x = x0; x <= x1; x++) for (let y = y0; y <= y1; y++) {
+    const px = x * T, py = y * T;
+    g.fillStyle = '#5d646a'; g.fillRect(px, py, T, T);
+    for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) {
+      const v = (x * 3 + y * 5 + i + j * 2) % 3;
+      g.fillStyle = v === 0 ? '#b7bec3' : v === 1 ? '#a2aab0' : '#9199a0'; g.fillRect(px + i * 8 + 1, py + j * 8 + 1, 6, 6);
+      g.fillStyle = '#cfd5d9'; g.fillRect(px + i * 8 + 1, py + j * 8 + 1, 6, 1);
+    }
+  }
+}
+function rasen(g, x0, x1, y0, y1) {                       // Rasen mit Mähstreifen aus TilesetField
+  for (let x = x0; x <= x1; x++) for (let y = y0; y <= y1; y++) k(g, B.field, 1, y % 2 ? 7 : 4, x, y);
+}
+function kreide(g, x, y, w, h) { g.fillStyle = 'rgba(255,255,255,.92)'; g.fillRect(Math.round(x), Math.round(y), w, h); }
+function schein(g, cx, cy, r, farbe) {                    // warmes oder kühles Licht
+  const v = g.createRadialGradient(cx, cy, 0, cx, cy, r);
+  v.addColorStop(0, farbe); v.addColorStop(1, 'rgba(0,0,0,0)');
+  g.fillStyle = v; g.fillRect(cx - r, cy - r, 2 * r, 2 * r);
+}
+function ball(g, px, py) {
+  const P = (x, y, w, h, f) => { g.fillStyle = f; g.fillRect(px + x, py + y, w, h); };
+  P(1, 7, 6, 1, 'rgba(0,0,0,.25)');
+  P(2, 0, 4, 1, '#2b2118'); P(1, 1, 6, 5, '#f4f1ea'); P(0, 2, 1, 3, '#2b2118'); P(7, 2, 1, 3, '#2b2118'); P(2, 6, 4, 1, '#2b2118');
+  P(3, 2, 2, 2, '#2b2118'); P(1, 4, 1, 1, '#2b2118'); P(6, 1, 1, 1, '#2b2118');
+}
+function tor(g, px, py) {                                  // Tor von oben, Öffnung nach rechts
+  const P = (x, y, w, h, f) => { g.fillStyle = f; g.fillRect(px + x, py + y, w, h); };
+  P(0, 0, 10, 26, 'rgba(255,255,255,.18)');
+  for (let i = 2; i < 26; i += 3) P(0, i, 10, 1, 'rgba(255,255,255,.45)');
+  for (let i = 2; i < 10; i += 3) P(i, 0, 1, 26, 'rgba(255,255,255,.45)');
+  P(0, 0, 10, 2, '#ffffff'); P(0, 24, 10, 2, '#ffffff'); P(0, 0, 2, 26, '#ffffff');
+  P(8, -1, 3, 3, '#e9e4d8'); P(8, 24, 3, 3, '#e9e4d8');
+}
+function antenne(g, px, py, stark) {                       // Funkmast mit Schüssel
+  const P = (x, y, w, h, f) => { g.fillStyle = f; g.fillRect(px + x, py + y, w, h); };
+  P(3, 40, 12, 3, 'rgba(0,0,0,.2)');
+  P(7, 8, 3, 34, '#3e454b'); P(8, 8, 1, 34, '#8d969c');
+  for (let y = 14; y < 40; y += 7) { P(4, y, 9, 1, '#3e454b'); }
+  P(2, 4, 10, 6, '#3e454b'); P(3, 5, 8, 4, '#d5dade'); P(4, 5, 4, 1, '#ffffff'); P(11, 2, 2, 2, '#3e454b');
+  P(8, 0, 2, 2, '#e0412f');
+  if (stark) {
+    g.strokeStyle = 'rgba(120,200,255,.9)'; g.lineWidth = 1;
+    for (const r of [6, 10, 14]) { g.beginPath(); g.arc(px + 12, py + 3, r, -0.9, 0.2); g.stroke(); }
+  }
+}
+function startD(stark) {
+  const I = neueInsel(rundRechteck(1, 28, 3, 15));
+  rundweg(I, 8, 21, 5, 13);
+  strasse(I, 'links', 8, 7); strasse(I, 'rechts', 8, 22); strasse(I, 'unten', 14, 14);
+  flaeche(I.pfad, 14, 15, 4, 4);
+  if (stark) {                                               // breitere Landzungen bis zum Rand
+    flaeche(I.land, -3, 4, 6, 11); flaeche(I.land, 25, W + 2, 6, 11); flaeche(I.land, 9, 16, 14, H + 2);
+  }
+  const bootPos = [262, 3];
+  return {
+    I, seerosen: [[3, 1, 11, 3], [24, 1, 11, 1], [9, 0, 11, 1], [27, 16, 11, 3], [2, 16, 11, 1]],
+    malen(g) {
+      hafen(g, 14, 1, 3, false);
+      boot(g, ...bootPos);
+      k(g, B.element, 1, 0, 12, 4); k(g, B.element, 4, 4, 16, 4, 2, 1);
+      infotafel(g, 11, 7); teich(g, 14, 8);
+      rundbaum(g, 10, 9); rundbaum(g, 18, 7);
+      blume(g, 18, 10, 0); blume(g, 12, 11, 3); blume(g, 17, 11, 6); busch(g, 19, 10, 0);
+      tanne(g, 2, 3); busch(g, 6, 5, 2);
+      busch(g, 7, 11, 1); baum(g, 5, 13); tanne(g, 2, 13);
+      tanne(g, 25, 3); busch(g, 22, 4, 0);
+      busch(g, 23, 13, 1); tanne(g, 26, 12);
+      baum(g, 18, 14);
+
+      // Spieleabend (links): Holzbohlen, Laternen, Spieltisch, Fässer, warmes Licht
+      planken(g, -1, stark ? 4 : 3, 8, 9);
+      if (stark) {
+        schein(g, 2 * T, 9 * T, 64, 'rgba(255,165,60,.30)');
+        for (const [x, y] of [[1, 7], [4, 7], [1, 10], [4, 10]]) schein(g, x * T + 8, y * T + 6, 22, 'rgba(255,200,110,.55)');
+        k(g, B.element, 14, 0, 2, 10); k(g, B.element, 12, 0, 3, 10);            // Spieltisch, Hocker
+        k(g, B.element, 1, 0, 0, 11); k(g, B.element, 1, 0, 1, 11);               // Fässer
+        k(g, B.element, 9, 9, 1, 12, 3, 1);                                         // Wimpelkette
+      } else {
+        for (const [x, y] of [[1, 7], [3, 10]]) schein(g, x * T + 8, y * T + 6, 16, 'rgba(255,200,110,.45)');
+      }
+      for (const [x, y] of stark ? [[1, 7], [4, 7], [1, 10], [4, 10]] : [[1, 7], [3, 10]]) k(g, B.house, 29, 16, x, y);   // Laternen
+
+      // KI & News (rechts): Pflaster, Zeitungsstand, Antenne, Werkbank, kühles Licht
+      pflaster(g, stark ? 25 : 26, W, 8, 9);
+      k(g, B.element, 10, 0, 26, 7);                                               // Zeitungsstand
+      if (stark) {
+        schein(g, 28 * T, 9 * T, 64, 'rgba(90,150,255,.28)');
+        k(g, B.house, 30, 18, 27, 7);                                              // Zeitung
+        k(g, B.house, 29, 8, 25, 10, 2, 1);                                        // Werkbank
+        antenne(g, 27 * T + 4, 9 * T + 12, true);
+        schein(g, 27 * T + 13, 9 * T + 13, 10, 'rgba(255,80,60,.6)');
+      } else {
+        antenne(g, 27 * T + 4, 9 * T + 12, false);
+      }
+
+      // Sport (unten): Rasen mit Kreidelinien, Ball, Tor, Fahnen
+      if (stark) {
+        rasen(g, 9, 16, 14, 16);
+        kreide(g, 9 * T + 10, 14 * T + 2, 7 * T, 1);                                // Seitenlinie
+        kreide(g, 9 * T + 10, 14 * T + 2, 1, 3 * T);                                // Torlinie
+        kreide(g, 16 * T + 12, 14 * T + 2, 1, 3 * T);
+        kreide(g, 9 * T + 10, 15 * T + 2, 20, 1); kreide(g, 9 * T + 30, 15 * T + 2, 1, 22);  // Strafraum
+        tor(g, 9 * T + 1, 15 * T - 2);
+        ball(g, 13 * T + 4, 15 * T + 5);
+        banner(g, 8, 13, INSELN.sport.banner); banner(g, 17, 14, INSELN.sport.banner);
+      } else {
+        rasen(g, 14, 15, 14, 16);
+        kreide(g, 14 * T + 1, 14 * T, 1, 3 * T); kreide(g, 16 * T - 2, 14 * T, 1, 3 * T);
+        ball(g, 15 * T + 2, 15 * T + 5);
+      }
+      wegweiser(g, 6, 7, true); wegweiser(g, 23, 7, false); wegweiser(g, 16, 14, false);
+    },
+    figur: [12, 8.5, 0],
+    html: hud() +
+      weg('spiel', '←', 'left:4px;bottom:162px;max-width:124px') +
+      weg('ki', '→', 'right:4px;bottom:162px;max-width:124px') +
+      weg('sport', '↓', `left:${stark ? 290 : 274}px;top:222px;max-width:160px`) +
+      holz(...bootPos) + tafelEtikett(11, 7)
+  };
+}
+
+// ---------- Themeninsel Spieleabend ----------
+const HAUS = {
+  spiel: { c: 12, w: 4 }, musik: { c: 19, w: 4 }, karten: { c: 4, w: 4 }, launcher: { c: 26, w: 3 }
+};
+function spieleabend() {
+  const I = neueInsel((x, y) => {
+    if (y === 16 && x >= 10 && x <= 13) return true;
+    if (x === 0 && y >= 8 && y <= 10) return true;
+    if (x < 1 || x > 28 || y < 2 || y > 15) return false;
+    if ((y === 2 || y === 15) && (x <= 3 || x >= 26)) return false;
+    if ((y === 3 || y === 14) && (x <= 1 || x >= 28)) return false;
+    return true;
+  });
+  rundweg(I, 8, 21, 6, 14);
+  for (const [x0, x1, y] of [[4, 7, 6], [22, 25, 6], [4, 7, 13], [22, 25, 13]]) flaeche(I.pfad, x0, x1, y, y + 1);
+  strasse(I, 'rechts', 8, 22);
+  const haeuser = [
+    { p: 'musik-app', art: 'musik', x: 3, y: 3, sx: 7, sy: 4 },
+    { p: 'karten-app', art: 'karten', x: 23, y: 3, sx: 22, sy: 4 },
+    { p: 'quiz-poker', art: 'spiel', x: 3, y: 10, sx: 7, sy: 11 },
+    { p: 'launcher', art: 'launcher', x: 23, y: 10, sx: 22, sy: 11 }
+  ];
+  const et = h => `<div class="etikett" style="left:${h.sx * T + 8}px;top:${h.sy * T - 1}px">${h.p}${INSELN.spiel.arbeit.includes(h.p) ? '<span class="arbeit">in Arbeit</span>' : ''}</div>`;
+  const l = haeuser[3];
+  return {
+    I, seerosen: [[3, 0, 11, 3], [24, 1, 11, 3], [1, 16, 11, 1], [27, 16, 11, 3], [7, 1, 11, 1], [20, 0, 11, 1]],
+    malen(g) {
+      teich(g, 13, 9);
+      for (const [x, y, c, r] of [[12, 9, 0, 11], [18, 11, 1, 11], [12, 12, 3, 11], [16, 12, 6, 11], [17, 10, 0, 11], [11, 8, 6, 11],
+                                  [12, 8, 1, 10], [14, 8, 2, 10], [18, 12, 2, 10]]) k(g, B.nature, c, r, x, y);
+      rundbaum(g, 10, 10); rundbaum(g, 17, 8);
+      tanne(g, 1, 7); baum(g, 4, 8); busch(g, 6, 9, 2); busch(g, 3, 9, 0);
+      busch(g, 27, 4, 2); busch(g, 9, 15, 0); baum(g, 11, 15); busch(g, 18, 15, 2); busch(g, 27, 13, 1);
+      tanne(g, 9, 2); busch(g, 12, 4, 0); busch(g, 19, 3, 1); blume(g, 11, 4, 0); blume(g, 17, 4, 3); blume(g, 18, 5, 6);
+      for (const h of haeuser) {
+        const a = HAUS[h.art];
+        k(g, B.house, a.c, 0, h.x, h.y, a.w, 3);
+        k(g, B.element, 6, 3, h.sx, h.sy); k(g, B.element, 6, 4, h.sx, h.sy + 1);
+      }
+      k(g, B.house, 25, 20, 2, 3, 1, 2); k(g, B.element, 1, 0, 2, 5);     // musik-app: Banner, Trommel
+      k(g, B.house, 23, 20, 2, 10, 1, 2); k(g, B.element, 14, 0, 2, 12);  // quiz-poker: Banner, Spieltisch
+      k(g, B.element, 14, 0, 27, 5);                                       // karten-app: Kartentisch
+      k(g, B.element, 4, 4, 26, 12, 2, 1);                                 // launcher: Kisten (Baustelle des Projekts)
+    },
+    figur: [27, 8.3, 2],
+    html: hud('Insel: Spieleabend') + haeuser.slice(0, 3).map(et).join('') +
+      `<div class="schild oben" style="left:300px;top:${(l.sy + 2) * T + 4}px;width:156px;--spitze:${l.sx * T + 8 - 300 - 4}px">` +
+      `<h4>launcher <span class="arbeit">in Arbeit</span> <span class="arbeit" style="background:#e2d6bb">Code privat</span></h4>` +
+      `<p>Ein Startfenster für die Spieleabend-Apps: ein Klick, und das Spiel läuft.</p>` +
+      `<div class="hinweis">${bildTag('keySpace')} Leertaste: schließen · Tür: hineingehen</div></div>` +
+      `<div class="etikett hell" style="left:${27.6 * T}px;top:${8 * T - 3}px">Startinsel →</div>`
+  };
+}
+
+// ---------- Bühnen ----------
+function grund(def) {
+  const c = document.createElement('canvas'); c.width = W * T; c.height = H * T;
+  const g = c.getContext('2d'); g.imageSmoothingEnabled = false;
+  zeichneGrund(g, def.I, def.seerosen); def.malen(g);
+  const [fx, fy, fr] = def.figur; figur(g, fx, fy, fr);
+  return c;
+}
+function buehne(id, breite, hoehe, maxFaktor, bg, sx, sy, html) {
+  const b = document.getElementById(id);
+  const st = getComputedStyle(b.parentElement);
+  const platz = b.parentElement.clientWidth - parseFloat(st.paddingLeft) - parseFloat(st.paddingRight);
+  const f = Math.min(maxFaktor, platz / breite);
+  b.style.width = breite * f + 'px'; b.style.height = hoehe * f + 'px';
+  const w = document.createElement('div'); w.className = 'welt';
+  w.style.width = breite + 'px'; w.style.height = hoehe + 'px'; w.style.transform = `scale(${f})`;
+  const c = document.createElement('canvas'); c.width = breite; c.height = hoehe;
+  const g = c.getContext('2d'); g.imageSmoothingEnabled = false;
+  g.drawImage(bg, sx, sy, breite, hoehe, 0, 0, breite, hoehe);
+  w.appendChild(c); w.insertAdjacentHTML('beforeend', html); b.appendChild(w);
+}
+function insel(id, def) { buehne(id, W * T, H * T, 2, grund(def), 0, 0, def.html); }
+
+laden().then(() => {
+  const A = startA(), C = startC();
+  insel('startA', A);
+  insel('startB', startB());
+  insel('startC', C);
+  insel('startD1', startD(false));
+  insel('startD2', startD(true));
+  insel('spiel', spieleabend());
+
+  // Nahansicht Kontaktboot (Ausschnitt aus A: Kacheln x 10–21, y 0–7), Spielfigur auf dem Hafen
+  const defBoot = { ...A, figur: [15, 1.7, 3] };
+  const bgBoot = grund(defBoot), ox = 10 * T, oy = 0;
+  buehne('bootZu', 12 * T, 8 * T, 3, bgBoot, ox, oy, holz(262 - ox, 3 - oy));
+  buehne('bootAuf', 12 * T, 8 * T, 3, bgBoot, ox, oy, holz(262 - ox, 3 - oy) +
+    `<div class="schild oben" style="left:40px;top:${3 * T + 4}px;width:146px;--spitze:${262 - ox + 40 - 40 - 3}px">` +
+    `<span class="zu">×</span><h4>Kontakt</h4>` +
+    `<div class="zeile"><span>GitHub</span><a href="#">github.com/Matzee3007 ↗</a></div>` +
+    `<div class="zeile"><span>E-Mail</span><a href="#">E-Mail ✉</a></div>` +
+    `<div class="hinweis">${bildTag('keySpace')} Leertaste oder Esc: schließen</div></div>`);
+
+  // Nahansicht Wegweiser C (Kacheln x 0–11, y 3–10), Spielfigur auf der Straße davor
+  const defWeg = { ...C, figur: [6, 8.1, 1] };
+  const bgWeg = grund(defWeg), wx = 0, wy = 2 * T;
+  const d = INSELN.spiel;
+  buehne('wegAuf', 12 * T, 9 * T, 3, bgWeg, wx, wy,
+    `<div class="schild" style="left:4px;bottom:${9 * T - (7 * T - wy) + 3}px;width:132px;--spitze:${6 * T + 8 - 4 - 4}px;border-left:4px solid ${d.farbe}">` +
+    `<h4>← ${d.name}</h4><ul>${d.proj.map(p => `<li>${p}${d.arbeit.includes(p) ? '<span class="arbeit">in Arbeit</span>' : ''}</li>`).join('')}</ul>` +
+    `<div class="hinweis">Straße nach links: zur Insel</div></div>`);
+}).catch(p => {
+  const f = document.getElementById('fehler');
+  f.style.display = 'block';
+  f.textContent = typeof p === 'string'
+    ? 'Grafik nicht gefunden: ' + PFAD + p + ' – der Mock muss in docs/mocks/ des Projekts liegen.'
+    : 'Fehler beim Zeichnen: ' + p;
+});
+</script>
+</body>
+</html>

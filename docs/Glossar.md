@@ -58,7 +58,8 @@ Insel.
 _Nicht verwenden_: Brücke, Ausgang, Portal
 
 **Wegweiser**:
-Steht auf der Startinsel an jeder Straße und nennt die Insel, zu der sie führt, und deren Projekte.
+Steht an jeder Straße und nennt die Insel, zu der sie führt. Auf der Startinsel nennt er auch deren Projekte, auf
+den Themeninseln zeigt er zurück zur Startinsel.
 _Nicht verwenden_: Schild (das gehört zu einem Haus)
 
 **Hafen**:

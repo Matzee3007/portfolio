@@ -136,7 +136,11 @@ aus Phase 1. Ab Phase 2 gilt „Welt und Inseln“ weiter unten.
     und Projekten. Dazu der Hafen mit dem Kontaktboot („Kontakt · GitHub“ im Holz, klappt auf wie ein Schild) und
     eine Infotafel am Park, die die Textliste öffnet. Nur die Startinsel hat einen Hafen.
   - **Themeninseln:** Grundriss wie in Phase 1 (Park mit Rundweg, Häuser in den Ecken). Jede hat genau eine Straße
-    zurück zur Startinsel, gewechselt wird immer über die Startinsel. Gestaltung als Mock vor dem Bauen.
+    zurück zur Startinsel mit dem Wegweiser „Startinsel →“, gewechselt wird immer über die Startinsel.
+  - **Gestaltung:** Variante D1 aus `docs/mocks/2026-12-03-startinsel.html` (entschieden am 2026-12-03): Grundlage
+    Variante A (Wegweiser mit allen Projekten an der Abzweigung am Park, Hafen oben). Das letzte Stück jeder Straße
+    zeigt dezent die Stimmung der Zielinsel durch Untergrund und ein, zwei Dinge: Spieleabend Holzbohlen und
+    Laternen, KI & News Pflaster, Zeitungsstand und Funkmast, Sport gestreifter Rasen und Ball.
   - **Spieleabend:** `quiz-poker`, `musik-app`, `karten-app`, `launcher`
   - **Sport:** `sport-fantasy`, `football-sim-27`, dazu Baustellen
   - **KI & News:** `tages-dashboard`, Werkstatt (`claude-ecosystem`), dazu Baustellen
