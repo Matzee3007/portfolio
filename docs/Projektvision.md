@@ -82,7 +82,7 @@ abgeschlossen (Regel „Phasenwechsel“ in der globalen `CLAUDE.md`).
   `tages-dashboard`, die öffentlichen Repos) mit Schild und Hausinnerem, Textliste als Ausweg. Grafiken aus einem freien
   CC0-Paket. Nur Deutsch. Am Handy erscheint statt der Insel die Textliste. Fertig, wenn online und am Laptop im
   Browser bedienbar.
-- [ ] **Phase 2 – Ganze Welt:** alle Projekte als Häuser mit echten Inhalten aus ihren Repos (bald 7–10 Projekte),
+- [x] **Phase 2 – Ganze Welt:** alle Projekte als Häuser mit echten Inhalten aus ihren Repos (bald 7–10 Projekte),
   `claude-ecosystem` als Werkstatt, Kontakt. „Über mich“ entfällt vorerst (entschieden am 2026-12-02).
 - [ ] **Phase 3 – Domain und Feinschliff:** eigene Domain kaufen und verbinden, Ladezeit, Geräusche,
   Barrierefreiheit, Umschalter für die ganze Seite auf Englisch. Fertig, wenn die Seite unter der Domain erreichbar
