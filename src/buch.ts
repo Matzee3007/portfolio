@@ -43,7 +43,10 @@ function linksHtml(p: Projekt): string {
   const live = p.live
     ? `${link(p.live, "Live-Seite")} <small>${maskiert(p.liveHinweis)}</small>`
     : `<span>${maskiert(p.liveHinweis)}</span>`;
-  return `<ul class="buch-links"><li>${link(p.repo, "Repo auf GitHub")}</li><li>${live}</li></ul>`;
+  const code = p.repo
+    ? link(p.repo, "Repo auf GitHub")
+    : `<span>${maskiert(p.codeHinweis)}</span>`;
+  return `<ul class="buch-links"><li>${code}</li><li>${live}</li></ul>`;
 }
 
 function bildHtml(p: Projekt): string {

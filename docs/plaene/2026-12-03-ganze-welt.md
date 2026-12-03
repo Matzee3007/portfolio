@@ -111,7 +111,7 @@ Ergebnis: _noch offen_.
   "claude-ecosystem"` erweitert. Neue Felder `insel: ThemenInsel`, `inArbeit: boolean`, `codeHinweis: string`
   (`""` bei öffentlichem Repo, sonst „Code privat“ bzw. „Repo folgt“). `repo: string | null` (`null` = kein Link).
 
-- [ ] **Schritt 1: Fehlschlagende Tests schreiben**
+- [x] **Schritt 1: Fehlschlagende Tests schreiben**
 
 ```ts
 // projekte.test.ts (ersetzt „enthält die drei öffentlichen Projekte“)
@@ -151,12 +151,12 @@ it("verlinkt kein privates Repo", () => {
 Der bestehende Test „hat für jedes Projekt alle Texte“ prüft `repo` nur, wenn es nicht `null` ist, und erwartet dann
 `codeHinweis === ""`.
 
-- [ ] **Schritt 2: Tests laufen lassen, sie müssen fehlschlagen**
+- [x] **Schritt 2: Tests laufen lassen, sie müssen fehlschlagen**
 
 `npx vitest run src/projekte.test.ts src/buch.test.ts src/textliste.test.ts`
 Erwartet: FAIL (fünf IDs fehlen, `codeHinweis` unbekannt).
 
-- [ ] **Schritt 3: Typen, Daten und Links**
+- [x] **Schritt 3: Typen, Daten und Links**
 
 Texte der fünf neuen Projekte als Entwürfe aus README und `CLAUDE.md` ihrer Repos unter
 `~/claude-ecosystem/projects/<id>/`, für die Werkstatt aus `~/claude-ecosystem/` (Arbeitsweise `grill-with-docs` →
@@ -165,12 +165,12 @@ Plan → TDD → Review, Skills und Agents). Nichts aus Übergaben, Journalen od
 `football-sim-27` Vereinsheim, `claude-ecosystem` Werkstatt.
 In `buch.ts` und `textliste.ts` steht ohne Repo an Stelle des Links „Repo auf GitHub“ der `codeHinweis` als Text.
 
-- [ ] **Schritt 4: Tests und Typen laufen lassen, sie müssen bestehen**
+- [x] **Schritt 4: Tests und Typen laufen lassen, sie müssen bestehen**
 
 `npm test && npm run typecheck`
 Erwartet: PASS, keine Typfehler.
 
-- [ ] **Schritt 5: Prüfen und committen**
+- [x] **Schritt 5: Prüfen und committen**
 
 ```bash
 bash checks.sh

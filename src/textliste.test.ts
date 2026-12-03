@@ -34,4 +34,10 @@ describe("textlisteHtml", () => {
       "https://pixel-boy.itch.io/ninja-adventure-asset-pack",
     );
   });
+
+  it("verlinkt kein privates Repo", () => {
+    const html = textlisteHtml(projekte);
+    for (const p of projekte.filter((x) => x.repo === null))
+      expect(html).not.toContain(`github.com/Matzee3007/${p.id}`);
+  });
 });

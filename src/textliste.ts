@@ -14,7 +14,7 @@ function abschnitt(p: Projekt): string {
   <p>${maskiert(p.stack.join(", "))}</p>
   <h3>Wie es mit KI entstand</h3>
   <p>${maskiert(p.wieMitKi)}</p>
-  <p>${link(p.repo, "Repo auf GitHub")} · ${live}</p>
+  <p>${p.repo ? link(p.repo, "Repo auf GitHub") : maskiert(p.codeHinweis)} · ${live}</p>
 </section>`;
 }
 
