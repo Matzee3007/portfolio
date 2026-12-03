@@ -210,7 +210,7 @@ export const projekte: readonly Projekt[] = [
     codeHinweis: "",
     live: null,
     liveHinweis: "Live-Seite privat (mit Anmeldung)",
-    bild: false,
+    bild: true,
   },
   {
     id: "claude-ecosystem",
