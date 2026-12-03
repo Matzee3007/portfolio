@@ -3,6 +3,7 @@ import { inselHoertTasten } from "../ansicht";
 import { INSEL_BREITE, INSEL_HOEHE, ganzzahligerZoom } from "../massstab";
 import { type Ort, REICHWEITE_SCHILD, naechsterOrt } from "../naehe";
 import { projekte } from "../projekte";
+import { type InselId, type Kartenort, ankunft, inselName } from "../welt";
 import { FIGUR_BILD, Spielfigur, aufSeite } from "./spielfigur";
 
 /** Kachelsätze der Karte, Namen wie in Tiled und wie die Dateien in public/insel/. */
@@ -19,6 +20,9 @@ const KACHELSAETZE = [
 /** Abstand in Pixeln, ab dem die Spielfigur auf einer Tür steht. */
 const REICHWEITE_TUER = 6;
 
+/** Abstand in Pixeln, ab dem die Spielfigur am Ende einer Straße die Insel wechselt. */
+const REICHWEITE_STRASSE = 8;
+
 const BAUSTELLE = {
   name: "Baustelle",
   kurzinfo: "Hier entsteht bald ein weiteres Projekt.",
@@ -26,15 +30,32 @@ const BAUSTELLE = {
 
 type Schildtasten = Record<"lesen" | "zu", Phaser.Input.Keyboard.Key[]>;
 
+type Eigenschaft = { name: string; value: string };
+
+/** Wert einer Eigenschaft eines Punkts aus Tiled, z. B. `projekt` oder `ziel`. */
+function eigenschaft(
+  o: Phaser.Types.Tilemaps.TiledObject,
+  name: string,
+): string {
+  return (o.properties as Eigenschaft[]).find((p) => p.name === name)!.value;
+}
+
 /**
- * Die begehbare Insel: Karte aus Tiled, Spielfigur, Schilder und Türen.
+ * Eine Insel der Welt: Karte aus Tiled, Spielfigur, Schilder, Türen und Straßen zu anderen Inseln.
+ * Ein Inselwechsel startet die Szene mit der Zielinsel neu (`scene.restart`), deshalb setzt `init` allen Zustand
+ * zurück und `aufraeumen` entfernt HTML und Listener der alten Insel.
  * Die Schilder sind HTML über dem Spielfeld (`#schilder`, `#schild-box` in index.html), damit Text scharf bleibt.
  */
 export class InselSzene extends Phaser.Scene {
+  private insel: InselId = "start";
+  /** Insel, von der die Spielfigur kommt, `null` beim ersten Start. */
+  private von: InselId | null = null;
   private figur!: Spielfigur;
   private tasten!: Schildtasten;
   private schilder: Ort[] = [];
   private tueren: Ort[] = [];
+  /** Enden der Straßen, `id` ist die Zielinsel. */
+  private strassen: Ort[] = [];
   private etiketten = new Map<string, HTMLElement>();
   private offenesSchild: string | null = null;
   private tuerVorher: string | null = null;
@@ -47,8 +68,24 @@ export class InselSzene extends Phaser.Scene {
     super("insel");
   }
 
+  init(daten: { insel?: InselId; von?: InselId }): void {
+    this.insel = daten.insel ?? "start";
+    this.von = daten.von ?? null;
+    this.schilder = [];
+    this.tueren = [];
+    this.strassen = [];
+    this.etiketten = new Map();
+    this.offenesSchild = null;
+    this.tuerVorher = null;
+    this.wechselt = false;
+    this.letzteTuer = null;
+  }
+
   preload(): void {
-    this.load.tilemapTiledJSON("insel", "insel/insel.tmj");
+    this.load.tilemapTiledJSON(
+      `karte-${this.insel}`,
+      `insel/${this.insel}.tmj`,
+    );
     for (const name of KACHELSAETZE) this.load.image(name, `insel/${name}.png`);
     this.load.spritesheet(FIGUR_BILD, "insel/boy.png", {
       frameWidth: 16,
@@ -57,7 +94,7 @@ export class InselSzene extends Phaser.Scene {
   }
 
   create(): void {
-    const karte = this.make.tilemap({ key: "insel" });
+    const karte = this.make.tilemap({ key: `karte-${this.insel}` });
     const saetze = KACHELSAETZE.map((name) =>
       karte.addTilesetImage(name, name)!,
     );
@@ -69,8 +106,8 @@ export class InselSzene extends Phaser.Scene {
     hindernisse.setCollisionByExclusion([-1]);
     karte.createLayer("oben", saetze)!.setDepth(10);
 
-    const steg = karte.findObject("orte", (o) => o.name === "steg")!;
-    this.figur = new Spielfigur(this, steg.x!, steg.y!, hindernisse, {
+    const start = ankunft(this.kartenorte(karte), this.von);
+    this.figur = new Spielfigur(this, start.x, start.y, hindernisse, {
       breite: INSEL_BREITE,
       hoehe: INSEL_HOEHE,
     });
@@ -81,14 +118,15 @@ export class InselSzene extends Phaser.Scene {
     this.scale.on("resize", this.kameraAnpassen, this);
     // Während die Textliste offen ist, ruht die Szene. Danach alte Tastenzustände vergessen, sonst läuft die
     // Figur mit einer Taste weiter, die längst losgelassen ist.
-    this.events.on("pause", () => this.schildSchliessen());
-    this.events.on("resume", () => this.input.keyboard!.resetKeys());
-    this.events.on("sleep", () => {
-      this.schildSchliessen();
-      document.querySelector<HTMLElement>("#schilder")!.hidden = true;
-    });
-    this.events.on("wake", () => this.zurueckAusDemHaus());
+    // Die Ereignisse der Szene überleben `scene.restart`, deshalb meldet `aufraeumen` sie wieder ab.
+    this.events.on("pause", this.schildSchliessen, this);
+    this.events.on("resume", this.tastenVergessen, this);
+    this.events.on("sleep", this.einschlafen, this);
+    this.events.on("wake", this.zurueckAusDemHaus, this);
+    this.events.once("shutdown", this.aufraeumen, this);
     document.querySelector<HTMLElement>("#schilder")!.hidden = false;
+    document.querySelector("#insel-name")!.textContent = inselName(this.insel);
+    this.cameras.main.fadeIn(300);
     // Wurde die Textliste geöffnet, während die Insel noch lud, hat Phaser das Pausieren ignoriert: jetzt nachholen.
     if (!document.querySelector<HTMLElement>("#textliste")!.hidden)
       this.scene.pause();
@@ -119,6 +157,12 @@ export class InselSzene extends Phaser.Scene {
         this.schildSchliessen();
     }
 
+    const strasse = naechsterOrt(fuesse, this.strassen, REICHWEITE_STRASSE);
+    if (strasse) {
+      this.inselWechseln(strasse as InselId);
+      return;
+    }
+
     // Eine Tür zählt nur beim Betreten, nicht solange die Figur noch darauf steht.
     const tuer = naechsterOrt(fuesse, this.tueren, REICHWEITE_TUER);
     if (tuer && tuer !== this.tuerVorher)
@@ -138,14 +182,21 @@ export class InselSzene extends Phaser.Scene {
 
   private orteAnlegen(karte: Phaser.Tilemaps.Tilemap): void {
     const projektVon = (o: Phaser.Types.Tilemaps.TiledObject): string =>
-      (o.properties as { name: string; value: string }[]).find(
-        (p) => p.name === "projekt",
-      )!.value;
+      eigenschaft(o, "projekt");
     for (const o of karte.getObjectLayer("orte")!.objects) {
-      if (o.name === "schild")
-        this.schilder.push({ id: projektVon(o), x: o.x!, y: o.y! });
+      // Mehrere Baustellen auf einer Insel brauchen eigene IDs, sonst teilen sie sich ein Etikett.
+      if (o.name === "schild") {
+        const projekt = projektVon(o);
+        const id =
+          projekt === "baustelle"
+            ? `baustelle-${this.schilder.length}`
+            : projekt;
+        this.schilder.push({ id, x: o.x!, y: o.y! });
+      }
       if (o.name === "tuer")
         this.tueren.push({ id: projektVon(o), x: o.x!, y: o.y! });
+      if (o.name === "strasse")
+        this.strassen.push({ id: eigenschaft(o, "ziel"), x: o.x!, y: o.y! });
     }
 
     const ebene = document.querySelector<HTMLElement>("#schilder")!;
@@ -181,7 +232,55 @@ export class InselSzene extends Phaser.Scene {
     }
     document
       .querySelector<HTMLElement>("#schild-zu")!
-      .addEventListener("click", () => this.schildSchliessen());
+      .addEventListener("click", this.schildZuKlick);
+  }
+
+  /** Als Feld gebunden, damit `aufraeumen` genau diesen Listener wieder entfernen kann. */
+  private schildZuKlick = (): void => this.schildSchliessen();
+
+  /** Punkte der Objektebene `orte` mit der Eigenschaft `von`, für `ankunft`. */
+  private kartenorte(karte: Phaser.Tilemaps.Tilemap): Kartenort[] {
+    return karte.getObjectLayer("orte")!.objects.map((o) => ({
+      name: o.name,
+      x: o.x!,
+      y: o.y!,
+      von: (o.properties as Eigenschaft[] | undefined)?.find(
+        (p) => p.name === "von",
+      )?.value as InselId | undefined,
+    }));
+  }
+
+  /** Bild ausblenden, dann die Szene mit der Zielinsel neu starten. */
+  private inselWechseln(ziel: InselId): void {
+    this.wechselt = true;
+    this.schildSchliessen();
+    this.cameras.main.fadeOut(300);
+    this.cameras.main.once("camerafadeoutcomplete", () =>
+      this.scene.restart({ insel: ziel, von: this.insel }),
+    );
+  }
+
+  /** Entfernt beim Neustart oder Beenden alles, was die Szene außerhalb von Phaser angelegt hat. */
+  private aufraeumen(): void {
+    this.schildSchliessen();
+    for (const etikett of this.etiketten.values()) etikett.remove();
+    this.scale.off("resize", this.kameraAnpassen, this);
+    document
+      .querySelector<HTMLElement>("#schild-zu")!
+      .removeEventListener("click", this.schildZuKlick);
+    this.events.off("pause", this.schildSchliessen, this);
+    this.events.off("resume", this.tastenVergessen, this);
+    this.events.off("sleep", this.einschlafen, this);
+    this.events.off("wake", this.zurueckAusDemHaus, this);
+  }
+
+  private tastenVergessen(): void {
+    this.input.keyboard!.resetKeys();
+  }
+
+  private einschlafen(): void {
+    this.schildSchliessen();
+    document.querySelector<HTMLElement>("#schilder")!.hidden = true;
   }
 
   private angabenZu(id: string): { name: string; kurzinfo: string } {
@@ -198,7 +297,7 @@ export class InselSzene extends Phaser.Scene {
     document.querySelector("#schild-name")!.textContent = name;
     document.querySelector("#schild-text")!.textContent = kurzinfo;
     document.querySelector<HTMLElement>("#schild-tuer")!.hidden =
-      id === "baustelle";
+      id.startsWith("baustelle");
     document.querySelector<HTMLElement>("#schild-box")!.hidden = false;
     this.offenesSchild = id;
     this.htmlPlatzieren();

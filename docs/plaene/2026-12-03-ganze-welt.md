@@ -31,7 +31,13 @@ Karte umstellt“? Wegwerf-Code: zwei Karten mit 5 × 5 Kacheln, je ein Schild m
 Fünfmal hin und her wechseln, dann einmal ins Haus und zurück. Prüfen: Nur die Etiketten der aktuellen Karte stehen
 in `#schilder`. Die Leertaste öffnet das Schild genau einmal (keine doppelten Listener für `resize` und
 `#schild-zu`). Nach dem Haus steht die Figur auf derselben Insel vor der Tür. Keine Warnung in der Konsole.
-Ergebnis: _noch offen_.
+Ergebnis (2026-12-03): **trägt.** Durchgeführt mit dem echten Umbau und groben Karten statt Wegwerf-Code (prüft
+denselben Weg). In Chrome ohne Fenster: 6 Inselwechsel, danach jeweils nur die Etiketten der aktuellen Insel, Leertaste
+öffnet und schließt das Schild genau einmal, nach der Textliste dieselbe Insel, nach dem Haus (Klick auf die Tür von
+`launcher`, dann `Esc`) vor der Tür auf Spieleabend, keine Meldung in der Konsole. Gefunden und behoben: Zwei
+Baustellen mit derselben ID teilten sich ein Etikett, das beim Wechsel stehen blieb (jetzt `baustelle-<n>`). Neu im
+Test: Das Ende jeder Straße muss begehbar sein (auf Sport war die oberste Steg-Kachel ein Hindernis). Chrome ohne
+Fenster zeichnet in einem per `/json/new` geöffneten Tab nur nach `Page.bringToFront` laufend Bilder.
 
 ## Feste Vorgaben
 
@@ -336,10 +342,10 @@ git commit -m "Group text list by island and add contact"
   (`scale` `resize`, Klick auf `#schild-zu`).
 - `index.html`: in `#insel-leiste` ein `<span id="insel-name">`, die Szene setzt den Inselnamen.
 
-- [ ] **Schritt 0: Versuch** aus dem Kopf durchführen und das Ergebnis dort eintragen. Trägt er nicht: anhalten und
+- [x] **Schritt 0: Versuch** aus dem Kopf durchführen und das Ergebnis dort eintragen. Trägt er nicht: anhalten und
   dem Entwickler sagen, was nicht geht (Regel „Anhalten statt umgehen“).
 
-- [ ] **Schritt 1: Fehlschlagenden Test `karten.test.ts` schreiben**
+- [x] **Schritt 1: Fehlschlagenden Test `karten.test.ts` schreiben**
 
 Liest `public/insel/<id>.tmj` für jede `InselId` mit `readFileSync`:
 
@@ -353,31 +359,31 @@ it.each(INSELN.map((i) => i.id))("jede Straße auf %s hat auf der Zielinsel eine
 it("nur die Startinsel hat einen Startpunkt", () => { … });
 ```
 
-- [ ] **Schritt 2: Test laufen lassen, er muss fehlschlagen**
+- [x] **Schritt 2: Test laufen lassen, er muss fehlschlagen**
 
 `npx vitest run src/karten.test.ts`
 Erwartet: FAIL (`start.tmj`, `sport.tmj`, `ki-news.tmj` fehlen).
 
-- [ ] **Schritt 3: `InselSzene` umbauen**
+- [x] **Schritt 3: `InselSzene` umbauen**
 
 Wie in „Schnittstellen“. `main.ts` startet unverändert `[InselSzene, HausSzene]`, die Insel startet ohne Daten.
 `hausBetreten` und `zurueckAusDemHaus` bleiben, sie wecken dieselbe Insel.
 
-- [ ] **Schritt 4: Karten grob anlegen**
+- [x] **Schritt 4: Karten grob anlegen**
 
 `start.tmj`: Wasser, Insel, Park mit Teich, Startpunkt, drei Straßen mit `strasse` und `ankunft`, noch ohne
 Wegweiser, Hafen und Stimmung. `spieleabend.tmj`: Steg weg, Straße rechts mit `strasse` (`ziel: start`) und
 `ankunft` (`von: start`), Häuser wie in Aufgabe 5. `sport.tmj` und `ki-news.tmj`: Kopie mit Straße an der
 richtigen Seite, Häuser der Insel nach Aufgabe 5, noch ohne Deko.
 
-- [ ] **Schritt 5: Test laufen lassen, er muss bestehen; im Browser prüfen** (`npm run dev`)
+- [x] **Schritt 5: Test laufen lassen, er muss bestehen; im Browser prüfen** (`npm run dev`)
 
 `npx vitest run src/karten.test.ts` → PASS. Im Browser: Startinsel → links Spieleabend → zurück → rechts KI & News
 → zurück → unten Sport → zurück → Spieleabend. Dort: Leertaste vor `quiz-poker` öffnet das Schild genau einmal, in
 `#schilder` stehen nur Etiketten dieser Insel (Entwicklerwerkzeuge). Ins Haus und hinaus: Figur steht vor der Tür auf
 Spieleabend. Textliste öffnen und schließen: dieselbe Insel, Figur steht still. Keine Warnung in der Konsole.
 
-- [ ] **Schritt 6: Prüfen und committen**
+- [x] **Schritt 6: Prüfen und committen**
 
 ```bash
 bash checks.sh
