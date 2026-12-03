@@ -57,4 +57,19 @@ describe("buchHtml", () => {
     expect(buchHtml(ohne, "bild")).not.toContain("<img");
     expect(buchHtml(ohne, "titel")).not.toContain("<img");
   });
+
+  it.each(["karten-app", "claude-ecosystem"])(
+    "Buch von %s verlinkt kein Repo",
+    (id) => {
+      const p = projekte.find((x) => x.id === id)!;
+      for (const seite of SEITEN)
+        expect(buchHtml(p, seite)).not.toContain(`github.com/Matzee3007/${id}`);
+      expect(buchHtml(p, "links")).toContain(p.codeHinweis);
+    },
+  );
+
+  it("zeigt „in Arbeit“ auf der Titelseite", () => {
+    const launcher = projekte.find((x) => x.id === "launcher")!;
+    expect(buchHtml(launcher, "titel")).toContain("in Arbeit");
+  });
 });

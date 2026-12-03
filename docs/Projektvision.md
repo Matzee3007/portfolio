@@ -133,14 +133,18 @@ aus Phase 1. Ab Phase 2 gilt „Welt und Inseln“ weiter unten.
   Bildschirm ([[projects/portfolio/docs/adr/0006-mehrere-inseln-nach-thema|ADR 0006]], entschieden am 2026-12-03):
   - **Startinsel:** Hier kommen Besucher an, die Spielfigur steht zu Beginn am Park in der Mitte. Keine Häuser. Vom
     Rundweg um den Park führen Straßen aus dem Bild hinaus zu den anderen Inseln, je Straße ein Wegweiser mit Insel
-    und Projekten. Dazu der Hafen mit dem Kontaktboot („Kontakt · GitHub“ im Holz, klappt auf wie ein Schild) und
+    und Projekten. Dazu der Hafen mit dem Kontaktboot (Etikett „Kontakt · GitHub“ auf dem Ufer unter dem Boot, weil das Boot am oberen Bildrand
+    liegt; klappt auf wie ein Schild) und
     eine Infotafel am Park, die die Textliste öffnet. Nur die Startinsel hat einen Hafen.
   - **Themeninseln:** Grundriss wie in Phase 1 (Park mit Rundweg, Häuser in den Ecken). Jede hat genau eine Straße
     zurück zur Startinsel mit dem Wegweiser „Startinsel →“, gewechselt wird immer über die Startinsel.
   - **Gestaltung:** Variante D1 aus `docs/mocks/2026-12-03-startinsel.html` (entschieden am 2026-12-03): Grundlage
     Variante A (Wegweiser mit allen Projekten an der Abzweigung am Park, Hafen oben). Das letzte Stück jeder Straße
     zeigt dezent die Stimmung der Zielinsel durch Untergrund und ein, zwei Dinge: Spieleabend Holzbohlen und
-    Laternen, KI & News Pflaster, Zeitungsstand und Funkmast, Sport gestreifter Rasen und Ball.
+    Laternen, KI & News Pflaster, Zeitungsstand und Funkmast, Sport gestreifter Rasen und Ball. Umgesetzt (2026-12-03) mit
+    dem Nächstbesten aus dem Grafikpaket, weil es Laternen, gestreiften Rasen, Ball und Funkmast nicht als Kacheln
+    gibt: Spieleabend Holzsteg, lila Fahne und Fass, Sport Rasenweg und grüne Fahne, KI & News Steinpflaster, Zeitung
+    und rote Fahne.
   - **Spieleabend:** `quiz-poker`, `musik-app`, `karten-app`, `launcher`
   - **Sport:** `sport-fantasy`, `football-sim-27`, dazu Baustellen
   - **KI & News:** `tages-dashboard`, Werkstatt (`claude-ecosystem`), dazu Baustellen
@@ -176,6 +180,8 @@ aus Phase 1. Ab Phase 2 gilt „Welt und Inseln“ weiter unten.
 - Parkplatz: Das Hausinnere hat Gegenstände, die symbolisch für Tools oder Ähnliches des Projekts stehen. In Phase 2
   bekommen die fünf Stationen nur Deko aus dem Grafikpaket passend zum Hausthema. Wieder aufgreifen, wenn die
   Nebenaufgabe „eigene Grafiken“ beginnt.
+- Parkplatz: Laternen, gestreifter Rasen, Ball und Funkmast für die Straßenenden der Startinsel (Gestaltung D1).
+  Wieder aufgreifen, wenn die Nebenaufgabe „eigene Grafiken“ beginnt.
 - Parkplatz: Über mich (was dort steht, ob mit Foto oder Lebenslauf). Wieder aufgreifen, wenn Phase 3 beginnt.
 - Parkplatz: Soll man auch am Handy mit der Spielfigur laufen (durch Antippen eines Ziels)? Wieder aufgreifen,
   wenn Phase 4 abgeschlossen ist.

@@ -4,6 +4,9 @@ export type Ort = { id: string; x: number; y: number };
 /** Abstand in Pixeln, bis zu dem die Spielfigur ein Schild lesen kann. */
 export const REICHWEITE_SCHILD = 20;
 
+/** Abstand in Pixeln, ab dem die Spielfigur am Ende einer Straße die Insel wechselt. */
+export const REICHWEITE_STRASSE = 8;
+
 /** ID des Orts, der der Spielfigur am nächsten ist, wenn er in Reichweite liegt, sonst `null`. */
 export function naechsterOrt(
   figur: { x: number; y: number },

@@ -1,5 +1,6 @@
 import { link, maskiert } from "./html";
 import type { Projekt } from "./projekte";
+import { marke } from "./welt";
 
 /** Seiten des Buchs im Hausinneren, in dieser Reihenfolge. Jede Seite außer „titel“ gehört zu einer Station. */
 export type Seite = "titel" | "kann" | "stack" | "ki" | "bild" | "links";
@@ -43,7 +44,10 @@ function linksHtml(p: Projekt): string {
   const live = p.live
     ? `${link(p.live, "Live-Seite")} <small>${maskiert(p.liveHinweis)}</small>`
     : `<span>${maskiert(p.liveHinweis)}</span>`;
-  return `<ul class="buch-links"><li>${link(p.repo, "Repo auf GitHub")}</li><li>${live}</li></ul>`;
+  const code = p.repo
+    ? link(p.repo, "Repo auf GitHub")
+    : `<span>${maskiert(p.codeHinweis)}</span>`;
+  return `<ul class="buch-links"><li>${code}</li><li>${live}</li></ul>`;
 }
 
 function bildHtml(p: Projekt): string {
@@ -60,7 +64,7 @@ function inhalt(p: Projekt, seite: Seite): string {
             `<li>${ABSCHNITT[s].titel} <small>${ABSCHNITT[s].station}</small> <span>${i + 2}</span></li>`,
         )
         .join("");
-      return `<h2>${maskiert(p.name)}</h2><p>${maskiert(p.kurzinfo)}</p>${bildHtml(p)}<h3>Inhalt</h3><ol class="buch-inhalt">${verzeichnis}</ol><h3>Eilig?</h3>${linksHtml(p)}`;
+      return `<h2>${maskiert(p.name)}${marke(p)}</h2><p>${maskiert(p.kurzinfo)}</p>${bildHtml(p)}<h3>Inhalt</h3><ol class="buch-inhalt">${verzeichnis}</ol><h3>Eilig?</h3>${linksHtml(p)}`;
     }
     case "kann":
       return `<p>${maskiert(p.wasEsKann)}</p>`;

@@ -34,4 +34,28 @@ describe("textlisteHtml", () => {
       "https://pixel-boy.itch.io/ninja-adventure-asset-pack",
     );
   });
+
+  it("verlinkt kein privates Repo", () => {
+    const html = textlisteHtml(projekte);
+    for (const p of projekte.filter((x) => x.repo === null))
+      expect(html).not.toContain(`github.com/Matzee3007/${p.id}`);
+  });
+
+  it("gliedert nach Inseln in fester Reihenfolge, Kontakt am Ende", () => {
+    const html = textlisteHtml(projekte);
+    const lage = [
+      "liste-insel-spieleabend",
+      "liste-insel-sport",
+      "liste-insel-ki-news",
+      "liste-kontakt",
+    ].map((a) => html.indexOf(`id="${a}"`));
+    expect(lage.every((i) => i > 0)).toBe(true);
+    expect([...lage].sort((a, b) => a - b)).toEqual(lage);
+  });
+
+  it("markiert Projekte in Arbeit", () => {
+    expect(textlisteHtml(projekte)).toContain(
+      '<h3>launcher <span class="marke">in Arbeit</span></h3>',
+    );
+  });
 });

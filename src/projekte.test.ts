@@ -2,12 +2,34 @@ import { describe, expect, it } from "vitest";
 import { projekte } from "./projekte";
 
 describe("projekte", () => {
-  it("enthält die drei öffentlichen Projekte", () => {
+  it("enthält acht Projekte in der Reihenfolge der Inseln", () => {
     expect(projekte.map((p) => p.id)).toEqual([
       "quiz-poker",
       "musik-app",
+      "karten-app",
+      "launcher",
+      "sport-fantasy",
+      "football-sim-27",
       "tages-dashboard",
+      "claude-ecosystem",
     ]);
+  });
+
+  it.each(["karten-app", "launcher", "sport-fantasy", "football-sim-27"])(
+    "%s ist privat und in Arbeit",
+    (id) => {
+      const p = projekte.find((x) => x.id === id)!;
+      expect(p.repo).toBeNull();
+      expect(p.codeHinweis).toBe("Code privat");
+      expect(p.inArbeit).toBe(true);
+    },
+  );
+
+  it("claude-ecosystem ist die Werkstatt, Repo folgt", () => {
+    const p = projekte.find((x) => x.id === "claude-ecosystem")!;
+    expect(p.hausthema).toBe("Werkstatt");
+    expect(p.repo).toBeNull();
+    expect(p.codeHinweis).toBe("Repo folgt");
   });
 
   it("hat für jedes Projekt alle Texte", () => {
@@ -23,7 +45,10 @@ describe("projekte", () => {
         expect(text.trim()).not.toBe("");
       }
       expect(p.stack.length).toBeGreaterThan(0);
-      expect(p.repo).toBe(`https://github.com/Matzee3007/${p.id}`);
+      if (p.repo !== null) {
+        expect(p.repo).toBe(`https://github.com/Matzee3007/${p.id}`);
+        expect(p.codeHinweis).toBe("");
+      }
     }
   });
 
