@@ -1,6 +1,6 @@
 ---
 titel: "Plan: Ganze Welt (Phase 2)"
-status: aktiv
+status: abgeschlossen
 erstellt: 2026-12-03
 tags: [plan, phase-2, welt, inseln, phaser, tiled]
 ---
@@ -518,8 +518,11 @@ grep -rE 'github.com/Matzee3007/(karten-app|launcher|sport-fantasy|football-sim-
 
 Erwartet: keine Ausgabe (Exit-Code 1).
 
-- [ ] **Schritt 4: Deployen** (nach Freigabe)
+- [x] **Schritt 4: Deployen** (nach Freigabe)
 
 `npm run deploy`. Danach ergibt
 `/usr/bin/curl -s -o /dev/null -w '%{http_code}' https://portfolio.matzee3007.workers.dev/insel/start.tmj` den Wert
 `200`. Der Entwickler läuft online einmal über alle Inseln.
+
+Deployt am 2026-12-03 nach Merge von PR #14 (Version `199b1790`): `/`, `insel/start.tmj`, `insel/sport.tmj` und
+`insel/boat.png` antworten mit `200`. Der Rundgang des Entwicklers online steht als Vorschlag in der Übergabe.
