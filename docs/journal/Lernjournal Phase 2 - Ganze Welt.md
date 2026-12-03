@@ -26,6 +26,8 @@ Fortsetzung von [[Lernjournal Phase 1 - Durchstich]]. Gehört zu [[projects/port
 - [x] `/code-review medium 14`: sechs kleine Funde, fünf behoben, einer bleibt wie entschieden
 - [x] Agent `plan-pruefer`: zwei Abweichungen gemeldet, beide mit dem Entwickler entschieden und festgehalten
 - [x] PR #14 gemergt und deployt: https://portfolio.matzee3007.workers.dev
+- [x] Bild von `tages-dashboard` im Buch (PR #16), Test: `bild: true` genau dann, wenn die Datei existiert; deployt
+- [x] Aufgabe „öffentlicher Auszug“ in die Übergabe des Ecosystems eingetragen (Ecosystem PR #289)
 - [ ] Rundgang des Entwicklers online über alle Inseln
 - [ ] Durchsicht der vier Karten in Tiled durch den Entwickler
 
@@ -41,6 +43,7 @@ Fortsetzung von [[Lernjournal Phase 1 - Durchstich]]. Gehört zu [[projects/port
 | Design | Etikett „Kontakt · GitHub“ unter dem Boot statt darüber | Boot liegt am oberen Bildrand | Entwickler |
 | Prüfen | Review-Funde 1–5 beheben, Etikett ohne E-Mail lassen | Etikett ist so im Glossar festgelegt | Entwickler |
 | Betrieb | Erst mergen, dann von `main` deployen (Plan sah Deploy vor dem Merge vor) | kein ungeprüfter Code online | Entwickler |
+| Produkt | Bild von `tages-dashboard` mit fremden Vereinswappen und Schlagzeilen verwenden | zeigt nur, was die eigene App anzeigt | Entwickler |
 | Technik | Karten per Python-Skript aus der alten Karte erzeugt, Bearbeitung danach in Tiled | schneller als von Hand, wiederholbar | ungefragt |
 | Technik | Kontaktboot und Infotafel als besondere Schilder (`kontakt`, `infotafel`) in der vorhandenen Schild-Logik | Nähe, Leertaste, Klick und `Esc` ohne neuen Code | ungefragt |
 | Technik | Boot als eigenes Bild `public/insel/boat.png`, von Aufgabe 5 nach Aufgabe 6 verschoben | im Paket keine Kachel | ungefragt |
