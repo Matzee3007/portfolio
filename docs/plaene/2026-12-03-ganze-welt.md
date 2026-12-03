@@ -266,7 +266,7 @@ git commit -m "Add islands as plain logic"
   Sprungmarken zu den Inseln und zu `#liste-kontakt`, am Ende `<section id="liste-kontakt">` mit `kontaktHtml()`,
   dann die Namensnennung. Die Anker `liste-<projektId>` bleiben.
 
-- [ ] **Schritt 1: Fehlschlagende Tests schreiben**
+- [x] **Schritt 1: Fehlschlagende Tests schreiben**
 
 ```ts
 // kontakt.test.ts
@@ -293,22 +293,22 @@ it("Buch zeigt „in Arbeit“ auf der Titelseite", () => {
 });
 ```
 
-- [ ] **Schritt 2: Tests laufen lassen, sie müssen fehlschlagen**
+- [x] **Schritt 2: Tests laufen lassen, sie müssen fehlschlagen**
 
 `npx vitest run src/kontakt.test.ts src/textliste.test.ts src/buch.test.ts`
 Erwartet: FAIL
 
-- [ ] **Schritt 3: `kontakt.ts`, Gliederung der Textliste, Marke im Buch**
+- [x] **Schritt 3: `kontakt.ts`, Gliederung der Textliste, Marke im Buch**
 
 Claude legt `kontakt.ts` mit `email: ""` an. Der Entwickler trägt seine Adresse aus der Projektvision selbst ein,
 bis dahin bleibt der Kontakt-Test rot.
 
-- [ ] **Schritt 4: Tests laufen lassen, sie müssen bestehen**
+- [x] **Schritt 4: Tests laufen lassen, sie müssen bestehen**
 
 `npm test`
 Erwartet: PASS
 
-- [ ] **Schritt 5: Prüfen und committen**
+- [x] **Schritt 5: Prüfen und committen**
 
 ```bash
 bash checks.sh

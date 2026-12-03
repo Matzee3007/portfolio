@@ -67,4 +67,9 @@ describe("buchHtml", () => {
       expect(buchHtml(p, "links")).toContain(p.codeHinweis);
     },
   );
+
+  it("zeigt „in Arbeit“ auf der Titelseite", () => {
+    const launcher = projekte.find((x) => x.id === "launcher")!;
+    expect(buchHtml(launcher, "titel")).toContain("in Arbeit");
+  });
 });

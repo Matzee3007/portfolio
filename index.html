@@ -35,12 +35,40 @@
         padding-top: 1rem;
         border-top: 2px solid #d9c9a3;
       }
+      /* Insel (h2) → Projekt (h3) → Abschnitt (h4) */
+      #textliste section section {
+        border-top-width: 1px;
+      }
       #textliste h3 {
+        margin: 0.5rem 0 0.25rem;
+        font-size: 1.15rem;
+      }
+      #textliste h4 {
         margin-bottom: 0.2rem;
         font-size: 1rem;
       }
-      #textliste h3 + p {
+      #textliste h4 + p {
         margin-top: 0;
+      }
+      .marke {
+        padding: 0.05rem 0.4rem;
+        border-radius: 0.3rem;
+        background: #f0b45a;
+        color: #2b2118;
+        font-size: 0.75rem;
+        font-weight: 600;
+        vertical-align: middle;
+      }
+      .kontakt {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        gap: 0.25rem 1rem;
+      }
+      .kontakt dt {
+        font-weight: 600;
+      }
+      .kontakt dd {
+        margin: 0;
       }
       #textliste a {
         color: #8a3b12;
