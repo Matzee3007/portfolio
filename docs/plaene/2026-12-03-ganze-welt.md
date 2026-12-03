@@ -492,12 +492,15 @@ git commit -m "Add contact boat and info board"
 **Dateien:**
 - Ändern nur, was der Entwickler an Texten korrigiert (`src/projekte.ts`).
 
-- [ ] **Schritt 1: Texte vorlegen**
+Freigabe (2026-12-03): Der Entwickler hat alle Texte ohne Änderung freigegeben, Schritt 2 brauchte keinen Commit.
+`grep` in `dist` fand keinen Link auf ein privates Repo.
+
+- [x] **Schritt 1: Texte vorlegen**
 
 Claude zeigt die Texte der fünf neuen Projekte (Kurzinfo, Was es kann, Stack, Wie mit KI) im Gespräch. Der
 Entwickler prüft sie auf Richtigkeit und darauf, dass nichts Privates darin steht.
 
-- [ ] **Schritt 2: Korrekturen einarbeiten, prüfen und committen**
+- [x] **Schritt 2: Korrekturen einarbeiten, prüfen und committen**
 
 ```bash
 bash checks.sh
@@ -505,7 +508,7 @@ git add src/projekte.ts
 git commit -m "Apply reviewed project texts"
 ```
 
-- [ ] **Schritt 3: Kein privates Repo im Ergebnis**
+- [x] **Schritt 3: Kein privates Repo im Ergebnis**
 
 ```bash
 npm run build
