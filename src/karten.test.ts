@@ -93,6 +93,21 @@ describe("Karten", () => {
     }
   });
 
+  it.each(ids)(
+    "jede Straße auf %s hat einen Wegweiser zum selben Ziel",
+    (id) => {
+      const o = orte(id);
+      const ziele = (name: string) =>
+        o
+          .filter((x) => x.name === name)
+          .map((x) => wert(x, "ziel"))
+          .sort();
+      expect(ziele("wegweiser")).toEqual(ziele("strasse"));
+      for (const w of o.filter((x) => x.name === "wegweiser"))
+        expect(wert(w, "pfeil")).toMatch(/^[←→↑↓]$/);
+    },
+  );
+
   it("nur die Startinsel hat einen Startpunkt", () => {
     for (const id of ids)
       expect(orte(id).filter((x) => x.name === "start")).toHaveLength(

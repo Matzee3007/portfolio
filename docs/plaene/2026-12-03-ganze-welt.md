@@ -401,7 +401,7 @@ git commit -m "Switch between islands along roads"
 **Schnittstellen:**
 - Nutzt: `wegweiserHtml` (Aufgabe 2), Punkte `wegweiser` (Aufgabe 4).
 
-- [ ] **Schritt 1: Fehlschlagenden Test ergänzen**
+- [x] **Schritt 1: Fehlschlagenden Test ergänzen**
 
 ```ts
 it.each(INSELN.map((i) => i.id))("jede Straße auf %s hat einen Wegweiser zum selben Ziel", (id) => { … });
@@ -409,7 +409,7 @@ it.each(INSELN.map((i) => i.id))("jede Straße auf %s hat einen Wegweiser zum se
 
 `npx vitest run src/karten.test.ts` → FAIL (noch keine Wegweiser).
 
-- [ ] **Schritt 2: Karten zeichnen**
+- [x] **Schritt 2: Karten zeichnen**
 
 Claude zeichnet, der Entwickler öffnet die Karten in Tiled und ändert, was ihm nicht gefällt.
 - `start.tmj` nach Mock D1: Wegweiser an jeder Abzweigung am Park, Hafen oben Mitte (Steg-Kacheln) mit einem Boot aus
@@ -420,19 +420,24 @@ Claude zeichnet, der Entwickler öffnet die Karten in Tiled und ändert, was ihm
 - `ki-news.tmj`: `tages-dashboard` oben links, `claude-ecosystem` oben rechts, unten zwei Baustellen, Straße links.
 - Dinge am Haus passend zum Hausthema aus dem Paket.
 
-- [ ] **Schritt 3: Wegweiser und Marke in `InselSzene`**
+Umgesetzt (2026-12-03): Stimmung je Insel über Wegbelag (Spieleabend Erde, Sport Rasenweg, KI & News Steinpflaster),
+Fahnen in der Inselfarbe und Kleinkram (Fass, Zeitungen). Das Boot ist im Paket keine Kachel, sondern eine eigene
+Grafik (`Backgrounds/Vehicles/Boat.png`); es kommt deshalb mit dem Kontaktboot in Aufgabe 6. Durchsicht in Tiled durch
+den Entwickler steht noch aus.
+
+- [x] **Schritt 3: Wegweiser und Marke in `InselSzene`**
 
 Je Punkt `wegweiser` ein dauerhaft sichtbares HTML-Etikett in `#schilder` mit `wegweiserHtml(ziel, pfeil, projekte)`,
 platziert wie die Schild-Etiketten, Stil wie Mock D1 (dunkles Holz, Inselname groß, Projekte klein). Schilder von
 Projekten in Arbeit zeigen im Etikett und im ausgeklappten Schild die Marke „in Arbeit“.
 
-- [ ] **Schritt 4: Test laufen lassen, er muss bestehen; im Browser prüfen**
+- [x] **Schritt 4: Test laufen lassen, er muss bestehen; im Browser prüfen**
 
 `npx vitest run src/karten.test.ts` → PASS. Am Startpunkt sind alle drei Wegweiser mit Inselnamen und Projekten
 lesbar, ohne zu laufen. Jede Straße führt zur Insel, die ihr Wegweiser nennt. Fenster kleiner und größer ziehen:
 Etiketten bleiben an ihren Wegweisern.
 
-- [ ] **Schritt 5: Prüfen und committen**
+- [x] **Schritt 5: Prüfen und committen**
 
 ```bash
 bash checks.sh

@@ -2,8 +2,16 @@ import Phaser from "phaser";
 import { inselHoertTasten } from "../ansicht";
 import { INSEL_BREITE, INSEL_HOEHE, ganzzahligerZoom } from "../massstab";
 import { type Ort, REICHWEITE_SCHILD, naechsterOrt } from "../naehe";
+import { maskiert } from "../html";
 import { projekte } from "../projekte";
-import { type InselId, type Kartenort, ankunft, inselName } from "../welt";
+import { marke } from "../textliste";
+import {
+  type InselId,
+  type Kartenort,
+  ankunft,
+  inselName,
+  wegweiserHtml,
+} from "../welt";
 import { FIGUR_BILD, Spielfigur, aufSeite } from "./spielfigur";
 
 /** Kachelsätze der Karte, Namen wie in Tiled und wie die Dateien in public/insel/. */
@@ -56,6 +64,8 @@ export class InselSzene extends Phaser.Scene {
   private tueren: Ort[] = [];
   /** Enden der Straßen, `id` ist die Zielinsel. */
   private strassen: Ort[] = [];
+  /** Wegweiser mit dauerhaft sichtbarem Etikett, `id` ist der Schlüssel in `etiketten`. */
+  private wegweiser: Ort[] = [];
   private etiketten = new Map<string, HTMLElement>();
   private offenesSchild: string | null = null;
   private tuerVorher: string | null = null;
@@ -74,6 +84,7 @@ export class InselSzene extends Phaser.Scene {
     this.schilder = [];
     this.tueren = [];
     this.strassen = [];
+    this.wegweiser = [];
     this.etiketten = new Map();
     this.offenesSchild = null;
     this.tuerVorher = null;
@@ -197,6 +208,19 @@ export class InselSzene extends Phaser.Scene {
         this.tueren.push({ id: projektVon(o), x: o.x!, y: o.y! });
       if (o.name === "strasse")
         this.strassen.push({ id: eigenschaft(o, "ziel"), x: o.x!, y: o.y! });
+      if (o.name === "wegweiser") {
+        const id = `wegweiser-${this.wegweiser.length}`;
+        this.wegweiser.push({ id, x: o.x!, y: o.y! });
+        const etikett = document.createElement("div");
+        etikett.className = "wegweiser";
+        etikett.innerHTML = wegweiserHtml(
+          eigenschaft(o, "ziel") as InselId,
+          eigenschaft(o, "pfeil"),
+          projekte,
+        );
+        document.querySelector("#schilder")!.append(etikett);
+        this.etiketten.set(id, etikett);
+      }
     }
 
     const ebene = document.querySelector<HTMLElement>("#schilder")!;
@@ -204,7 +228,7 @@ export class InselSzene extends Phaser.Scene {
       const etikett = document.createElement("button");
       etikett.type = "button";
       etikett.className = "schild-etikett";
-      etikett.textContent = this.angabenZu(schild.id).name;
+      etikett.innerHTML = this.titelHtml(schild.id);
       etikett.addEventListener("click", (e) => {
         this.schildUmschalten(schild.id);
         // Nach einem Mausklick (detail > 0) den Fokus abgeben, sonst löst die Leertaste später dieses Etikett aus.
@@ -287,14 +311,20 @@ export class InselSzene extends Phaser.Scene {
     return projekte.find((p) => p.id === id) ?? BAUSTELLE;
   }
 
+  /** Name für Etikett und Schild, bei Projekten in Arbeit mit Marke. */
+  private titelHtml(id: string): string {
+    const p = projekte.find((x) => x.id === id);
+    return p ? maskiert(p.name) + marke(p) : maskiert(BAUSTELLE.name);
+  }
+
   private schildUmschalten(id: string): void {
     if (this.offenesSchild === id) this.schildSchliessen();
     else this.schildOeffnen(id);
   }
 
   private schildOeffnen(id: string): void {
-    const { name, kurzinfo } = this.angabenZu(id);
-    document.querySelector("#schild-name")!.textContent = name;
+    const { kurzinfo } = this.angabenZu(id);
+    document.querySelector("#schild-name")!.innerHTML = this.titelHtml(id);
     document.querySelector("#schild-text")!.textContent = kurzinfo;
     document.querySelector<HTMLElement>("#schild-tuer")!.hidden =
       id.startsWith("baustelle");
@@ -338,6 +368,12 @@ export class InselSzene extends Phaser.Scene {
       // Etikett über dem Schildkopf (der liegt eine Kachel über dem Punkt).
       const p = aufBildschirm(schild.x, schild.y - 34);
       const etikett = this.etiketten.get(schild.id)!;
+      etikett.style.left = `${p.x}px`;
+      etikett.style.top = `${p.y}px`;
+    }
+    for (const w of this.wegweiser) {
+      const p = aufBildschirm(w.x, w.y - 18);
+      const etikett = this.etiketten.get(w.id)!;
       etikett.style.left = `${p.x}px`;
       etikett.style.top = `${p.y}px`;
     }

@@ -134,6 +134,38 @@
         white-space: nowrap;
         cursor: pointer;
       }
+      .wegweiser {
+        position: fixed;
+        transform: translate(-50%, -100%);
+        padding: 0.3rem 0.6rem;
+        border: 2px solid #2b2118;
+        border-radius: 4px;
+        background: #3b2a1e;
+        color: #fdf6e3;
+        font:
+          clamp(0.55rem, 0.9vw, 0.75rem) / 1.3 system-ui,
+          sans-serif;
+        white-space: nowrap;
+        box-shadow: 0 3px 0 rgb(0 0 0 / 0.25);
+        pointer-events: none;
+      }
+      .wegweiser strong {
+        font-size: 1.35em;
+      }
+      .wegweiser ul {
+        margin: 0.1rem 0 0;
+        padding: 0;
+        list-style: none;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0 0.5rem;
+        max-width: 18em;
+        white-space: normal;
+      }
+      .wegweiser .marke,
+      .schild-etikett .marke {
+        font-size: 0.85em;
+      }
       #schild-box {
         position: fixed;
         transform: translate(-50%, -100%);

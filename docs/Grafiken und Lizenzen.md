@@ -23,6 +23,9 @@ Benutzte Dateien aus Ninja Adventure in `public/insel/`:
 | `boy.png` | `Actor/Character/Boy/SpriteSheet.png` |
 | `tasten/KeyUp.png`, `KeyDown.png`, `KeyLeft.png`, `KeyRight.png`, `KeySpace.png`, `KeyQ.png`, `KeyE.png`, `KeyEscape.png` | `Ui/Input/Keyboard/` (unverändert) |
 
+Die vier Karten `start.tmj`, `spieleabend.tmj`, `sport.tmj` und `ki-news.tmj` nutzen nur Kacheln aus diesen
+Kachelsätzen (Wegweiser, Fahnen, Fass, Zeitung, Steinpflaster und Rasenweg eingeschlossen).
+
 Benutzte Dateien aus Ninja Adventure in `public/haus/`:
 
 | Datei im Projekt | Datei im Paket |
