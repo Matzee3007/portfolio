@@ -1,6 +1,6 @@
 import { link, maskiert } from "./html";
 import type { Projekt } from "./projekte";
-import { marke } from "./textliste";
+import { marke } from "./welt";
 
 /** Seiten des Buchs im Hausinneren, in dieser Reihenfolge. Jede Seite außer „titel“ gehört zu einer Station. */
 export type Seite = "titel" | "kann" | "stack" | "ki" | "bild" | "links";

@@ -1,16 +1,21 @@
 import Phaser from "phaser";
 import { inselHoertTasten } from "../ansicht";
 import { INSEL_BREITE, INSEL_HOEHE, ganzzahligerZoom } from "../massstab";
-import { type Ort, REICHWEITE_SCHILD, naechsterOrt } from "../naehe";
+import {
+  type Ort,
+  REICHWEITE_SCHILD,
+  REICHWEITE_STRASSE,
+  naechsterOrt,
+} from "../naehe";
 import { maskiert } from "../html";
 import { kontaktHtml } from "../kontakt";
 import { projekte } from "../projekte";
-import { marke } from "../textliste";
 import {
   type InselId,
   type Kartenort,
   ankunft,
   inselName,
+  marke,
   wegweiserHtml,
 } from "../welt";
 import { FIGUR_BILD, Spielfigur, aufSeite } from "./spielfigur";
@@ -28,9 +33,6 @@ const KACHELSAETZE = [
 
 /** Abstand in Pixeln, ab dem die Spielfigur auf einer Tür steht. */
 const REICHWEITE_TUER = 6;
-
-/** Abstand in Pixeln, ab dem die Spielfigur am Ende einer Straße die Insel wechselt. */
-const REICHWEITE_STRASSE = 8;
 
 const BAUSTELLE = {
   name: "Baustelle",
@@ -299,6 +301,8 @@ export class InselSzene extends Phaser.Scene {
   private inselWechseln(ziel: InselId): void {
     this.wechselt = true;
     this.schildSchliessen();
+    // Stehen bleiben, sonst rutscht die Figur beim Ausblenden mit der letzten Geschwindigkeit weiter.
+    this.figur.sprite.setVelocity(0, 0).anims.pause();
     this.cameras.main.fadeOut(300);
     this.cameras.main.once("camerafadeoutcomplete", () =>
       this.scene.restart({ insel: ziel, von: this.insel }),
@@ -416,7 +420,11 @@ export class InselSzene extends Phaser.Scene {
     const offen = this.schilder.find((s) => s.id === this.offenesSchild);
     if (offen) {
       const box = document.querySelector<HTMLElement>("#schild-box")!;
-      const p = aufBildschirm(offen.x, offen.y - 30);
+      // Das Kontakt-Schild klappt über dem Boot auf, nicht über dem Punkt am Steg.
+      const p =
+        offen.id === KONTAKT
+          ? aufBildschirm(offen.x + BOOT_VERSATZ.x, offen.y + BOOT_VERSATZ.y)
+          : aufBildschirm(offen.x, offen.y - 30);
       const halb = box.offsetWidth / 2;
       box.style.left = `${Math.min(Math.max(p.x, halb + 8), innerWidth - halb - 8)}px`;
       // Nicht über den oberen Rand und nicht unter die Hinweisleiste rutschen.

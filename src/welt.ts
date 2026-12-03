@@ -26,6 +26,11 @@ export function projekteAuf(
   return alle.filter((p) => p.insel === insel);
 }
 
+/** Marke hinter dem Namen eines Projekts, das noch in Arbeit ist, sonst leer. */
+export function marke(p: Projekt): string {
+  return p.inArbeit ? ' <span class="marke">in Arbeit</span>' : "";
+}
+
 /** HTML eines Wegweisers: Pfeil und Inselname, darunter die Projekte der Insel (nicht bei der Startinsel). */
 export function wegweiserHtml(
   ziel: InselId,
@@ -34,10 +39,7 @@ export function wegweiserHtml(
 ): string {
   const kopf = `<strong>${maskiert(pfeil)} ${maskiert(inselName(ziel))}</strong>`;
   const liste = projekteAuf(ziel, alle)
-    .map(
-      (p) =>
-        `<li>${maskiert(p.name)}${p.inArbeit ? ' <span class="marke">in Arbeit</span>' : ""}</li>`,
-    )
+    .map((p) => `<li>${maskiert(p.name)}${marke(p)}</li>`)
     .join("");
   return liste ? `${kopf}<ul>${liste}</ul>` : kopf;
 }

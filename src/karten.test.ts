@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { REICHWEITE_STRASSE } from "./naehe";
 import { projekte } from "./projekte";
 import { INSELN, type InselId, projekteAuf } from "./welt";
 
@@ -116,6 +117,20 @@ describe("Karten", () => {
           `${name} auf ${id}`,
         ).toHaveLength(id === "start" ? 1 : 0);
   });
+
+  it.each(ids)(
+    "auf %s liegt jede Ankunft außer Reichweite der Straßen",
+    (id) => {
+      const o = orte(id);
+      const strassen = o.filter((x) => x.name === "strasse");
+      for (const a of o.filter((x) => ["ankunft", "start"].includes(x.name)))
+        for (const s of strassen)
+          expect(
+            Math.hypot(a.x - s.x, a.y - s.y),
+            `${a.name} bei ${a.x},${a.y}`,
+          ).toBeGreaterThan(REICHWEITE_STRASSE);
+    },
+  );
 
   it("nur die Startinsel hat einen Startpunkt", () => {
     for (const id of ids)

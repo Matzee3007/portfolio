@@ -17,8 +17,10 @@ Startpunkte. Phaser kann die Karte als JSON-Datei direkt laden.
 
 ## Wofür wir es nutzen
 
-Die Insel: `public/insel/insel.tmj`. Die erste Fassung hat Claude am 2026-12-02 per Skript aus dem Mock erzeugt,
-seitdem wird sie in Tiled bearbeitet.
+Die Inseln der Welt, eine Karte je Insel (seit 2026-12-03, vorher eine Karte `insel.tmj`): `public/insel/start.tmj`,
+`spieleabend.tmj`, `sport.tmj` und `ki-news.tmj`, je 30 × 17 Kacheln. Die Fassungen vom 2026-12-03 hat Claude per
+Skript erzeugt, seitdem werden sie in Tiled bearbeitet. `src/karten.test.ts` prüft nach jeder Änderung, ob Ebenen,
+Schilder, Straßen und Ankünfte zusammenpassen (`npm test`).
 
 Seit 2026-12-02 auch der Raum des Hausinneren: `public/haus/raum.tmj` (12 × 10 Kacheln), ebenfalls per Skript als
 erste Fassung erzeugt. Ebenen `boden`, `deko`, `dinge` (Gegenstände auf Möbeln), `hindernisse`, `oben`. Objektebene
@@ -32,8 +34,14 @@ erste Fassung erzeugt. Ebenen `boden`, `deko`, `dinge` (Gegenstände auf Möbeln
   - `deko`: Häuser, Bäume (unterer Teil), Büsche, Blumen, Schilder
   - `hindernisse`: unsichtbar, jede Kachel darin sperrt die Zelle für die Spielfigur
   - `oben`: liegt über der Spielfigur, z. B. Baumkronen und Schildköpfe
-- **Objektebene `orte`:** Punkte mit Namen `steg` (Start der Spielfigur), `schild` und `tuer`, beide mit der
-  Eigenschaft `projekt` (z. B. `quiz-poker`, bei der Baustelle `baustelle`).
+- **Objektebene `orte`:** Punkte mit diesen Namen:
+  - `start`: Start der Spielfigur, nur auf der Startinsel
+  - `schild` und `tuer`: beide mit der Eigenschaft `projekt` (z. B. `quiz-poker`, bei der Baustelle `baustelle`)
+  - `strasse`: Ende einer Straße, Eigenschaft `ziel` (Insel, zu der sie führt)
+  - `ankunft`: Hier erscheint die Figur, Eigenschaft `von` (Insel, von der sie kommt). Mehr als 8 px von jeder
+    `strasse` entfernt, sonst wechselt die Figur sofort zurück.
+  - `wegweiser`: Eigenschaften `ziel` und `pfeil` (`←`, `→`, `↑` oder `↓`)
+  - `kontakt` und `infotafel`: nur auf der Startinsel
 - **Eingebetteter Kachelsatz (embedded tileset):** Der Kachelsatz steckt in der Karte selbst statt in einer eigenen
   `.tsx`-Datei. Phaser kann nur eingebettete laden.
 - **gid:** Nummer einer Kachel über alle Kachelsätze hinweg. 0 heißt „leer“.
@@ -46,7 +54,7 @@ brew install --cask tiled   # installiert die Mac-App nach /Applications/Tiled.a
 
 ## Typischer Ablauf
 
-1. Karte öffnen: `open -a Tiled public/insel/insel.tmj`
+1. Karte öffnen, z. B. `open -a Tiled public/insel/start.tmj`
 2. Ebene links wählen, Kachel im Kachelsatz rechts wählen, malen (Taste `B`), radieren (Taste `E`).
 3. Gesperrte Zellen: in `hindernisse` eine beliebige Kachel malen (die Ebene ist ausgeblendet, zum Malen das Auge
    anklicken).

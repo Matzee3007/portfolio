@@ -1,12 +1,7 @@
 import { link, maskiert } from "./html";
 import { kontaktHtml } from "./kontakt";
 import type { Projekt } from "./projekte";
-import { INSELN, projekteAuf } from "./welt";
-
-/** Marke hinter dem Namen eines Projekts, das noch nicht fertig ist. */
-export function marke(p: Projekt): string {
-  return p.inArbeit ? ' <span class="marke">in Arbeit</span>' : "";
-}
+import { INSELN, marke, projekteAuf } from "./welt";
 
 function abschnitt(p: Projekt): string {
   const live = p.live

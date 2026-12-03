@@ -50,7 +50,8 @@ Fenster zeichnet in einem per `/json/new` geöffneten Tab nur nach `Page.bringTo
 - Startinsel nach Mock D1: Park mit Teich in der Mitte, Spielfigur startet am Park. Straßen: links Spieleabend,
   rechts KI & News, unten Sport. Hafen oben Mitte mit Kontaktboot. Infotafel am Park. Das letzte Stück jeder Straße
   zeigt dezent die Stimmung der Zielinsel: Spieleabend Holzbohlen und Laternen, KI & News Pflaster und Zeitungsstand,
-  Sport gestreifter Rasen.
+  Sport gestreifter Rasen. (Geändert 2026-12-03 nach Rückfrage: Laternen und gestreifter Rasen fehlen im Paket, das
+  Nächstbeste steht unter Aufgabe 5; Laternen und Ball liegen im Parkplatz „eigene Grafiken“.)
 - Themeninseln: Grundriss wie Phase 1 (Park mit Rundweg, Häuser in den Ecken), genau eine Straße zurück zur
   Startinsel mit dem Wegweiser „Startinsel“. Ankunft: Spieleabend von rechts, KI & News von links, Sport von oben.
   Freie Ecken sind Baustellen.
@@ -455,8 +456,8 @@ git commit -m "Draw islands and add signposts"
 **Schnittstellen:**
 - Nutzt: `kontaktHtml()` (Aufgabe 3), neue Punkte `kontakt` und `infotafel` in `start.tmj`.
 - Das Kontaktboot verhält sich wie ein Schild (Leertaste, Enter, Klick, `Esc`). Die Schild-Box zeigt dann „Kontakt“
-  und `kontaktHtml()` statt der Kurzinfo, ohne Hinweis auf eine Tür. Über dem Boot steht dauerhaft das Etikett
-  „Kontakt · GitHub“.
+  und `kontaktHtml()` statt der Kurzinfo, ohne Hinweis auf eine Tür. Dauerhaft steht das Etikett
+  „Kontakt · GitHub“ am Boot (geändert 2026-12-03 nach Rückfrage: unter dem Boot, weil darüber der Bildrand ist).
 - Die Infotafel hat das Etikett „Infotafel: alle Projekte als Text“. Leertaste, Enter oder Klick davor setzen
   `location.hash = "#liste"`.
 
