@@ -3,6 +3,7 @@ import { inselHoertTasten } from "../ansicht";
 import { INSEL_BREITE, INSEL_HOEHE, ganzzahligerZoom } from "../massstab";
 import { type Ort, REICHWEITE_SCHILD, naechsterOrt } from "../naehe";
 import { maskiert } from "../html";
+import { kontaktHtml } from "../kontakt";
 import { projekte } from "../projekte";
 import { marke } from "../textliste";
 import {
@@ -35,6 +36,13 @@ const BAUSTELLE = {
   name: "Baustelle",
   kurzinfo: "Hier entsteht bald ein weiteres Projekt.",
 };
+
+/** Kontaktboot und Infotafel laufen als besondere Schilder mit diesen IDs (keine davon ist eine Projekt-ID). */
+const KONTAKT = "kontakt";
+const INFOTAFEL = "infotafel";
+
+/** Das Boot liegt rechts neben dem Punkt `kontakt` am Ende des Stegs, sein Etikett darunter auf dem Ufer. */
+const BOOT_VERSATZ = { x: 56, y: -4 };
 
 type Schildtasten = Record<"lesen" | "zu", Phaser.Input.Keyboard.Key[]>;
 
@@ -98,6 +106,7 @@ export class InselSzene extends Phaser.Scene {
       `insel/${this.insel}.tmj`,
     );
     for (const name of KACHELSAETZE) this.load.image(name, `insel/${name}.png`);
+    this.load.image("boot", "insel/boat.png");
     this.load.spritesheet(FIGUR_BILD, "insel/boy.png", {
       frameWidth: 16,
       frameHeight: 16,
@@ -204,6 +213,12 @@ export class InselSzene extends Phaser.Scene {
             : projekt;
         this.schilder.push({ id, x: o.x!, y: o.y! });
       }
+      if (o.name === KONTAKT) {
+        this.schilder.push({ id: KONTAKT, x: o.x!, y: o.y! });
+        this.add.image(o.x! + BOOT_VERSATZ.x, o.y! + BOOT_VERSATZ.y, "boot");
+      }
+      if (o.name === INFOTAFEL)
+        this.schilder.push({ id: INFOTAFEL, x: o.x!, y: o.y! });
       if (o.name === "tuer")
         this.tueren.push({ id: projektVon(o), x: o.x!, y: o.y! });
       if (o.name === "strasse")
@@ -237,9 +252,15 @@ export class InselSzene extends Phaser.Scene {
       });
       ebene.append(etikett);
       this.etiketten.set(schild.id, etikett);
-      // Klick auf das Schild selbst (2 Kacheln hoch, der Punkt liegt auf der unteren).
+      // Klick auf das Schild selbst (2 Kacheln hoch, der Punkt liegt auf der unteren), beim Kontakt auf das Boot.
+      const boot = schild.id === KONTAKT;
       this.add
-        .zone(schild.x, schild.y - 8, 16, 32)
+        .zone(
+          boot ? schild.x + BOOT_VERSATZ.x : schild.x,
+          boot ? schild.y + BOOT_VERSATZ.y : schild.y - 8,
+          boot ? 80 : 16,
+          32,
+        )
         .setInteractive({ cursor: "pointer" })
         .on("pointerdown", () => this.schildUmschalten(schild.id));
     }
@@ -313,6 +334,8 @@ export class InselSzene extends Phaser.Scene {
 
   /** Name für Etikett und Schild, bei Projekten in Arbeit mit Marke. */
   private titelHtml(id: string): string {
+    if (id === KONTAKT) return "Kontakt · GitHub";
+    if (id === INFOTAFEL) return "Infotafel: alle Projekte als Text";
     const p = projekte.find((x) => x.id === id);
     return p ? maskiert(p.name) + marke(p) : maskiert(BAUSTELLE.name);
   }
@@ -323,11 +346,21 @@ export class InselSzene extends Phaser.Scene {
   }
 
   private schildOeffnen(id: string): void {
-    const { kurzinfo } = this.angabenZu(id);
-    document.querySelector("#schild-name")!.innerHTML = this.titelHtml(id);
-    document.querySelector("#schild-text")!.textContent = kurzinfo;
+    // Die Infotafel öffnet kein Schild, sondern gleich die Textliste.
+    if (id === INFOTAFEL) {
+      location.hash = "#liste";
+      return;
+    }
+    const text = document.querySelector("#schild-text")!;
+    if (id === KONTAKT) {
+      document.querySelector("#schild-name")!.textContent = "Kontakt";
+      text.innerHTML = kontaktHtml();
+    } else {
+      document.querySelector("#schild-name")!.innerHTML = this.titelHtml(id);
+      text.textContent = this.angabenZu(id).kurzinfo;
+    }
     document.querySelector<HTMLElement>("#schild-tuer")!.hidden =
-      id.startsWith("baustelle");
+      id.startsWith("baustelle") || id === KONTAKT;
     document.querySelector<HTMLElement>("#schild-box")!.hidden = false;
     this.offenesSchild = id;
     this.htmlPlatzieren();
@@ -365,8 +398,11 @@ export class InselSzene extends Phaser.Scene {
   private htmlPlatzieren(): void {
     const aufBildschirm = (x: number, y: number) => aufSeite(this, x, y);
     for (const schild of this.schilder) {
-      // Etikett über dem Schildkopf (der liegt eine Kachel über dem Punkt).
-      const p = aufBildschirm(schild.x, schild.y - 34);
+      // Etikett über dem Schildkopf (der liegt eine Kachel über dem Punkt), beim Boot darunter auf dem Ufer.
+      const p =
+        schild.id === KONTAKT
+          ? aufBildschirm(schild.x + BOOT_VERSATZ.x, schild.y + 36)
+          : aufBildschirm(schild.x, schild.y - 34);
       const etikett = this.etiketten.get(schild.id)!;
       etikett.style.left = `${p.x}px`;
       etikett.style.top = `${p.y}px`;

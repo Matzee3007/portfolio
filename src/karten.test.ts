@@ -108,6 +108,15 @@ describe("Karten", () => {
     },
   );
 
+  it("nur die Startinsel hat Kontaktboot und Infotafel, je genau einmal", () => {
+    for (const id of ids)
+      for (const name of ["kontakt", "infotafel"])
+        expect(
+          orte(id).filter((x) => x.name === name),
+          `${name} auf ${id}`,
+        ).toHaveLength(id === "start" ? 1 : 0);
+  });
+
   it("nur die Startinsel hat einen Startpunkt", () => {
     for (const id of ids)
       expect(orte(id).filter((x) => x.name === "start")).toHaveLength(

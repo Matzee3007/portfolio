@@ -448,7 +448,8 @@ git commit -m "Draw islands and add signposts"
 ### Aufgabe 6: Kontaktboot und Infotafel
 
 **Dateien:**
-- Ändern: `src/szenen/InselSzene.ts`, `index.html`, `public/insel/start.tmj`
+- Ändern: `src/szenen/InselSzene.ts`, `index.html`, `public/insel/start.tmj`, `docs/Grafiken und Lizenzen.md`
+- Neu: `public/insel/boat.png` (Boot aus Aufgabe 5 hierher verschoben)
 - Test: `src/karten.test.ts`
 
 **Schnittstellen:**
@@ -459,26 +460,26 @@ git commit -m "Draw islands and add signposts"
 - Die Infotafel hat das Etikett „Infotafel: alle Projekte als Text“. Leertaste, Enter oder Klick davor setzen
   `location.hash = "#liste"`.
 
-- [ ] **Schritt 1: Fehlschlagenden Test ergänzen**
+- [x] **Schritt 1: Fehlschlagenden Test ergänzen**
 
 ```ts
 it("nur die Startinsel hat Kontaktboot und Infotafel, je genau einmal", () => { … });
 ```
 
-- [ ] **Schritt 2: Test laufen lassen, er muss fehlschlagen**
+- [x] **Schritt 2: Test laufen lassen, er muss fehlschlagen**
 
 `npx vitest run src/karten.test.ts`
 Erwartet: FAIL (Punkte fehlen).
 
-- [ ] **Schritt 3: Punkte in `start.tmj` und Verhalten in `InselSzene`**
+- [x] **Schritt 3: Punkte in `start.tmj` und Verhalten in `InselSzene`**
 
-- [ ] **Schritt 4: Test laufen lassen, er muss bestehen; im Browser prüfen**
+- [x] **Schritt 4: Test laufen lassen, er muss bestehen; im Browser prüfen**
 
 `npx vitest run src/karten.test.ts` → PASS. Im Browser: vor dem Boot Leertaste → GitHub und E-Mail, beide Links
 funktionieren, `Esc` schließt. Vor der Infotafel Leertaste → Textliste, „Zur Insel“ führt zurück auf die
 Startinsel.
 
-- [ ] **Schritt 5: Prüfen und committen**
+- [x] **Schritt 5: Prüfen und committen**
 
 ```bash
 bash checks.sh
