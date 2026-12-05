@@ -92,9 +92,23 @@ Spielfigur davor, schlägt das Buch diesen Abschnitt auf.
 _Nicht verwenden_: Objekt, Hotspot
 
 **Textliste**:
-Die Liste aller Projekte als reiner Text, der Ausweg für alle, die nicht laufen wollen oder können.
+Die Liste aller Projekte als normale Webseite ohne Spielwelt, der Ausweg für alle, die nicht laufen wollen oder
+können.
 _Nicht verwenden_: Menü, Übersicht
 
 **Inselbewohner**:
 Die Figur, die Fragen von Besuchern zu den Projekten aus deren öffentlichen Texten beantwortet (ab Phase 4).
 _Nicht verwenden_: Chatbot, Assistent, NPC
+
+**Begrüßung**:
+Die Tafel, die Besucher beim Start über der Insel sehen: Über mich in Kurzform und die Wahl zwischen Insel und
+Textliste.
+_Nicht verwenden_: Startbildschirm, Intro, Willkommensseite
+
+**Vorzeigeprojekt**:
+Ein fertiges Projekt, das in Begrüßung und Textliste hervorgehoben wird.
+_Nicht verwenden_: Highlight, Top-Projekt
+
+**Anzeigename**:
+Der Name, unter dem Besucher ein Projekt sehen, im Unterschied zum Namen seines Repos.
+_Nicht verwenden_: Titel, Projektname
