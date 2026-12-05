@@ -11,6 +11,7 @@ export type Projekt = {
     | "football-sim-27"
     | "tages-dashboard"
     | "claude-ecosystem";
+  /** Anzeigename für Besucher. Der Repo-Name steht nur klein beim GitHub-Link. */
   name: string;
   hausthema: string;
   /** Die Themeninsel, auf der das Haus steht. */
@@ -19,9 +20,11 @@ export type Projekt = {
   inArbeit: boolean;
   /** Ein Satz für das ausgeklappte Schild. */
   kurzinfo: string;
-  wasEsKann: string;
+  /** Problem und Lösung: wofür es da ist und was es kann (Station Regal). */
+  problemUndLoesung: string;
   stack: string[];
-  wieMitKi: string;
+  /** Was ich gelernt habe, mit dem eigenen KI-Teil des Projekts (Station Schreibtisch). */
+  gelernt: string;
   /** Adresse des Repos, `null`, wenn es privat ist oder noch nicht steht. */
   repo: string | null;
   /** Steht an Stelle des Repo-Links, wenn `repo` fehlt („Code privat“, „Repo folgt“), sonst leer. */
@@ -37,14 +40,14 @@ export type Projekt = {
 export const projekte: readonly Projekt[] = [
   {
     id: "quiz-poker",
-    name: "quiz-poker",
+    name: "Quiz-Poker",
     insel: "spieleabend",
     inArbeit: false,
     hausthema: "Spielsalon",
     kurzinfo:
       "Quiz für Spieleabende: Alle setzen Pokerchips auf ihr Wissen, bevor die Frage kommt.",
-    wasEsKann:
-      "Ein Quiz-Master eröffnet einen Spielraum, alle treten mit Raumcode am eigenen Gerät bei. Jede Runde: geheim Chips setzen, Frage beantworten, Auflösung für alle. Eigene Quizze entstehen im Editor.",
+    problemUndLoesung:
+      "Bei Quizabenden gewinnt meist, wer am meisten weiß. Mit Quiz-Poker zählt auch, wie gut man sich selbst einschätzt: Wer vor der Frage viel setzt, gewinnt oder verliert viel. Ein Quiz-Master eröffnet einen Spielraum, alle spielen am eigenen Gerät mit, und eigene Quizze entstehen im Editor.",
     stack: [
       "Svelte 5",
       "TypeScript",
@@ -57,8 +60,8 @@ export const projekte: readonly Projekt[] = [
       "Vitest",
       "GitHub Actions",
     ],
-    wieMitKi:
-      "Gebaut mit Claude Code als KI-Werkzeug: Plan, Entscheidungen und Prüfung lagen bei mir. Die Spielregeln entstanden testgetrieben als reines TypeScript, Tests und CI prüfen jede Änderung. Die Entscheidungen stehen als ADRs im Repo.",
+    gelernt:
+      "Echtzeit-Spiele brauchen eine Stelle, die die Wahrheit hält. Bei Quiz-Poker ist das der Server: Jedes Gerät bekommt nur, was seine Rolle gerade sehen darf, Lösungen und fremde Einsätze erst bei der Auflösung. Ein Fehler, der nur in 6 von 40 Testläufen auftrat, kam ans Licht, weil ein Prüf-Agent die Tests immer wieder laufen ließ. Ursache war gemeinsam genutzter Zufall zwischen zwei Tests.",
     repo: "https://github.com/Matzee3007/quiz-poker",
     codeHinweis: "",
     live: "https://quiz-poker.matzee3007.workers.dev",
@@ -67,14 +70,14 @@ export const projekte: readonly Projekt[] = [
   },
   {
     id: "musik-app",
-    name: "musik-app",
+    name: "Musik-Bingo",
     insel: "spieleabend",
     inArbeit: false,
     hausthema: "Musikhaus",
     kurzinfo:
       "Musik-Bingo für Spieleabende: Ein Rad wählt die Kategorie, ein Song läuft, wer richtig liegt, hakt ein Feld ab.",
-    wasEsKann:
-      "Der Laptop ist der Tisch mit Rad und Musik aus einer Spotify-Playlist. Die Mitspieler treten per QR-Code bei und spielen ihre 5×5-Karte am Handy. Online überträgt der DJ den Ton per WebRTC an alle.",
+    problemUndLoesung:
+      "Musik-Quiz am Spieleabend heißt meist: Einer spielt Songs, alle rufen durcheinander. Bei Musik-Bingo ist der Laptop der Tisch mit Rad und Musik aus einer Spotify-Playlist, die Mitspieler treten per QR-Code bei und spielen ihre Karte am Handy. Online überträgt der DJ den Ton direkt an alle.",
     stack: [
       "Next.js",
       "React",
@@ -88,8 +91,8 @@ export const projekte: readonly Projekt[] = [
       "Vitest",
       "Playwright",
     ],
-    wieMitKi:
-      "Gebaut mit Claude Code, Plan und Entscheidungen lagen bei mir. Als der erste Ansatz beim Test mit echten Handys an einem Limit von Supabase scheiterte, zeigte ein WebSocket-Mitschnitt die Ursache; der Umbau steht als ADR im Repo. Tests mit Bots im Browser prüfen jede Änderung.",
+    gelernt:
+      "Erst der Test mit echten Handys zeigte, dass der erste Ansatz an einem Limit des Echtzeit-Dienstes scheiterte (5 Änderungen in 30 Sekunden). Ein Mitschnitt der Verbindung zeigte die Ursache, danach habe ich den Spielstand umgebaut. Seitdem spielen Bots im Browser Tisch und Spieler bei jeder Änderung durch. Spotify erlaubt einer privaten App nur fünf Konten, deshalb meldet sich nur der DJ an.",
     repo: "https://github.com/Matzee3007/musik-app",
     codeHinweis: "",
     live: "https://musik-bingo.vercel.app",
@@ -98,17 +101,17 @@ export const projekte: readonly Projekt[] = [
   },
   {
     id: "karten-app",
-    name: "karten-app",
+    name: "Sammelkartenspiel",
     insel: "spieleabend",
     inArbeit: true,
     hausthema: "Kartenstube",
     kurzinfo:
       "Ein Sammelkartenspiel für den Desktop mit eigenen Karten und eigenem Regelwerk.",
-    wasEsKann:
-      "Zuerst spielt man gegen einen Computergegner, später online gegen Freunde. Regelwerk und Karten entstehen als Daten, getrennt von der Grafik, damit sich jede Regel testen lässt. Langfristiges Ziel ist eine Veröffentlichung auf Steam.",
+    problemUndLoesung:
+      "Bei Sammelkartenspielen stecken die Fehler meist in seltenen Sonderfällen der Regeln, die beim Spielen kaum auffallen. Hier spielt man erst gegen einen Computergegner, später online gegen Freunde. Regelwerk und Karten sind Daten, getrennt von der Grafik, damit sich jede Regel testen lässt. Ziel ist eine Veröffentlichung auf Steam.",
     stack: ["Godot 4", "GDScript", "GdUnit4", "gdtoolkit"],
-    wieMitKi:
-      "Mit Claude Code als KI-Werkzeug geplant: Projektvision, Spielregeln und Roadmap entstanden in Befragungsrunden, Entscheidungen stehen als ADRs im Repo. Die Spiellogik entsteht testgetrieben.",
+    gelernt:
+      "Bevor Code entstand, hat ein KI-Agent mich in Befragungsrunden zum Regelwerk ausgefragt, bis jede Regel eindeutig war. So wurden Lücken sichtbar, bevor sie zu Fehlern im Code wurden.",
     repo: null,
     codeHinweis: "Code privat",
     live: null,
@@ -117,17 +120,17 @@ export const projekte: readonly Projekt[] = [
   },
   {
     id: "launcher",
-    name: "launcher",
+    name: "Spiele-Launcher",
     insel: "spieleabend",
     inArbeit: true,
     hausthema: "Startrampe",
     kurzinfo:
-      "Eine Mac-App, die meine selbst gebauten Spiele auf einer Startfläche zeigt und per Klick startet.",
-    wasEsKann:
-      "Web-Spiele wie quiz-poker und musik-app öffnet sie über ihre Adresse und zeigt, ob sie gerade online sind. Später installiert und aktualisiert sie auch Desktop-Spiele wie die Karten-App und lässt sich von einer Download-Seite laden.",
+      "Eine Mac-App, die meine Spiele auf einer Startfläche zeigt und per Klick startet.",
+    problemUndLoesung:
+      "Meine Spiele laufen an verschiedenen Orten, manche im Browser, manche auf dem Desktop. Der Launcher sammelt sie an einer Stelle und zeigt, ob die Web-Spiele gerade online sind. Später installiert und aktualisiert er auch Desktop-Spiele.",
     stack: ["Tauri 2", "Rust", "Svelte 5", "TypeScript", "Vite", "Vitest"],
-    wieMitKi:
-      "Gebaut mit Claude Code, Plan und Entscheidungen lagen bei mir. Der Rust-Teil tut echte Arbeit auf dem Rechner (Status abfragen, Dateien schreiben) und ist mit eigenen Tests abgesichert, Entscheidungen stehen als ADRs im Repo.",
+    gelernt:
+      "Ein Teil in Rust erledigt die echte Arbeit auf dem Rechner (Status abfragen, Dateien schreiben). Das war meine erste Sprache mit strengem Compiler, deshalb ist dieser Teil mit eigenen Tests abgesichert.",
     repo: null,
     codeHinweis: "Code privat",
     live: null,
@@ -136,14 +139,14 @@ export const projekte: readonly Projekt[] = [
   },
   {
     id: "sport-fantasy",
-    name: "sport-fantasy",
+    name: "Sport-Fantasy",
     insel: "sport",
     inArbeit: true,
     hausthema: "Stadionkiosk",
     kurzinfo:
       "Fantasy-Sport für Bundesliga, Premier League, NFL und Formel 1: eigene Teams aufstellen, Punkte aus echten Spielen sammeln.",
-    wasEsKann:
-      "Gebaut wird API-first: Eine FastAPI-Schnittstelle liefert Wettbewerbe aus einer Postgres-Datenbank. Als Nächstes kommen Deployment, das Abholen echter Spieldaten und der Fantasy-Kern mit Ligen, Aufstellungen und Punkten.",
+    problemUndLoesung:
+      "Fantasy-Spiele gibt es meist nur für eine Liga. Sport-Fantasy bringt mehrere Sportarten in eine App. Gebaut wird zuerst die Schnittstelle (API), danach kommen echte Spieldaten und der Fantasy-Kern.",
     stack: [
       "Python",
       "FastAPI",
@@ -155,8 +158,8 @@ export const projekte: readonly Projekt[] = [
       "ruff",
       "pytest",
     ],
-    wieMitKi:
-      "Mein erstes Projekt mit Claude Code: Hier entstand die Arbeitsweise mit Projektvision, Phasen, ADRs und Lernjournal, die alle weiteren Projekte übernommen haben.",
+    gelernt:
+      "Mein erstes Projekt mit Claude Code. Hier entstand die Arbeitsweise mit Projektvision, Phasen, ADRs und Lernjournal, die alle späteren Projekte übernommen haben.",
     repo: null,
     codeHinweis: "Code privat",
     live: null,
@@ -165,17 +168,17 @@ export const projekte: readonly Projekt[] = [
   },
   {
     id: "football-sim-27",
-    name: "football-sim-27",
+    name: "Football Sim 27",
     insel: "sport",
     inArbeit: true,
     hausthema: "Vereinsheim",
     kurzinfo:
       "Ein 3D-Aufbau- und Managementspiel: einen erfundenen Fußballclub aufbauen und zu Titeln führen.",
-    wasEsKann:
-      "Man baut Gelände, Gebäude, Teams und Personal auf und führt den Club durch simulierte Ligen und Wettbewerbe. Ziel ist eine marktfähige Veröffentlichung auf Steam.",
+    problemUndLoesung:
+      "Ich wollte ein Managerspiel, in dem der Aufbau des Vereinsgeländes und die sportliche Führung zusammengehören. Man baut Gelände, Gebäude, Team und Personal auf und führt den Club durch simulierte Ligen. Ziel ist eine marktfähige Veröffentlichung auf Steam.",
     stack: ["Godot 4", "GDScript", "GdUnit4", "gdtoolkit"],
-    wieMitKi:
-      "Mit Claude Code als KI-Werkzeug: Das Projekt soll von Anforderungen über Tests und Sicherheit bis zur Veröffentlichung vollständig und professionell entstehen. Leitplanken und Entscheidungen stehen von Anfang an im Repo.",
+    gelernt:
+      "Das erste Projekt, das von Anfang an wie ein Produkt geplant ist: Anforderungen, Tests, Sicherheit und Veröffentlichung stehen als Leitplanken im Repo, bevor die erste Spielszene entsteht.",
     repo: null,
     codeHinweis: "Code privat",
     live: null,
@@ -184,14 +187,14 @@ export const projekte: readonly Projekt[] = [
   },
   {
     id: "tages-dashboard",
-    name: "tages-dashboard",
+    name: "Tages-Dashboard",
     insel: "ki-news",
     inArbeit: false,
     hausthema: "Nachrichtenzentrum",
     kurzinfo:
-      "Mein persönliches Live-Dashboard: KI-News, Sport live und meine Schritte auf einen Blick.",
-    wasEsKann:
-      "Jeder Bereich ist eine eigene Kachel mit eigener Datenquelle; neue Kacheln kommen dazu, ohne die anderen zu ändern. Läuft als Web-App auf iPhone und iPad und als eigene Mac-App.",
+      "Mein Live-Dashboard für KI-News, Sport und Schritte, mit Zusammenfassungen von einem lokalen Sprachmodell.",
+    problemUndLoesung:
+      "Nachrichten, Spielstände und Gesundheitsdaten lagen in vielen Apps verteilt. Das Dashboard zeigt alles auf einer Seite, als Web-App auf iPhone und iPad und als Mac-App. Jeder Bereich ist eine eigene Kachel mit eigener Datenquelle. Ein Sprachmodell läuft lokal auf dem Mac, fasst neue KI-Artikel zusammen und schreibt Spielberichte zu beendeten Partien.",
     stack: [
       "Next.js",
       "TypeScript",
@@ -204,8 +207,8 @@ export const projekte: readonly Projekt[] = [
       "Vitest",
       "GitHub Actions",
     ],
-    wieMitKi:
-      "Mit Claude Code als KI-Werkzeug entwickelt, Plan, Entscheidungen und Prüfung lagen bei mir. Sicherheitsentscheidungen wie „Login nur auf dem Server“ sind als ADRs festgehalten, Tests und CI prüfen jede Änderung.",
+    gelernt:
+      "KI im Produkt braucht Prüfung wie jeder andere Code. Jeder Spielbericht wird automatisch geprüft (Länge, Sprache, Endstand, alle Torschützen) und verworfen, wenn er durchfällt. Vor dem Betrieb habe ich das Modell an zehn schwierigen echten Partien bewertet und danach gewechselt. Weil das Modell lokal läuft, kostet es nichts pro Aufruf, und die Website ruft nie selbst ein Modell auf. Login und Schlüssel bleiben ganz auf dem Server.",
     repo: "https://github.com/Matzee3007/tages-dashboard",
     codeHinweis: "",
     live: null,
@@ -214,14 +217,14 @@ export const projekte: readonly Projekt[] = [
   },
   {
     id: "claude-ecosystem",
-    name: "claude-ecosystem",
+    name: "KI-Werkstatt",
     insel: "ki-news",
     inArbeit: false,
     hausthema: "Werkstatt",
     kurzinfo:
-      "Mein Werkzeugkasten für die Arbeit mit Claude Code: Skills, Agents, Hooks und Regeln für alle Projekte.",
-    wasEsKann:
-      "Jedes neue Projekt entsteht aus einer gemeinsamen Vorlage und bekommt dieselben Regeln. Skills führen durch feste Abläufe, Agents übernehmen Teilaufgaben wie Mocks oder Prüfungen, Hooks schützen z. B. Geheimnisse.",
+      "Mein Betriebssystem für die Arbeit mit KI-Agents: Regeln, Abläufe und Prüfungen, die jedes meiner Projekte nutzt.",
+    problemUndLoesung:
+      "KI-Agents schreiben schnell Code, vergessen aber Absprachen, raten bei Unklarem und melden „fertig“, ohne zu prüfen. Die Werkstatt gibt ihnen einen festen Rahmen: Jedes Projekt startet aus derselben Vorlage, Skills führen durch feste Abläufe (befragen → planen → testgetrieben bauen → Review), spezialisierte Agents übernehmen Teilaufgaben wie Mocks, Plan-Prüfung oder das Lesen fremder Quellen, und Hooks blockieren riskante Aktionen, bevor sie passieren.",
     stack: [
       "Claude Code",
       "Skills",
@@ -231,8 +234,8 @@ export const projekte: readonly Projekt[] = [
       "Bash",
       "Python",
     ],
-    wieMitKi:
-      "Der Ablauf jeder Aufgabe: erst befragt mich Claude zum Plan (grill-with-docs), dann entsteht ein Umsetzungsplan, gebaut wird testgetrieben, vor dem Merge prüft ein Code-Review. Entscheidungen landen als ADRs, Gelerntes im Lernjournal.",
+    gelernt:
+      "Ein Agent ist so gut wie der Prozess um ihn herum. Die wirksamsten Regeln sind die, die sich automatisch prüfen lassen: Ein Skript läuft vor jedem Commit, ein zweiter Agent prüft mit frischem Kontext gegen den Plan. Fremde Inhalte wie Webseiten liest nur ein Agent ohne Schreibrechte, als Schutz gegen versteckte Anweisungen (Prompt Injection). Entscheidungen landen als ADRs, damit auch die nächste Sitzung sie kennt.",
     repo: null,
     codeHinweis: "Repo folgt",
     live: null,

@@ -1,4 +1,4 @@
-import { link, maskiert } from "./html";
+import { link, maskiert, repoLink } from "./html";
 import type { Projekt } from "./projekte";
 import { marke } from "./welt";
 
@@ -23,18 +23,26 @@ export function blaettern(seite: Seite, richtung: -1 | 1): Seite {
   return SEITEN[ziel];
 }
 
-/** Station und Überschrift je Seite. Die Titelseite gehört zu keiner Station. */
+/**
+ * Station und Überschrift je Seite. Die Titelseite gehört zu keiner Station.
+ * Die Schlüssel `kann` und `ki` stammen von den alten Überschriften („Was es kann“, „Wie es mit KI entstand“). Sie
+ * bleiben, weil die Stationen in der Tiled-Karte des Raums sie als `seite` tragen; umbenennen beim Umbau des Hausinneren.
+ */
 const ABSCHNITT: Record<
   Seite,
   { station: string | null; titel: string; lesezeichen: string }
 > = {
   titel: { station: null, titel: "Titel", lesezeichen: "Titel" },
-  kann: { station: "Regal", titel: "Was es kann", lesezeichen: "Kann" },
+  kann: {
+    station: "Regal",
+    titel: "Problem und Lösung",
+    lesezeichen: "Problem",
+  },
   stack: { station: "Werkbank", titel: "Stack", lesezeichen: "Stack" },
   ki: {
     station: "Schreibtisch",
-    titel: "Wie es mit KI entstand",
-    lesezeichen: "KI",
+    titel: "Was ich gelernt habe",
+    lesezeichen: "Gelernt",
   },
   bild: { station: "Bilderrahmen", titel: "Bild", lesezeichen: "Bild" },
   links: { station: "Briefkasten", titel: "Links", lesezeichen: "Links" },
@@ -45,7 +53,7 @@ function linksHtml(p: Projekt): string {
     ? `${link(p.live, "Live-Seite")} <small>${maskiert(p.liveHinweis)}</small>`
     : `<span>${maskiert(p.liveHinweis)}</span>`;
   const code = p.repo
-    ? link(p.repo, "Repo auf GitHub")
+    ? repoLink(p.repo)
     : `<span>${maskiert(p.codeHinweis)}</span>`;
   return `<ul class="buch-links"><li>${code}</li><li>${live}</li></ul>`;
 }
@@ -67,11 +75,11 @@ function inhalt(p: Projekt, seite: Seite): string {
       return `<h2>${maskiert(p.name)}${marke(p)}</h2><p>${maskiert(p.kurzinfo)}</p>${bildHtml(p)}<h3>Inhalt</h3><ol class="buch-inhalt">${verzeichnis}</ol><h3>Eilig?</h3>${linksHtml(p)}`;
     }
     case "kann":
-      return `<p>${maskiert(p.wasEsKann)}</p>`;
+      return `<p>${maskiert(p.problemUndLoesung)}</p>`;
     case "stack":
       return `<ul class="buch-stack">${p.stack.map((s) => `<li>${maskiert(s)}</li>`).join("")}</ul>`;
     case "ki":
-      return `<p>${maskiert(p.wieMitKi)}</p>`;
+      return `<p>${maskiert(p.gelernt)}</p>`;
     case "bild":
       return bildHtml(p) || "<p>Bild folgt.</p>";
     case "links":

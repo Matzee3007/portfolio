@@ -11,3 +11,9 @@ export function maskiert(text: string): string {
 export function link(adresse: string, text: string): string {
   return `<a href="${maskiert(adresse)}" target="_blank" rel="noopener">${text}</a>`;
 }
+
+/** Link zum Repo auf GitHub, dahinter klein der Repo-Name (letzter Teil der Adresse). */
+export function repoLink(adresse: string): string {
+  const name = adresse.split("/").pop() ?? "";
+  return `${link(adresse, "Repo auf GitHub")} <small>${maskiert(name)}</small>`;
+}
