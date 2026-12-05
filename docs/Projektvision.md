@@ -16,9 +16,11 @@ eigenen Grafiken.
 - **Ergebnis:** Hilft Besuchern, in wenigen Minuten zu sehen, was ich gebaut habe und wie ich mit KI arbeite,
   erkennbar an Rückmeldungen statt Messung: Personalverantwortliche oder Bekannte sprechen ein Projekt von der Insel
   an, und bei einem Test mit 2–3 Bekannten finden alle innerhalb von 2 Minuten das erste Hausinnere. Vorsicht: Eine verspielte Seite darf nicht schwer zu
-  bedienen oder langsam sein, sonst gehen Besucher vor dem ersten Hausinneren.
+  bedienen oder langsam sein, sonst gehen Besucher vor dem ersten Hausinneren. Professionell heißt: Insel und
+  Website haben eine klare Struktur, und es ist direkt erkennbar, worum es geht (ergänzt am 2026-12-05).
 - **Für wen:** Wer sich meine Projekte ansehen will, und Personalverantwortliche bei einer Bewerbung, die den Link
-  im Lebenslauf anklicken, oft am Laptop, manchmal am Handy.
+  im Lebenslauf anklicken, oft am Laptop, manchmal am Handy. Die Bewerbungen zielen auf AI Engineer und Project
+  Manager (ergänzt am 2026-12-05).
 - **Heute ohne App:** Die Projekte sind nur auf GitHub zu sehen. GitHub zeigt Code und Verlauf gut, erklärt aber
   nicht, was ein Projekt kann und wie es entstand.
 - **Nicht-Ziele:** kein Privatleben, kein Login, nur Informationen über meine Arbeit. Keine Grafiken, Figuren oder
@@ -84,17 +86,22 @@ abgeschlossen (Regel „Phasenwechsel“ in der globalen `CLAUDE.md`).
   Browser bedienbar.
 - [x] **Phase 2 – Ganze Welt:** alle Projekte als Häuser mit echten Inhalten aus ihren Repos (bald 7–10 Projekte),
   `claude-ecosystem` als Werkstatt, Kontakt. „Über mich“ entfällt vorerst (entschieden am 2026-12-02).
-- [ ] **Phase 3 – Domain und Feinschliff:** eigene Domain kaufen und verbinden, Ladezeit, Geräusche,
-  Barrierefreiheit, Umschalter für die ganze Seite auf Englisch. Fertig, wenn die Seite unter der Domain erreichbar
-  und für Bewerbungen nutzbar ist.
-- [ ] **Phase 4 – Inselbewohner:** Der Inselbewohner beantwortet Besucherfragen zu den Projekten aus deren
+- [ ] **Phase 3 – Auftritt und Domain:** in dieser Reihenfolge: Inhalte (siehe „Auftritt“) → Schrift und Bedienung →
+  Grafik → eigene Domain kaufen und verbinden. Fertig, wenn die Seite unter der Domain erreichbar ist und
+  professionell wirkt (siehe „Ergebnis“). Geändert am 2026-12-05: Die Seite soll für Bewerbungen professioneller
+  wirken, und der Feinschliff rückt hinter den Inselbewohner (jetzt Phase 5).
+- [ ] **Phase 4 – Inselbewohner** (vor den Feinschliff gezogen am 2026-12-05, weil er zeigt, dass ich KI in Produkte
+  einbaue, wichtig für Bewerbungen als AI Engineer): Der Inselbewohner beantwortet Besucherfragen zu den Projekten aus deren
   öffentlichen READMEs und ADRs, mit Link zur Quelle (RAG), siehe [[projects/portfolio/docs/adr/0003-inselbewohner-mit-rag|ADR 0003]].
   Lernziele: RAG-Pipeline, Embeddings, Chunking, Suche, Kosten. Fertig, wenn der Inselbewohner online Fragen zu den
   öffentlichen Projekten beantwortet, jede Antwort einen Link zur Quelle hat, er als KI gekennzeichnet ist, ein
   Tageslimit gilt und Besucher vor der ersten Frage den Hinweis zum Datenversand sehen.
+- [ ] **Phase 5 – Feinschliff:** Ladezeit, Geräusche, Barrierefreiheit, Umschalter für die ganze Seite auf Englisch.
+  Fertig, wenn die Seite schnell lädt, mit Tastatur und Screenreader bedienbar ist und auf Englisch umschaltet.
 
 Nebenaufgabe ab dem Ende von Phase 2: die Grafiken des CC0-Pakets schrittweise durch eigene ersetzen, zuerst die
-Häuser ([[projects/portfolio/docs/adr/0002-grafiken-cc0-dann-eigene|ADR 0002]]).
+Häuser ([[projects/portfolio/docs/adr/0002-grafiken-cc0-dann-eigene|ADR 0002]]). Abgelöst am 2026-12-05 durch die
+Grafik in Phase 3 (siehe „Auftritt“).
 
 ## Aufbau der Insel
 
@@ -164,6 +171,32 @@ aus Phase 1. Ab Phase 2 gilt „Welt und Inseln“ weiter unten.
 - **Schrift:** Fließtext in normaler Schrift. Überschriften und Projektnamen in einer Pixelschrift des Pakets nur,
   wenn deren kleines „i“ sauber aussieht (bei `NormalFont.ttf` sieht es aus wie „ı“), sonst in normaler Schrift.
 
+## Auftritt
+
+Festgelegt bei der Befragung am 2026-12-05. Das Aussehen (Schrift, Farben, Anordnung) entscheidet ein Mock mit
+Varianten, hier steht nur, was zu sehen ist.
+
+- **Profil:** ein gemeinsames Profil für AI Engineer und Project Manager mit einem Leitsatz, den der Entwickler
+  selbst formuliert. Dieselben Projekte zeigen beides: Code und KI-Werkzeuge das Bauen, Roadmap, ADRs und Phasen das
+  Führen. Die Texte behaupten nur, was die Projekte belegen.
+- **Über mich:** Name, Rolle, 2–3 Sätze und Kontakt. Kein Foto, kein Lebenslauf zum Herunterladen.
+- **Begrüßung:** Beim Start erscheint über der Insel eine Tafel mit Über mich in Kurzform und zwei Wegen: Insel
+  erkunden oder Projekte als Liste. Sie lässt sich schließen und wieder öffnen.
+- **Vorzeigeprojekte:** die vier fertigen Projekte, zuerst `claude-ecosystem` (die Werkstatt), dann `quiz-poker`,
+  `musik-app` und `tages-dashboard`. Sie stehen in der Begrüßung und oben in der Textliste. „In Arbeit“ wird dezent und fehlt auf
+  den Wegweisern.
+- **Anzeigenamen:** Jedes Projekt hat einen vorzeigbaren Namen, der Repo-Name steht nur klein beim GitHub-Link.
+  Claude schlägt die Namen vor, der Entwickler prüft sie.
+- **Projekttexte:** je Projekt Problem, Lösung und Was ich gelernt habe. Der Teil zur KI sagt je Projekt etwas
+  Eigenes. Wie Stationen und Buch im Hausinneren dazu passen, ist noch offen.
+- **Grafik:** ein anderes Grafikpaket statt Ninja Adventure, aber nur eines, dessen Lizenz die Weitergabe erlaubt,
+  weil das Repo öffentlich bleibt (Architekturprinzip 3 bleibt unverändert). Welches, ist noch offen. Die Wahl
+  ersetzt den Weg „schrittweise eigene Grafiken“ aus ADR 0002 und braucht ein neues ADR. Entschieden wird an einem
+  Mock mit zwei Varianten: Ninja Adventure besser eingesetzt (dichtere Karte, bewegtes Wasser, passende Größen) und
+  ein Ausschnitt mit Kenney.
+- **Textliste:** eine Portfolio-Seite: oben Über mich, dann die Vorzeigeprojekte als Karten mit Bild, dann die
+  übrigen Projekte.
+
 ## Stolpersteine
 
 - **Grafiken:** Pixel-Art braucht Tiles und eine Figur. Erst ein freies CC0-Paket, wenn alles läuft, schrittweise
@@ -176,13 +209,14 @@ aus Phase 1. Ab Phase 2 gilt „Welt und Inseln“ weiter unten.
 ## Offene Fragen
 
 - Parkplatz: Verkauft Cloudflare Registrar `.de`-Domains, und was kostet die Wunsch-Endung? Wieder aufgreifen,
-  wenn Phase 3 beginnt.
+  wenn Inhalte, Schrift und Grafik stehen.
 - Parkplatz: Das Hausinnere hat Gegenstände, die symbolisch für Tools oder Ähnliches des Projekts stehen. In Phase 2
   bekommen die fünf Stationen nur Deko aus dem Grafikpaket passend zum Hausthema. Wieder aufgreifen, wenn die
   Nebenaufgabe „eigene Grafiken“ beginnt.
 - Parkplatz: Laternen, gestreifter Rasen, Ball und Funkmast für die Straßenenden der Startinsel (Gestaltung D1).
   Wieder aufgreifen, wenn die Nebenaufgabe „eigene Grafiken“ beginnt.
-- Parkplatz: Über mich (was dort steht, ob mit Foto oder Lebenslauf). Wieder aufgreifen, wenn Phase 3 beginnt.
+- Parkplatz: Geräusche: Die Klänge aus Ninja Adventure wurden nicht gewählt. Kommen andere, oder fallen Geräusche
+  weg? Wieder aufgreifen, wenn Phase 5 beginnt.
 - Parkplatz: Soll man auch am Handy mit der Spielfigur laufen (durch Antippen eines Ziels)? Wieder aufgreifen,
   wenn Phase 4 abgeschlossen ist.
 - Parkplatz: Technik des Inselbewohners (KI-Anbieter, Embedding-Modell, Schutz gegen Prompt Injection, Tageslimit,
