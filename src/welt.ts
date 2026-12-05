@@ -31,7 +31,7 @@ export function marke(p: Projekt): string {
   return p.inArbeit ? ' <span class="marke">in Arbeit</span>' : "";
 }
 
-/** HTML eines Wegweisers: Pfeil und Inselname, darunter die Projekte der Insel (nicht bei der Startinsel). */
+/** HTML eines Wegweisers: Pfeil und Inselname, darunter die Projekte der Insel (nicht bei der Startinsel), ohne Marke „in Arbeit“. */
 export function wegweiserHtml(
   ziel: InselId,
   pfeil: string,
@@ -39,7 +39,7 @@ export function wegweiserHtml(
 ): string {
   const kopf = `<strong>${maskiert(pfeil)} ${maskiert(inselName(ziel))}</strong>`;
   const liste = projekteAuf(ziel, alle)
-    .map((p) => `<li>${maskiert(p.name)}${marke(p)}</li>`)
+    .map((p) => `<li>${maskiert(p.name)}</li>`)
     .join("");
   return liste ? `${kopf}<ul>${liste}</ul>` : kopf;
 }

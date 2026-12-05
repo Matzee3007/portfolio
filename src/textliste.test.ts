@@ -20,6 +20,13 @@ describe("textlisteHtml", () => {
     );
   });
 
+  it("nennt die neuen Abschnitte und den Repo-Namen beim Link", () => {
+    const html = textlisteHtml(projekte);
+    expect(html).toContain("<h4>Problem und Lösung</h4>");
+    expect(html).toContain("<h4>Was ich gelernt habe</h4>");
+    expect(html).toContain("Repo auf GitHub</a> <small>quiz-poker</small>");
+  });
+
   it("maskiert HTML-Zeichen in Texten", () => {
     const p = { ...projekte[0], kurzinfo: "<b>Tom & Jerry</b>" };
     expect(textlisteHtml([p])).toContain("&lt;b&gt;Tom &amp; Jerry&lt;/b&gt;");
@@ -55,7 +62,7 @@ describe("textlisteHtml", () => {
 
   it("markiert Projekte in Arbeit", () => {
     expect(textlisteHtml(projekte)).toContain(
-      '<h3>launcher <span class="marke">in Arbeit</span></h3>',
+      '<h3>Spiele-Launcher <span class="marke">in Arbeit</span></h3>',
     );
   });
 });

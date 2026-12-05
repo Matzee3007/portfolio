@@ -124,8 +124,8 @@ aus Phase 1. Ab Phase 2 gilt „Welt und Inseln“ weiter unten.
   dem Raum (rechts) liegt ein Buch mit allen Angaben, damit es schnell geht. Es blättert seitenweise, eine
   Seite je Station (statt der Doppelseite aus dem Mock, entschieden am 2026-12-02), mit `Q`/`E` oder per Klick auf ein Lesezeichen. Die erste Seite zeigt Name, Satz, Bild,
   Inhaltsverzeichnis und direkte Links für Eilige (Mock `docs/mocks/2026-12-01-hausinneres.html`, Variante 1). Im
-  Raum stehen Stationen, je eine für einen Abschnitt des Buchs: Regal = Was es kann, Werkbank = Stack,
-  Schreibtisch = Wie es mit KI entstand, Bilderrahmen = Bild, Briefkasten = Links. Steht die Spielfigur davor, schlägt
+  Raum stehen Stationen, je eine für einen Abschnitt des Buchs: Regal = Problem und Lösung, Werkbank = Stack,
+  Schreibtisch = Was ich gelernt habe (bis 2026-12-06: Was es kann, Wie es mit KI entstand), Bilderrahmen = Bild, Briefkasten = Links. Steht die Spielfigur davor, schlägt
   das Buch diesen Abschnitt auf. In Phase 1 ein Raum mit diesen fünf Stationen für alle Häuser, ab Phase 2 eigene
   Gegenstände je Projekt.
 - **Projekttexte:** Entwürfe aus den READMEs im Mock, der Entwickler prüft sie vor dem Livegang. `tages-dashboard`
@@ -182,13 +182,14 @@ Varianten, hier steht nur, was zu sehen ist.
 - **Über mich:** Name, Rolle, 2–3 Sätze und Kontakt. Kein Foto, kein Lebenslauf zum Herunterladen.
 - **Begrüßung:** Beim Start erscheint über der Insel eine Tafel mit Über mich in Kurzform und zwei Wegen: Insel
   erkunden oder Projekte als Liste. Sie lässt sich schließen und wieder öffnen.
-- **Vorzeigeprojekte:** die vier fertigen Projekte, zuerst `claude-ecosystem` (die Werkstatt), dann `quiz-poker`,
-  `musik-app` und `tages-dashboard`. Sie stehen in der Begrüßung und oben in der Textliste. „In Arbeit“ wird dezent und fehlt auf
+- **Vorzeigeprojekte:** die vier fertigen Projekte in dieser Reihenfolge: `claude-ecosystem` (die Werkstatt),
+  `tages-dashboard` (enthält KI im Produkt), `quiz-poker`, `musik-app` (geändert am 2026-12-06). Sie stehen in der Begrüßung und oben in der Textliste. „In Arbeit“ wird dezent und fehlt auf
   den Wegweisern.
 - **Anzeigenamen:** Jedes Projekt hat einen vorzeigbaren Namen, der Repo-Name steht nur klein beim GitHub-Link.
   Claude schlägt die Namen vor, der Entwickler prüft sie.
 - **Projekttexte:** je Projekt Problem, Lösung und Was ich gelernt habe. Der Teil zur KI sagt je Projekt etwas
-  Eigenes. Wie Stationen und Buch im Hausinneren dazu passen, ist noch offen.
+  Eigenes. Im Hausinneren bleiben die fünf Stationen: Das Regal zeigt jetzt „Problem und Lösung“, der Schreibtisch
+  „Was ich gelernt habe“, Werkbank, Bilderrahmen und Briefkasten bleiben (entschieden am 2026-12-06).
 - **Grafik:** ein anderes Grafikpaket statt Ninja Adventure, aber nur eines, dessen Lizenz die Weitergabe erlaubt,
   weil das Repo öffentlich bleibt (Architekturprinzip 3 bleibt unverändert). Welches, ist noch offen. Die Wahl
   ersetzt den Weg „schrittweise eigene Grafiken“ aus ADR 0002 und braucht ein neues ADR. Entschieden wird an einem

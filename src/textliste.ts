@@ -1,4 +1,4 @@
-import { link, maskiert } from "./html";
+import { link, maskiert, repoLink } from "./html";
 import { kontaktHtml } from "./kontakt";
 import type { Projekt } from "./projekte";
 import { INSELN, marke, projekteAuf } from "./welt";
@@ -10,13 +10,13 @@ function abschnitt(p: Projekt): string {
   return `<section id="liste-${p.id}">
   <h3>${maskiert(p.name)}${marke(p)}</h3>
   <p>${maskiert(p.kurzinfo)}</p>
-  <h4>Was es kann</h4>
-  <p>${maskiert(p.wasEsKann)}</p>
+  <h4>Problem und Lösung</h4>
+  <p>${maskiert(p.problemUndLoesung)}</p>
   <h4>Stack</h4>
   <p>${maskiert(p.stack.join(", "))}</p>
-  <h4>Wie es mit KI entstand</h4>
-  <p>${maskiert(p.wieMitKi)}</p>
-  <p>${p.repo ? link(p.repo, "Repo auf GitHub") : maskiert(p.codeHinweis)} · ${live}</p>
+  <h4>Was ich gelernt habe</h4>
+  <p>${maskiert(p.gelernt)}</p>
+  <p>${p.repo ? repoLink(p.repo) : maskiert(p.codeHinweis)} · ${live}</p>
 </section>`;
 }
 

@@ -47,7 +47,7 @@ describe("buchHtml", () => {
 
   it("maskiert Texte", () => {
     expect(
-      buchHtml({ ...projekte[0], wasEsKann: "<b>&</b>" }, "kann"),
+      buchHtml({ ...projekte[0], problemUndLoesung: "<b>&</b>" }, "kann"),
     ).toContain("&lt;b&gt;&amp;&lt;/b&gt;");
   });
 
@@ -67,6 +67,19 @@ describe("buchHtml", () => {
       expect(buchHtml(p, "links")).toContain(p.codeHinweis);
     },
   );
+
+  it("zeigt den Anzeigenamen und den Repo-Namen nur beim Link", () => {
+    const quiz = projekte.find((x) => x.id === "quiz-poker")!;
+    expect(buchHtml(quiz, "titel")).toContain("<h2>Quiz-Poker</h2>");
+    expect(buchHtml(quiz, "links")).toContain(
+      "Repo auf GitHub</a> <small>quiz-poker</small>",
+    );
+  });
+
+  it("nennt die Abschnitte Problem und Lösung und Was ich gelernt habe", () => {
+    expect(buchHtml(projekte[0], "kann")).toContain("Problem und Lösung");
+    expect(buchHtml(projekte[0], "ki")).toContain("Was ich gelernt habe");
+  });
 
   it("zeigt „in Arbeit“ auf der Titelseite", () => {
     const launcher = projekte.find((x) => x.id === "launcher")!;

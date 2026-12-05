@@ -31,13 +31,13 @@ describe("wegweiserHtml", () => {
   it("nennt Insel und Projekte, maskiert", () => {
     const html = wegweiserHtml("ki-news", "→", projekte);
     expect(html).toContain("KI &amp; News");
-    expect(html).toContain("tages-dashboard");
-    expect(html).toContain("claude-ecosystem");
+    expect(html).toContain("Tages-Dashboard");
+    expect(html).toContain("KI-Werkstatt");
   });
 
-  it("markiert Projekte in Arbeit", () => {
-    expect(wegweiserHtml("spieleabend", "←", projekte)).toMatch(
-      /karten-app.*in Arbeit/s,
+  it("zeigt keine Marke „in Arbeit“", () => {
+    expect(wegweiserHtml("spieleabend", "←", projekte)).not.toContain(
+      "in Arbeit",
     );
   });
 

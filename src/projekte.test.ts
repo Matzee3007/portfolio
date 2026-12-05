@@ -38,8 +38,8 @@ describe("projekte", () => {
         p.name,
         p.hausthema,
         p.kurzinfo,
-        p.wasEsKann,
-        p.wieMitKi,
+        p.problemUndLoesung,
+        p.gelernt,
         p.liveHinweis,
       ]) {
         expect(text.trim()).not.toBe("");
