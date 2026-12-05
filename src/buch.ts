@@ -23,7 +23,11 @@ export function blaettern(seite: Seite, richtung: -1 | 1): Seite {
   return SEITEN[ziel];
 }
 
-/** Station und Überschrift je Seite. Die Titelseite gehört zu keiner Station. */
+/**
+ * Station und Überschrift je Seite. Die Titelseite gehört zu keiner Station.
+ * Die Schlüssel `kann` und `ki` stammen von den alten Überschriften („Was es kann“, „Wie es mit KI entstand“). Sie
+ * bleiben, weil die Stationen in der Tiled-Karte des Raums sie als `seite` tragen; umbenennen beim Umbau des Hausinneren.
+ */
 const ABSCHNITT: Record<
   Seite,
   { station: string | null; titel: string; lesezeichen: string }

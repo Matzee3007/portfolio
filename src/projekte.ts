@@ -108,7 +108,7 @@ export const projekte: readonly Projekt[] = [
     kurzinfo:
       "Ein Sammelkartenspiel für den Desktop mit eigenen Karten und eigenem Regelwerk.",
     problemUndLoesung:
-      "Erst gegen einen Computergegner, später online gegen Freunde. Regelwerk und Karten sind Daten, getrennt von der Grafik, damit sich jede Regel testen lässt. Ziel ist eine Veröffentlichung auf Steam.",
+      "Bei Sammelkartenspielen stecken die Fehler meist in seltenen Sonderfällen der Regeln, die beim Spielen kaum auffallen. Hier spielt man erst gegen einen Computergegner, später online gegen Freunde. Regelwerk und Karten sind Daten, getrennt von der Grafik, damit sich jede Regel testen lässt. Ziel ist eine Veröffentlichung auf Steam.",
     stack: ["Godot 4", "GDScript", "GdUnit4", "gdtoolkit"],
     gelernt:
       "Bevor Code entstand, hat ein KI-Agent mich in Befragungsrunden zum Regelwerk ausgefragt, bis jede Regel eindeutig war. So wurden Lücken sichtbar, bevor sie zu Fehlern im Code wurden.",
@@ -175,7 +175,7 @@ export const projekte: readonly Projekt[] = [
     kurzinfo:
       "Ein 3D-Aufbau- und Managementspiel: einen erfundenen Fußballclub aufbauen und zu Titeln führen.",
     problemUndLoesung:
-      "Man baut Gelände, Gebäude, Team und Personal auf und führt den Club durch simulierte Ligen. Ziel ist eine marktfähige Veröffentlichung auf Steam.",
+      "Ich wollte ein Managerspiel, in dem der Aufbau des Vereinsgeländes und die sportliche Führung zusammengehören. Man baut Gelände, Gebäude, Team und Personal auf und führt den Club durch simulierte Ligen. Ziel ist eine marktfähige Veröffentlichung auf Steam.",
     stack: ["Godot 4", "GDScript", "GdUnit4", "gdtoolkit"],
     gelernt:
       "Das erste Projekt, das von Anfang an wie ein Produkt geplant ist: Anforderungen, Tests, Sicherheit und Veröffentlichung stehen als Leitplanken im Repo, bevor die erste Spielszene entsteht.",

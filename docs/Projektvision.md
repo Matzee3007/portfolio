@@ -124,8 +124,8 @@ aus Phase 1. Ab Phase 2 gilt „Welt und Inseln“ weiter unten.
   dem Raum (rechts) liegt ein Buch mit allen Angaben, damit es schnell geht. Es blättert seitenweise, eine
   Seite je Station (statt der Doppelseite aus dem Mock, entschieden am 2026-12-02), mit `Q`/`E` oder per Klick auf ein Lesezeichen. Die erste Seite zeigt Name, Satz, Bild,
   Inhaltsverzeichnis und direkte Links für Eilige (Mock `docs/mocks/2026-12-01-hausinneres.html`, Variante 1). Im
-  Raum stehen Stationen, je eine für einen Abschnitt des Buchs: Regal = Problem und Lösung, Werkbank = Stack,
-  Schreibtisch = Was ich gelernt habe (bis 2026-12-06: Was es kann, Wie es mit KI entstand), Bilderrahmen = Bild, Briefkasten = Links. Steht die Spielfigur davor, schlägt
+  Raum stehen Stationen, je eine für einen Abschnitt des Buchs: Regal = Problem und Lösung (bis 2026-12-06: Was es kann),
+  Werkbank = Stack, Schreibtisch = Was ich gelernt habe (bis 2026-12-06: Wie es mit KI entstand), Bilderrahmen = Bild, Briefkasten = Links. Steht die Spielfigur davor, schlägt
   das Buch diesen Abschnitt auf. In Phase 1 ein Raum mit diesen fünf Stationen für alle Häuser, ab Phase 2 eigene
   Gegenstände je Projekt.
 - **Projekttexte:** Entwürfe aus den READMEs im Mock, der Entwickler prüft sie vor dem Livegang. `tages-dashboard`
