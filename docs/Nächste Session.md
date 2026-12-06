@@ -40,6 +40,10 @@ Stand vom 2026-12-04. Gehört zu [[projects/portfolio/docs/Projektvision|Projekt
   - Ort: neue Session im Projekt, Claude eine `.ts`-Datei ändern lassen
   - Erwartet: Die Statusmeldung „Prettier und ESLint prüfen die Datei …“ erscheint
 
+## KI-Radar
+
+- [ ] 2026-12-06 chrome-devtools-mcp einrichten: Claude sieht in der laufenden Web-App Konsole, Netzwerk, Performance-Traces und Barrierefreiheit; nur hier in `.mcp.json` mit fester Version statt `@latest` und `--isolated --no-usage-statistics --no-performance-crux` (Nutzungsdaten gehen sonst an Google), vorher im Repo von chrome-devtools-mcp `docs/configuration.md` lesen, ob `--isolated` wirklich ohne deine Anmeldungen läuft, und gegen Claude in Chrome und Playwright abgrenzen (https://github.com/ChromeDevTools/chrome-devtools-mcp)
+
 ## Womit es weitergeht
 
 **Phase 3 – Domain und Feinschliff hat begonnen.** Die Tool-Suche ist erledigt, die Auswahl steht in
