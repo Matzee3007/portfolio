@@ -242,9 +242,9 @@ it("behält den Anker je Projekt", () => { … für jedes Projekt id="liste-<id>
 
 ### Aufgabe 6: Im Browser prüfen und abschließen
 
-- [ ] **Schritt 1:** Lokal mit `npm run dev` und Playwright bei 1280 × 800 und 390 × 844 Bildschirmfotos von
+- [x] **Schritt 1:** Lokal mit `npm run dev` und Playwright bei 1280 × 800 und 390 × 844 Bildschirmfotos von
   Begrüßung, Insel nach dem Schließen und Textliste machen und mit Mock C und B vergleichen.
-- [ ] **Schritt 2:** Prüf-Schwerpunkte 1 und 2 im Browser: Pfeiltasten bei offener Begrüßung (Figur steht), `Esc`,
+- [x] **Schritt 2:** Prüf-Schwerpunkte 1 und 2 im Browser: Pfeiltasten bei offener Begrüßung (Figur steht), `Esc`,
   dann Pfeiltaste (Figur läuft), Leertaste nach Klick auf „Insel erkunden“ (kein erneutes Auslösen). Netzwerk-Log:
   keine Anfrage außer an die eigene Adresse.
 - [ ] **Schritt 3:** `bash checks.sh`, Agent `plan-pruefer` gegen diesen Plan, PR, `/code-review medium`.
