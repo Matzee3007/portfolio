@@ -1,0 +1,650 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mock 2026-12-06 – Begrüßung und Textliste</title>
+<!-- Schriften: Inter, Fraunces, Pixelify Sans von Google Fonts, alle SIL Open Font License.
+     Nur für den Mock von Google geladen. In der App würden sie selbst ausgeliefert (kein Abruf bei Dritten). -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600;700&family=Pixelify+Sans:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --creme: #fdf6e3;
+    --papier: #f6e7c8;
+    --papier-dunkel: #e9cf9f;
+    --linie: #d9c9a3;
+    --tinte: #2b2118;
+    --tinte-weich: #5e4b3a;
+    --holz: #3b2a1e;
+    --holz-mittel: #8a5a2b;
+    --link: #8a3b12;
+    --serif: "Fraunces", Georgia, serif;
+    --sans: "Inter", system-ui, sans-serif;
+    --pixel: "Pixelify Sans", "Inter", sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #d8d2c6; color: var(--tinte); font: 16px/1.55 var(--sans); }
+  a { color: var(--link); }
+  img { max-width: 100%; }
+
+  /* ---------- Rahmen des Mocks ---------- */
+  .mock-kopf { max-width: 1200px; margin: 0 auto; padding: 32px 20px 8px; }
+  .mock-kopf h1 { margin: 0 0 6px; font-size: 26px; }
+  .mock-kopf p { margin: 4px 0; font-size: 14px; color: #4a3d30; }
+  .mock-kopf ul { margin: 6px 0; padding-left: 20px; font-size: 14px; color: #4a3d30; }
+  .teil-titel { max-width: 1200px; margin: 48px auto 0; padding: 0 20px; font-size: 22px; border-top: 3px solid #a99d88; padding-top: 18px; }
+  .variante-kopf { max-width: 1200px; margin: 28px auto 12px; padding: 0 20px; }
+  .variante-kopf h3 { margin: 0; font-size: 19px; }
+  .variante-kopf p { margin: 2px 0 0; font-size: 14px; color: #4a3d30; }
+  .nur-desktop-hinweis { display: none; max-width: 1200px; margin: 12px auto; padding: 12px 20px; font-size: 14px; background: #efe9dd; }
+  @media (max-width: 700px) {
+    .begruessung-teil { display: none; }
+    .nur-desktop-hinweis { display: block; }
+    .mock-kopf h1 { font-size: 21px; }
+  }
+
+  /* ---------- Bühne: Insel-Foto als Hintergrund ---------- */
+  .buehne {
+    position: relative; max-width: 1200px; margin: 0 auto; aspect-ratio: 16 / 10;
+    background: url("2026-12-06-insel-hintergrund.png") center / cover;
+    image-rendering: pixelated; overflow: hidden; border-radius: 6px;
+    box-shadow: 0 2px 10px rgb(0 0 0 / .18);
+  }
+  .buehne .wieder {
+    display: none; position: absolute; top: 60px; right: 12px; padding: 7px 12px;
+    border: 2px solid var(--tinte); border-radius: 6px; background: var(--holz); color: var(--creme);
+    font: 600 14px var(--sans); cursor: pointer;
+  }
+  .buehne.zu .wieder { display: block; }
+  .buehne.zu .tafel, .buehne.zu .schleier { display: none; }
+  .zu-knopf {
+    position: absolute; top: 12px; right: 12px; width: 32px; height: 32px; border: 0; border-radius: 6px;
+    background: transparent; color: inherit; font-size: 22px; line-height: 1; cursor: pointer;
+  }
+  .zu-knopf:hover { background: rgb(0 0 0 / .08); }
+  .platzhalter {
+    border: 1.5px dashed #b39a6e; border-radius: 6px; padding: 8px 12px; background: rgb(255 255 255 / .35);
+    color: var(--tinte-weich); font-size: .92em;
+  }
+  .platzhalter b { display: inline-block; margin-right: 6px; padding: 0 6px; border-radius: 3px; background: #e3d5b4; color: var(--tinte); font-size: .78em; letter-spacing: .04em; }
+  .knopf {
+    display: inline-flex; align-items: center; gap: 8px; padding: 11px 20px; border-radius: 8px;
+    font: 600 15px var(--sans); text-decoration: none; cursor: pointer; border: 2px solid var(--holz);
+  }
+  .knopf.haupt { background: var(--holz); color: var(--creme); }
+  .knopf.neben { background: transparent; color: var(--holz); }
+
+  /* Platzhalter-Bild der KI-Werkstatt */
+  .bild-platzhalter {
+    aspect-ratio: 16 / 10; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 10px;
+    background: repeating-linear-gradient(135deg, #3b2a1e 0 14px, #35261b 14px 28px); color: var(--creme);
+    padding: 12px; text-align: center;
+  }
+  .bild-platzhalter .fluss { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px; font: 600 13px var(--sans); }
+  .bild-platzhalter .fluss span { padding: 3px 9px; border: 1.5px solid #c9a36b; border-radius: 4px; background: #4a3626; }
+  .bild-platzhalter .fluss i { font-style: normal; color: #c9a36b; }
+  .bild-platzhalter small { font-size: 11px; color: #c9a36b; letter-spacing: .05em; text-transform: uppercase; }
+  .bild-platzhalter.klein .fluss { display: none; }
+  .bild-platzhalter.klein { gap: 2px; }
+  .bild-platzhalter.klein strong { font: 700 13px var(--sans); }
+
+  /* ---------- Begrüßung A: zentrale Tafel ---------- */
+  .ba .schleier { position: absolute; inset: 0; background: rgb(30 22 15 / .62); backdrop-filter: blur(2px); }
+  .ba .tafel {
+    position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 760px;
+    background: var(--creme); border-radius: 12px; padding: 32px 36px 28px; box-shadow: 0 20px 50px rgb(0 0 0 / .35);
+  }
+  .ba .rolle { margin: 0; font: 600 13px var(--sans); letter-spacing: .08em; text-transform: uppercase; color: var(--holz-mittel); }
+  .ba h2 { margin: 2px 0 6px; font: 600 36px/1.15 var(--serif); }
+  .ba .leitsatz { margin: 0 0 12px; font-size: 17px; }
+  .ba .projekte { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 18px 0 22px; }
+  .ba .projekt { display: grid; grid-template-columns: 84px 1fr; gap: 10px; align-items: center; padding: 8px; border: 1px solid var(--linie); border-radius: 8px; background: #fffaf0; }
+  .ba .projekt img, .ba .projekt .bild-platzhalter { width: 84px; aspect-ratio: 16/10; border-radius: 4px; object-fit: cover; display: block; }
+  .ba .projekt strong { display: block; font-size: 14.5px; }
+  .ba .projekt span { display: block; font-size: 12.5px; line-height: 1.35; color: var(--tinte-weich); }
+  .ba .wege { display: flex; gap: 12px; align-items: center; }
+  .ba .wege small { margin-left: auto; color: var(--tinte-weich); font-size: 12.5px; }
+  .abschnitt-label { margin: 0 0 6px; font: 600 12px var(--sans); letter-spacing: .08em; text-transform: uppercase; color: var(--holz-mittel); }
+
+  /* ---------- Begrüßung B: seitliche Karte ---------- */
+  .bb .schleier { position: absolute; inset: 0; background: linear-gradient(90deg, transparent 50%, rgb(30 22 15 / .35)); }
+  .bb .tafel {
+    position: absolute; top: 16px; right: 16px; bottom: 16px; width: 400px; overflow: hidden;
+    display: flex; flex-direction: column; background: var(--creme); border-radius: 12px; box-shadow: 0 10px 30px rgb(0 0 0 / .3);
+  }
+  .bb .tafel-kopf { padding: 26px 26px 16px; background: var(--holz); color: var(--creme); }
+  .bb .tafel-kopf .zu-knopf { color: var(--creme); }
+  .bb .tafel-kopf .zu-knopf:hover { background: rgb(255 255 255 / .1); }
+  .bb h2 { margin: 0; font: 600 28px/1.15 var(--serif); }
+  .bb .rolle { margin: 2px 0 10px; font-size: 14px; color: #e3c79a; }
+  .bb .leitsatz { margin: 0; font-size: 15px; line-height: 1.45; }
+  .bb .tafel-rumpf { padding: 14px 26px 0; flex: 1; }
+  .bb .platzhalter { font-size: 13px; }
+  .bb ol { list-style: none; margin: 8px 0 0; padding: 0; }
+  .bb li { display: grid; grid-template-columns: 64px 1fr; gap: 10px; align-items: center; padding: 6px 0; border-top: 1px solid var(--linie); }
+  .bb li img, .bb li .bild-platzhalter { width: 64px; aspect-ratio: 16/10; border-radius: 3px; object-fit: cover; display: block; }
+  .bb li strong { display: block; font-size: 14px; }
+  .bb li span { display: block; font-size: 12px; line-height: 1.3; color: var(--tinte-weich); }
+  .bb .wege { display: grid; gap: 8px; padding: 14px 26px 20px; }
+  .bb .wege .knopf { justify-content: center; }
+
+  /* ---------- Begrüßung C: Holzschild im Pixel-Stil ---------- */
+  .bc .schleier { position: absolute; inset: 0; background: rgb(30 22 15 / .25); }
+  .bc .tafel {
+    position: absolute; left: 50%; top: 52%; transform: translate(-50%, -50%); width: 720px;
+    padding: 10px; background: #8a5a2b;
+    box-shadow:
+      0 0 0 4px #2b2118,
+      inset 0 0 0 4px #b37a3e,
+      inset 0 0 0 8px #6b4220,
+      0 10px 0 4px rgb(0 0 0 / .25);
+  }
+  .bc .brett {
+    position: relative; padding: 24px 30px 22px; background: #f3dfb5;
+    box-shadow: inset 0 0 0 3px #d9b77d;
+    background-image: repeating-linear-gradient(0deg, transparent 0 22px, rgb(160 110 50 / .07) 22px 24px);
+  }
+  .bc .nagel { position: absolute; width: 8px; height: 8px; background: #6b4220; box-shadow: 0 0 0 2px #2b2118; }
+  .bc .nagel.lo { top: 8px; left: 8px; } .bc .nagel.ro { top: 8px; right: 8px; }
+  .bc .nagel.lu { bottom: 8px; left: 8px; } .bc .nagel.ru { bottom: 8px; right: 8px; }
+  .bc h2 { margin: 0; font: 700 34px/1.1 var(--pixel); letter-spacing: .01em; }
+  .bc .rolle { margin: 4px 0 10px; font: 500 18px var(--pixel); color: var(--holz-mittel); }
+  .bc .leitsatz { margin: 0 0 10px; font-size: 16px; }
+  .bc h3 { margin: 16px 0 8px; font: 700 17px var(--pixel); }
+  .bc .projekte { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  .bc .projekt { background: #fbf0d6; padding: 6px; box-shadow: 0 0 0 2px #6b4220; }
+  .bc .projekt img, .bc .projekt .bild-platzhalter { width: 100%; aspect-ratio: 16/10; object-fit: cover; display: block; }
+  .bc .projekt strong { display: block; margin-top: 5px; font: 700 14px var(--pixel); }
+  .bc .projekt span { display: block; font-size: 11.5px; line-height: 1.3; color: var(--tinte-weich); }
+  .bc .wege { display: flex; gap: 14px; margin-top: 18px; }
+  .bc .knopf { border-radius: 0; font: 700 16px var(--pixel); box-shadow: 0 4px 0 #2b2118; border: 2px solid #2b2118; }
+  .bc .knopf.haupt { background: #4f7a3a; color: #fdf6e3; }
+  .bc .knopf.neben { background: #fbf0d6; color: var(--tinte); }
+  .bc .zu-knopf { border-radius: 0; font: 700 20px var(--pixel); }
+  .bc .pfosten { position: absolute; bottom: -60px; width: 18px; height: 60px; background: #6b4220; box-shadow: 0 0 0 3px #2b2118; }
+  .bc .pfosten.l { left: 80px; } .bc .pfosten.r { right: 80px; }
+  .pixel-probe { max-width: 1200px; margin: 14px auto 0; padding: 12px 20px; background: #efe9dd; border-radius: 6px; }
+  .pixel-probe p { margin: 0 0 4px; font-size: 13px; color: #4a3d30; }
+  .pixel-probe .gross { font: 700 30px/1.3 var(--pixel); }
+  .pixel-probe .echt { font: 700 17px var(--pixel); }
+
+  /* ---------- Textlisten: gemeinsame Teile ---------- */
+  .seite { max-width: 1200px; margin: 0 auto; background: var(--creme); color: var(--tinte); border-radius: 6px; box-shadow: 0 2px 10px rgb(0 0 0 / .14); overflow: hidden; }
+  .seite h2, .seite h3, .seite h4 { color: var(--tinte); }
+  .seite .kopfleiste { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 32px; border-bottom: 1px solid var(--linie); font-size: 14px; }
+  .seite .kopfleiste .marke-name { font: 600 17px var(--serif); }
+  .seite .kopfleiste nav { display: flex; gap: 18px; align-items: center; }
+  .seite .kopfleiste nav a { color: var(--tinte); text-decoration: none; }
+  .seite .kopfleiste nav a.insel { padding: 5px 12px; border: 1.5px solid var(--holz); border-radius: 6px; font-weight: 600; }
+  .stack { display: flex; flex-wrap: wrap; gap: 5px; margin: 0; padding: 0; list-style: none; }
+  .stack li { padding: 1px 8px; border: 1px solid var(--linie); border-radius: 4px; background: #fffaf0; font-size: 12.5px; color: var(--tinte-weich); }
+  .links { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 14px; }
+  .links a { font-weight: 600; }
+  .links small { color: var(--tinte-weich); font-size: 12px; }
+  .links .hinweis { color: var(--tinte-weich); }
+  .repo { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 11.5px !important; }
+  .in-arbeit {
+    display: inline-block; margin-left: 8px; padding: 0 7px; border: 1px solid #a89a80; border-radius: 99px;
+    font: 500 11.5px/1.6 var(--sans); color: #6e6250; vertical-align: 3px; background: transparent;
+  }
+  .seite h4 { margin: 14px 0 3px; font: 600 12px var(--sans); letter-spacing: .07em; text-transform: uppercase; color: var(--holz-mittel); }
+  .seite p { margin: 0; }
+  .kontakt-block dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 18px; margin: 8px 0 0; }
+  .kontakt-block dt { font-weight: 600; }
+  .kontakt-block dd { margin: 0; }
+  .namensnennung { padding: 16px 32px 22px; border-top: 1px solid var(--linie); font-size: 13px; color: var(--tinte-weich); }
+
+  /* ---------- Textliste A: Karten-Raster + kompakte Liste ---------- */
+  .ta .held { padding: 44px 32px 34px; display: grid; grid-template-columns: 1.3fr 1fr; gap: 36px; align-items: end; }
+  .ta .held .rolle { margin: 0; font: 600 13px var(--sans); letter-spacing: .08em; text-transform: uppercase; color: var(--holz-mittel); }
+  .ta .held h1 { margin: 4px 0 10px; font: 600 44px/1.1 var(--serif); }
+  .ta .held .leitsatz { font-size: 19px; line-height: 1.45; }
+  .ta .bereich { padding: 8px 32px 36px; }
+  .ta .bereich > h2 { margin: 0 0 16px; font: 600 24px var(--serif); }
+  .ta .raster { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+  .ta .karte { display: flex; flex-direction: column; background: #fffaf0; border: 1px solid var(--linie); border-radius: 10px; overflow: hidden; }
+  .ta .karte > img, .ta .karte > .bild-platzhalter { width: 100%; aspect-ratio: 16/10; object-fit: cover; display: block; border-bottom: 1px solid var(--linie); }
+  .ta .karte .rumpf { padding: 18px 20px 20px; display: flex; flex-direction: column; gap: 2px; flex: 1; }
+  .ta .karte h3 { margin: 0; font: 600 22px var(--serif); }
+  .ta .karte .satz { margin: 2px 0 10px; font-size: 15.5px; font-weight: 500; }
+  .ta .karte .rumpf p { font-size: 14.5px; }
+  .ta .karte .links { margin-top: auto; padding-top: 14px; }
+  .ta .kompakt { display: grid; grid-template-columns: 1fr 1fr; gap: 0 28px; }
+  .ta .kompakt article { padding: 16px 0; border-top: 1px solid var(--linie); }
+  .ta .kompakt h3 { margin: 0; font: 600 18px var(--sans); }
+  .ta .kompakt .satz { margin: 2px 0 6px; font-size: 14.5px; }
+  .ta .kompakt p { font-size: 13.5px; }
+  .ta .kompakt .stack { margin-top: 8px; }
+  .ta .kompakt .links { margin-top: 8px; font-size: 13px; }
+  .ta .kontakt-block { padding: 26px 32px; background: var(--papier); }
+  .ta .kontakt-block h2 { margin: 0; font: 600 24px var(--serif); }
+
+  /* ---------- Textliste B: Fallstudien untereinander ---------- */
+  .tb .held { max-width: 760px; margin: 0 auto; padding: 56px 24px 40px; text-align: center; }
+  .tb .held h1 { margin: 0; font: 600 50px/1.1 var(--serif); }
+  .tb .held .rolle { margin: 8px 0 18px; font-size: 18px; color: var(--holz-mittel); font-weight: 500; }
+  .tb .held .leitsatz { font: 500 22px/1.4 var(--serif); margin-bottom: 18px; }
+  .tb .held .platzhalter { text-align: left; }
+  .tb .held .sprung { display: flex; justify-content: center; flex-wrap: wrap; gap: 6px 18px; margin-top: 20px; font-size: 14px; }
+  .tb .fall { max-width: 980px; margin: 0 auto; padding: 40px 24px; border-top: 1px solid var(--linie); }
+  .tb .fall .nummer { font: 600 13px var(--sans); color: var(--holz-mittel); letter-spacing: .08em; }
+  .tb .fall h3 { margin: 2px 0 4px; font: 600 32px/1.15 var(--serif); }
+  .tb .fall .satz { font-size: 18px; margin-bottom: 18px; max-width: 760px; }
+  .tb .fall > img, .tb .fall > .bild-platzhalter { width: 100%; aspect-ratio: 16/9; object-fit: cover; object-position: top; display: block; border-radius: 10px; border: 1px solid var(--linie); }
+  .tb .fall > .bild-platzhalter { aspect-ratio: 16/6; }
+  .tb .fall .zweispaltig { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; margin-top: 8px; }
+  .tb .fall .zweispaltig p { font-size: 15.5px; }
+  .tb .fall .fuss { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-top: 20px; padding-top: 14px; border-top: 1px dashed var(--linie); }
+  .tb .weitere { max-width: 980px; margin: 0 auto; padding: 36px 24px 10px; border-top: 2px solid var(--linie); }
+  .tb .weitere > h2 { margin: 0 0 4px; font: 600 26px var(--serif); }
+  .tb .weitere > p { color: var(--tinte-weich); margin-bottom: 10px; }
+  .tb .weitere article { padding: 18px 0; border-top: 1px solid var(--linie); display: grid; grid-template-columns: 240px 1fr; gap: 24px; }
+  .tb .weitere h3 { margin: 0; font: 600 18px var(--sans); }
+  .tb .weitere .links { margin-top: 8px; font-size: 13px; flex-direction: column; gap: 2px; }
+  .tb .weitere p { font-size: 14px; }
+  .tb .weitere .satz { font-size: 14px; font-weight: 500; margin-bottom: 4px; }
+  .tb .kontakt-block { max-width: 980px; margin: 0 auto; padding: 30px 24px 34px; border-top: 2px solid var(--linie); text-align: center; }
+  .tb .kontakt-block h2 { margin: 0; font: 600 26px var(--serif); }
+  .tb .kontakt-block dl { display: inline-grid; text-align: left; }
+  .tb .namensnennung { text-align: center; }
+
+  /* ---------- Textliste C: zweispaltig mit festem Über-mich-Block ---------- */
+  .tc .gitter { display: grid; grid-template-columns: 330px 1fr; align-items: start; }
+  .tc aside { position: sticky; top: 0; min-height: 100%; padding: 36px 28px; background: var(--holz); color: var(--creme); align-self: stretch; }
+  .tc aside h1 { margin: 0; font: 600 32px/1.12 var(--serif); color: var(--creme); }
+  .tc aside .rolle { margin: 6px 0 16px; color: #e3c79a; font-weight: 500; }
+  .tc aside .leitsatz { font-size: 16px; line-height: 1.5; margin-bottom: 14px; }
+  .tc aside .platzhalter { background: rgb(255 255 255 / .06); border-color: #8d6c46; color: #e9d9bd; font-size: 13.5px; }
+  .tc aside .platzhalter b { background: #5b4330; color: var(--creme); }
+  .tc aside nav { margin: 22px 0; display: grid; gap: 4px; font-size: 14px; }
+  .tc aside nav a { color: var(--creme); text-decoration: none; opacity: .9; }
+  .tc aside nav a::before { content: "→ "; color: #c9a36b; }
+  .tc aside .kontakt-block { padding-top: 16px; border-top: 1px solid #5b4330; font-size: 14px; }
+  .tc aside .kontakt-block h2 { margin: 0; font: 600 12px var(--sans); letter-spacing: .08em; text-transform: uppercase; color: #c9a36b; }
+  .tc aside a { color: #f2c98d; }
+  .tc aside .knopf { margin-top: 18px; border-color: #c9a36b; color: var(--creme); padding: 8px 14px; font-size: 14px; }
+  .tc main { padding: 32px 32px 10px; }
+  .tc main > h2 { margin: 0 0 14px; font: 600 24px var(--serif); }
+  .tc .quer { display: grid; grid-template-columns: 260px 1fr; gap: 22px; padding: 20px 0 24px; border-top: 1px solid var(--linie); }
+  .tc .quer > img, .tc .quer > .bild-platzhalter { width: 100%; aspect-ratio: 16/10; object-fit: cover; display: block; border-radius: 8px; border: 1px solid var(--linie); }
+  .tc .quer h3 { margin: 0; font: 600 22px var(--serif); }
+  .tc .quer .satz { margin: 2px 0 4px; font-weight: 500; font-size: 15px; }
+  .tc .quer p { font-size: 14.5px; }
+  .tc .quer .stack, .tc .quer .links { margin-top: 12px; }
+  .tc .weitere { margin-top: 18px; }
+  .tc .weitere table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  .tc .weitere td { vertical-align: top; padding: 14px 10px 14px 0; border-top: 1px solid var(--linie); }
+  .tc .weitere td:first-child { width: 190px; }
+  .tc .weitere h3 { margin: 0; font: 600 16px var(--sans); }
+  .tc .weitere .satz { font-weight: 500; margin-bottom: 4px; }
+  .tc .weitere .links { flex-direction: column; gap: 0; font-size: 12.5px; margin-top: 6px; }
+  .tc .weitere .stack { margin-top: 8px; }
+  .tc .namensnennung { padding-left: 0; padding-right: 0; margin-top: 18px; }
+
+  /* ---------- Handy ---------- */
+  @media (max-width: 700px) {
+    .seite { border-radius: 0; }
+    .seite .kopfleiste { padding: 12px 16px; }
+    .seite .kopfleiste nav a:not(.insel) { display: none; }
+    .ta .held { grid-template-columns: 1fr; gap: 14px; padding: 28px 16px 22px; }
+    .ta .held h1 { font-size: 32px; }
+    .ta .held .leitsatz { font-size: 17px; }
+    .ta .bereich { padding: 6px 16px 26px; }
+    .ta .raster, .ta .kompakt { grid-template-columns: 1fr; }
+    .ta .kontakt-block { padding: 22px 16px; }
+    .tb .held { padding: 34px 16px 26px; }
+    .tb .held h1 { font-size: 34px; }
+    .tb .held .leitsatz { font-size: 18px; }
+    .tb .fall, .tb .weitere, .tb .kontakt-block { padding-left: 16px; padding-right: 16px; }
+    .tb .fall { padding-top: 28px; padding-bottom: 28px; }
+    .tb .fall h3 { font-size: 26px; }
+    .tb .fall .satz { font-size: 16px; }
+    .tb .fall .zweispaltig, .tb .weitere article { grid-template-columns: 1fr; gap: 6px; }
+    .tc .gitter { grid-template-columns: 1fr; }
+    .tc aside { position: static; padding: 26px 16px; }
+    .tc aside nav { display: none; }
+    .tc main { padding: 22px 16px 6px; }
+    .tc .quer { grid-template-columns: 1fr; gap: 12px; }
+    .tc .weitere td { display: block; width: auto !important; padding: 0; border: 0; }
+    .tc .weitere tr { display: block; padding: 14px 0; border-top: 1px solid var(--linie); }
+    .namensnennung { padding: 14px 16px 20px; }
+    .variante-kopf, .teil-titel, .mock-kopf { padding-left: 14px; padding-right: 14px; }
+  }
+
+  /* Korrekturen Runde 1 */
+  .bild-platzhalter { display: flex !important; }
+  .ba .bild-platzhalter.klein strong, .bb .bild-platzhalter.klein strong { font-size: 10px; line-height: 1.1; }
+  .ba .bild-platzhalter.klein small, .bb .bild-platzhalter.klein small { display: none; }
+  .bc, .pixel-probe { font-variant-ligatures: none; font-feature-settings: "liga" 0, "clig" 0, "calt" 0, "dlig" 0; }
+  .bb .tafel-kopf { padding: 20px 24px 14px; }
+  .bb h2 { font-size: 26px; }
+  .bb .rolle { margin-bottom: 6px; }
+  .bb .leitsatz { font-size: 14px; }
+  .bb .tafel-rumpf { padding: 10px 24px 0; }
+  .bb .platzhalter { padding: 6px 10px; font-size: 12.5px; }
+  .bb li { padding: 5px 0; }
+  .bb .wege { grid-template-columns: 1fr 1fr; padding: 12px 24px 18px; }
+  .bb .wege .knopf { padding: 10px 8px; font-size: 14px; }
+</style>
+</head>
+<body>
+
+<header class="mock-kopf">
+  <h1>Mock: Begrüßung und Textliste</h1>
+  <p>Portfolio – Projekt-Insel, Stand 2026-12-06. Wegwerf-Entwurf zum Entscheiden, kein App-Code.</p>
+  <ul>
+    <li><strong>Beispieldaten:</strong> Projekttexte, Stack und Links echt aus <code>src/projekte.ts</code>, Kontakt aus <code>src/kontakt.ts</code>. Die 2–3 Sätze „Über mich“ und der Leitsatz sind <strong>Platzhalter</strong>, der Entwickler formuliert sie selbst.</li>
+    <li><strong>Hintergrund der Begrüßung:</strong> Bildschirmfoto der heutigen Startinsel (1280 × 800).</li>
+    <li><strong>Schriften:</strong> Inter (Fließtext), Fraunces (Überschriften A/B), Pixelify Sans (nur Überschriften in Begrüßung C), alle von Google Fonts unter SIL Open Font License. Im Mock von Google geladen, in der App selbst ausgeliefert.</li>
+    <li>Varianten untereinander: Begrüßung A/B/C (nur Desktop), dann Textliste A/B/C (Desktop und Handy). Das ✕ einer Begrüßung schließt sie, der Knopf „Über mich“ öffnet sie wieder.</li>
+  </ul>
+</header>
+
+<!-- =================== TEIL 1: BEGRÜSSUNG =================== -->
+<h2 class="teil-titel">Teil 1 · Begrüßung</h2>
+<p class="nur-desktop-hinweis">Die Begrüßung entfällt am Handy, dort erscheint direkt die Textliste. Teil 1 ist deshalb nur in der Desktop-Ansicht zu sehen.</p>
+
+<section class="begruessung-teil">
+  <div data-v="ba"><div class="variante-kopf">
+    <h3>Begrüßung A – Zentrale Tafel über abgedunkelter Insel</h3>
+    <p>Klassischer Dialog: Die Insel tritt zurück, Name, Leitsatz und die vier Vorzeigeprojekte stehen ruhig im Mittelpunkt.</p>
+  </div>
+  <div class="buehne ba">
+    <div class="schleier"></div>
+    <div class="tafel" role="dialog" aria-label="Begrüßung">
+      <button class="zu-knopf" aria-label="Begrüßung schließen">✕</button>
+      <p class="rolle">AI Engineer · Project Manager</p>
+      <h2>Matthias Dornheim</h2>
+      <p class="leitsatz">Ich baue KI-gestützte Software und führe Projekte strukturiert von der Idee bis zum Livegang.</p>
+      <p class="platzhalter"><b>PLATZHALTER</b>Zwei bis drei Sätze über mich: woher ich komme, was ich mit KI baue und wie ich Projekte führe. Formuliert der Entwickler selbst.</p>
+      <div class="projekte" data-begruessung="a"></div>
+      <div class="wege">
+        <a class="knopf haupt" href="#">Insel erkunden</a>
+        <a class="knopf neben" href="#">Projekte als Liste</a>
+        <small>Pfeiltasten laufen · Leertaste Schild lesen</small>
+      </div>
+    </div>
+    <button class="wieder">Über mich</button>
+  </div></div>
+
+  <div data-v="bb"><div class="variante-kopf">
+    <h3>Begrüßung B – Seitliche Karte, Insel bleibt sichtbar</h3>
+    <p>Die Insel ist sofort spielbar zu sehen, die Karte rechts erklärt, wer das ist, wie ein Profil neben der Karte eines Kartendienstes.</p>
+  </div>
+  <div class="buehne bb">
+    <div class="schleier"></div>
+    <div class="tafel" role="dialog" aria-label="Begrüßung">
+      <div class="tafel-kopf">
+        <button class="zu-knopf" aria-label="Begrüßung schließen">✕</button>
+        <h2>Matthias Dornheim</h2>
+        <p class="rolle">AI Engineer · Project Manager</p>
+        <p class="leitsatz">Ich baue KI-gestützte Software und führe Projekte strukturiert von der Idee bis zum Livegang.</p>
+      </div>
+      <div class="tafel-rumpf">
+        <p class="platzhalter"><b>PLATZHALTER</b>Zwei bis drei Sätze über mich, formuliert der Entwickler selbst.</p>
+        <p class="abschnitt-label" style="margin-top:14px">Vorzeigeprojekte</p>
+        <ol data-begruessung="b"></ol>
+      </div>
+      <div class="wege">
+        <a class="knopf haupt" href="#">Insel erkunden</a>
+        <a class="knopf neben" href="#">Projekte als Liste</a>
+      </div>
+    </div>
+    <button class="wieder">Über mich</button>
+  </div></div>
+
+  <div data-v="bc"><div class="variante-kopf">
+    <h3>Begrüßung C – Holzschild im Pixel-Stil</h3>
+    <p>Die Tafel gehört zur Spielwelt: Holzrahmen, Nägel, Pfosten und Pixelschrift nur für Überschriften, Fließtext bleibt gut lesbar.</p>
+  </div>
+  <div class="buehne bc">
+    <div class="schleier"></div>
+    <div class="tafel" role="dialog" aria-label="Begrüßung">
+      <div class="pfosten l"></div><div class="pfosten r"></div>
+      <div class="brett">
+        <span class="nagel lo"></span><span class="nagel ro"></span><span class="nagel lu"></span><span class="nagel ru"></span>
+        <button class="zu-knopf" aria-label="Begrüßung schließen">✕</button>
+        <h2>Matthias Dornheim</h2>
+        <p class="rolle">AI Engineer · Project Manager</p>
+        <p class="leitsatz">Ich baue KI-gestützte Software und führe Projekte strukturiert von der Idee bis zum Livegang.</p>
+        <p class="platzhalter"><b>PLATZHALTER</b>Zwei bis drei Sätze über mich, formuliert der Entwickler selbst.</p>
+        <h3>Vorzeigeprojekte</h3>
+        <div class="projekte" data-begruessung="c"></div>
+        <div class="wege">
+          <a class="knopf haupt" href="#">Insel erkunden</a>
+          <a class="knopf neben" href="#">Projekte als Liste</a>
+        </div>
+      </div>
+    </div>
+    <button class="wieder">Über mich</button>
+  </div>
+  <div class="pixel-probe">
+    <p>Probe Pixelify Sans, echte Größe und vergrößert. Das kleine „i“ und die Umlaute sind sauber. <strong>Aber:</strong> „fi“ erscheint als „A“ (fertig ok, „Profil“ wird „ProAl“), und das kleine „j“ sieht aus wie ein großes „J“ („ProJekte“).</p>
+    <div class="echt">Matthias · Insel erkunden · KI-Werkstatt · Vorzeigeprojekte · Musik-Bingo · fertig · Profil · fini ili</div>
+    <div class="gross">Matthias · Insel erkunden · Musik-Bingo · fertig · fini ili · Projekte äöü</div>
+  </div></div>
+</section>
+
+<!-- =================== TEIL 2: TEXTLISTE =================== -->
+<h2 class="teil-titel">Teil 2 · Textliste</h2>
+
+<div data-v="ta">
+<div class="variante-kopf">
+  <h3>Textliste A – Karten-Raster und kompakte Liste</h3>
+  <p>Vier gleich große Karten mit Bild zeigen auf einen Blick, was fertig ist; die Projekte in Arbeit folgen dichter und ohne Bild.</p>
+</div>
+<article class="seite ta">
+  <div class="kopfleiste">
+    <span class="marke-name">Matthias Dornheim</span>
+    <nav><a href="#">Projekte</a><a href="#">In Arbeit</a><a href="#">Kontakt</a><a class="insel" href="#">Zur Insel</a></nav>
+  </div>
+  <div class="held">
+    <div>
+      <p class="rolle">AI Engineer · Project Manager</p>
+      <h1>Matthias Dornheim</h1>
+      <p class="leitsatz">Ich baue KI-gestützte Software und führe Projekte strukturiert von der Idee bis zum Livegang.</p>
+    </div>
+    <p class="platzhalter"><b>PLATZHALTER</b>Zwei bis drei Sätze über mich: woher ich komme, was ich mit KI baue und wie ich Projekte führe. Formuliert der Entwickler selbst.</p>
+  </div>
+  <section class="bereich">
+    <h2>Vorzeigeprojekte</h2>
+    <div class="raster" data-liste="a-vorzeige"></div>
+  </section>
+  <section class="bereich">
+    <h2>Weitere Projekte <span class="in-arbeit" style="vertical-align:5px">in Arbeit</span></h2>
+    <div class="kompakt" data-liste="a-weitere"></div>
+  </section>
+  <section class="kontakt-block" data-kontakt></section>
+  <footer class="namensnennung" data-namensnennung></footer>
+</article>
+</div>
+
+<div data-v="tb">
+<div class="variante-kopf">
+  <h3>Textliste B – Fallstudien untereinander mit großem Bild</h3>
+  <p>Jedes Vorzeigeprojekt bekommt eine eigene Fallstudie mit breitem Bild und zwei Spalten Text; liest sich wie ein Magazin, ist aber am längsten.</p>
+</div>
+<article class="seite tb">
+  <div class="kopfleiste">
+    <span class="marke-name">Matthias Dornheim</span>
+    <nav><a href="#">Projekte</a><a href="#">Kontakt</a><a class="insel" href="#">Zur Insel</a></nav>
+  </div>
+  <div class="held">
+    <h1>Matthias Dornheim</h1>
+    <p class="rolle">AI Engineer · Project Manager</p>
+    <p class="leitsatz">Ich baue KI-gestützte Software und führe Projekte strukturiert von der Idee bis zum Livegang.</p>
+    <p class="platzhalter"><b>PLATZHALTER</b>Zwei bis drei Sätze über mich: woher ich komme, was ich mit KI baue und wie ich Projekte führe. Formuliert der Entwickler selbst.</p>
+    <div class="sprung" data-sprung></div>
+  </div>
+  <div data-liste="b-vorzeige"></div>
+  <section class="weitere">
+    <h2>Weitere Projekte</h2>
+    <p>Diese Projekte sind noch in Arbeit.</p>
+    <div data-liste="b-weitere"></div>
+  </section>
+  <section class="kontakt-block" data-kontakt></section>
+  <footer class="namensnennung" data-namensnennung></footer>
+</article>
+</div>
+
+<div data-v="tc">
+<div class="variante-kopf">
+  <h3>Textliste C – Zweispaltig mit festem Über-mich-Block</h3>
+  <p>Links bleibt die dunkle Visitenkarte mit Kontakt beim Scrollen stehen, rechts laufen die Projekte als Querkarten; am Handy wird die Visitenkarte zum Kopf.</p>
+</div>
+<article class="seite tc">
+  <div class="gitter">
+    <aside>
+      <h1>Matthias Dornheim</h1>
+      <p class="rolle">AI Engineer · Project Manager</p>
+      <p class="leitsatz">Ich baue KI-gestützte Software und führe Projekte strukturiert von der Idee bis zum Livegang.</p>
+      <p class="platzhalter"><b>PLATZHALTER</b>Zwei bis drei Sätze über mich, formuliert der Entwickler selbst.</p>
+      <nav data-sprung-c></nav>
+      <section class="kontakt-block" data-kontakt-kurz></section>
+      <a class="knopf neben" href="#">Zur Insel</a>
+    </aside>
+    <main>
+      <h2>Vorzeigeprojekte</h2>
+      <div data-liste="c-vorzeige"></div>
+      <section class="weitere">
+        <h2 style="margin:0 0 6px;font:600 22px var(--serif)">Weitere Projekte <span class="in-arbeit" style="vertical-align:4px">in Arbeit</span></h2>
+        <table><tbody data-liste="c-weitere"></tbody></table>
+      </section>
+      <footer class="namensnennung" data-namensnennung></footer>
+    </main>
+  </div>
+</article>
+</div>
+<div style="height:40px"></div>
+
+<script>
+// Echte Daten aus src/projekte.ts (Stand 2026-12-06)
+const P = {
+  "claude-ecosystem": { name: "KI-Werkstatt", inArbeit: false,
+    kurz: "Mein Betriebssystem für die Arbeit mit KI-Agents: Regeln, Abläufe und Prüfungen, die jedes meiner Projekte nutzt.",
+    pl: "KI-Agents schreiben schnell Code, vergessen aber Absprachen, raten bei Unklarem und melden „fertig“, ohne zu prüfen. Die Werkstatt gibt ihnen einen festen Rahmen: Jedes Projekt startet aus derselben Vorlage, Skills führen durch feste Abläufe (befragen → planen → testgetrieben bauen → Review), spezialisierte Agents übernehmen Teilaufgaben wie Mocks, Plan-Prüfung oder das Lesen fremder Quellen, und Hooks blockieren riskante Aktionen, bevor sie passieren.",
+    stack: ["Claude Code","Skills","Agents","Hooks","Obsidian","Bash","Python"],
+    gelernt: "Ein Agent ist so gut wie der Prozess um ihn herum. Die wirksamsten Regeln sind die, die sich automatisch prüfen lassen: Ein Skript läuft vor jedem Commit, ein zweiter Agent prüft mit frischem Kontext gegen den Plan. Fremde Inhalte wie Webseiten liest nur ein Agent ohne Schreibrechte, als Schutz gegen versteckte Anweisungen (Prompt Injection). Entscheidungen landen als ADRs, damit auch die nächste Sitzung sie kennt.",
+    repo: null, codeHinweis: "Repo folgt", live: null, liveHinweis: "Ein öffentlicher Auszug ist in Arbeit", bild: false },
+  "tages-dashboard": { name: "Tages-Dashboard", inArbeit: false,
+    kurz: "Mein Live-Dashboard für KI-News, Sport und Schritte, mit Zusammenfassungen von einem lokalen Sprachmodell.",
+    pl: "Nachrichten, Spielstände und Gesundheitsdaten lagen in vielen Apps verteilt. Das Dashboard zeigt alles auf einer Seite, als Web-App auf iPhone und iPad und als Mac-App. Jeder Bereich ist eine eigene Kachel mit eigener Datenquelle. Ein Sprachmodell läuft lokal auf dem Mac, fasst neue KI-Artikel zusammen und schreibt Spielberichte zu beendeten Partien.",
+    stack: ["Next.js","TypeScript","Tailwind CSS","Supabase Auth","Postgres","PWA","Tauri","Vercel","Vitest","GitHub Actions"],
+    gelernt: "KI im Produkt braucht Prüfung wie jeder andere Code. Jeder Spielbericht wird automatisch geprüft (Länge, Sprache, Endstand, alle Torschützen) und verworfen, wenn er durchfällt. Vor dem Betrieb habe ich das Modell an zehn schwierigen echten Partien bewertet und danach gewechselt. Weil das Modell lokal läuft, kostet es nichts pro Aufruf, und die Website ruft nie selbst ein Modell auf. Login und Schlüssel bleiben ganz auf dem Server.",
+    repo: "https://github.com/Matzee3007/tages-dashboard", codeHinweis: "", live: null, liveHinweis: "Live-Seite privat (mit Anmeldung)", bild: true },
+  "quiz-poker": { name: "Quiz-Poker", inArbeit: false,
+    kurz: "Quiz für Spieleabende: Alle setzen Pokerchips auf ihr Wissen, bevor die Frage kommt.",
+    pl: "Bei Quizabenden gewinnt meist, wer am meisten weiß. Mit Quiz-Poker zählt auch, wie gut man sich selbst einschätzt: Wer vor der Frage viel setzt, gewinnt oder verliert viel. Ein Quiz-Master eröffnet einen Spielraum, alle spielen am eigenen Gerät mit, und eigene Quizze entstehen im Editor.",
+    stack: ["Svelte 5","TypeScript","Vite","Cloudflare Workers","Durable Objects","WebSockets","Cloudflare D1","Better Auth","Vitest","GitHub Actions"],
+    gelernt: "Echtzeit-Spiele brauchen eine Stelle, die die Wahrheit hält. Bei Quiz-Poker ist das der Server: Jedes Gerät bekommt nur, was seine Rolle gerade sehen darf, Lösungen und fremde Einsätze erst bei der Auflösung. Ein Fehler, der nur in 6 von 40 Testläufen auftrat, kam ans Licht, weil ein Prüf-Agent die Tests immer wieder laufen ließ. Ursache war gemeinsam genutzter Zufall zwischen zwei Tests.",
+    repo: "https://github.com/Matzee3007/quiz-poker", codeHinweis: "", live: "https://quiz-poker.matzee3007.workers.dev", liveHinweis: "Beispiel-Quiz ohne Anmeldung", bild: true },
+  "musik-app": { name: "Musik-Bingo", inArbeit: false,
+    kurz: "Musik-Bingo für Spieleabende: Ein Rad wählt die Kategorie, ein Song läuft, wer richtig liegt, hakt ein Feld ab.",
+    pl: "Musik-Quiz am Spieleabend heißt meist: Einer spielt Songs, alle rufen durcheinander. Bei Musik-Bingo ist der Laptop der Tisch mit Rad und Musik aus einer Spotify-Playlist, die Mitspieler treten per QR-Code bei und spielen ihre Karte am Handy. Online überträgt der DJ den Ton direkt an alle.",
+    stack: ["Next.js","React","TypeScript","Tailwind CSS","Supabase Realtime","Spotify Web API","MusicBrainz","WebRTC","Vercel","Vitest","Playwright"],
+    gelernt: "Erst der Test mit echten Handys zeigte, dass der erste Ansatz an einem Limit des Echtzeit-Dienstes scheiterte (5 Änderungen in 30 Sekunden). Ein Mitschnitt der Verbindung zeigte die Ursache, danach habe ich den Spielstand umgebaut. Seitdem spielen Bots im Browser Tisch und Spieler bei jeder Änderung durch. Spotify erlaubt einer privaten App nur fünf Konten, deshalb meldet sich nur der DJ an.",
+    repo: "https://github.com/Matzee3007/musik-app", codeHinweis: "", live: "https://musik-bingo.vercel.app", liveHinweis: "„Demo starten“ ohne Spotify-Konto", bild: true },
+  "karten-app": { name: "Sammelkartenspiel", inArbeit: true,
+    kurz: "Ein Sammelkartenspiel für den Desktop mit eigenen Karten und eigenem Regelwerk.",
+    pl: "Bei Sammelkartenspielen stecken die Fehler meist in seltenen Sonderfällen der Regeln, die beim Spielen kaum auffallen. Hier spielt man erst gegen einen Computergegner, später online gegen Freunde. Regelwerk und Karten sind Daten, getrennt von der Grafik, damit sich jede Regel testen lässt. Ziel ist eine Veröffentlichung auf Steam.",
+    stack: ["Godot 4","GDScript","GdUnit4","gdtoolkit"],
+    gelernt: "Bevor Code entstand, hat ein KI-Agent mich in Befragungsrunden zum Regelwerk ausgefragt, bis jede Regel eindeutig war. So wurden Lücken sichtbar, bevor sie zu Fehlern im Code wurden.",
+    repo: null, codeHinweis: "Code privat", live: null, liveHinweis: "Noch nicht veröffentlicht", bild: false },
+  "launcher": { name: "Spiele-Launcher", inArbeit: true,
+    kurz: "Eine Mac-App, die meine Spiele auf einer Startfläche zeigt und per Klick startet.",
+    pl: "Meine Spiele laufen an verschiedenen Orten, manche im Browser, manche auf dem Desktop. Der Launcher sammelt sie an einer Stelle und zeigt, ob die Web-Spiele gerade online sind. Später installiert und aktualisiert er auch Desktop-Spiele.",
+    stack: ["Tauri 2","Rust","Svelte 5","TypeScript","Vite","Vitest"],
+    gelernt: "Ein Teil in Rust erledigt die echte Arbeit auf dem Rechner (Status abfragen, Dateien schreiben). Das war meine erste Sprache mit strengem Compiler, deshalb ist dieser Teil mit eigenen Tests abgesichert.",
+    repo: null, codeHinweis: "Code privat", live: null, liveHinweis: "Läuft bisher nur auf meinem Mac", bild: false },
+  "sport-fantasy": { name: "Sport-Fantasy", inArbeit: true,
+    kurz: "Fantasy-Sport für Bundesliga, Premier League, NFL und Formel 1: eigene Teams aufstellen, Punkte aus echten Spielen sammeln.",
+    pl: "Fantasy-Spiele gibt es meist nur für eine Liga. Sport-Fantasy bringt mehrere Sportarten in eine App. Gebaut wird zuerst die Schnittstelle (API), danach kommen echte Spieldaten und der Fantasy-Kern.",
+    stack: ["Python","FastAPI","Pydantic","Supabase","Postgres","psycopg","uv","ruff","pytest"],
+    gelernt: "Mein erstes Projekt mit Claude Code. Hier entstand die Arbeitsweise mit Projektvision, Phasen, ADRs und Lernjournal, die alle späteren Projekte übernommen haben.",
+    repo: null, codeHinweis: "Code privat", live: null, liveHinweis: "Noch nicht online", bild: false },
+  "football-sim-27": { name: "Football Sim 27", inArbeit: true,
+    kurz: "Ein 3D-Aufbau- und Managementspiel: einen erfundenen Fußballclub aufbauen und zu Titeln führen.",
+    pl: "Ich wollte ein Managerspiel, in dem der Aufbau des Vereinsgeländes und die sportliche Führung zusammengehören. Man baut Gelände, Gebäude, Team und Personal auf und führt den Club durch simulierte Ligen. Ziel ist eine marktfähige Veröffentlichung auf Steam.",
+    stack: ["Godot 4","GDScript","GdUnit4","gdtoolkit"],
+    gelernt: "Das erste Projekt, das von Anfang an wie ein Produkt geplant ist: Anforderungen, Tests, Sicherheit und Veröffentlichung stehen als Leitplanken im Repo, bevor die erste Spielszene entsteht.",
+    repo: null, codeHinweis: "Code privat", live: null, liveHinweis: "Noch nicht veröffentlicht, Ziel ist Steam", bild: false },
+};
+const VORZEIGE = ["claude-ecosystem", "tages-dashboard", "quiz-poker", "musik-app"];
+const WEITERE = ["karten-app", "launcher", "sport-fantasy", "football-sim-27"];
+const GITHUB = "https://github.com/Matzee3007";
+const EMAIL = "matthias.dornheim@gmx.net";
+
+function bild(id, klein) {
+  const p = P[id];
+  if (p.bild) return `<img src="../../public/haus/bilder/${id}.png" alt="Bildschirmfoto ${p.name}">`;
+  if (klein) return `<div class="bild-platzhalter klein"><strong>KI-Werkstatt</strong><small>Bild folgt</small></div>`;
+  return `<div class="bild-platzhalter"><div class="fluss"><span>befragen</span><i>→</i><span>planen</span><i>→</i><span>testgetrieben bauen</span><i>→</i><span>Review</span></div><small>KI-Werkstatt · Bild folgt</small></div>`;
+}
+function stack(id) { return `<ul class="stack">${P[id].stack.map(s => `<li>${s}</li>`).join("")}</ul>`; }
+function links(id) {
+  const p = P[id];
+  const code = p.repo
+    ? `<span><a href="${p.repo}">Code auf GitHub</a> <small class="repo">${p.repo.split("/").pop()}</small></span>`
+    : `<span class="hinweis">${p.codeHinweis}</span>`;
+  const live = p.live
+    ? `<span><a href="${p.live}">Live-Seite</a> <small>${p.liveHinweis}</small></span>`
+    : `<span class="hinweis">${p.liveHinweis}</span>`;
+  return `<div class="links">${code}${live}</div>`;
+}
+const marke = id => P[id].inArbeit ? `<span class="in-arbeit">in Arbeit</span>` : "";
+const fill = (sel, html) => document.querySelectorAll(sel).forEach(el => el.innerHTML = html);
+
+// Begrüßung
+fill('[data-begruessung="a"]', VORZEIGE.map(id => `<div class="projekt">${bild(id, true)}<div><strong>${P[id].name}</strong><span>${P[id].kurz}</span></div></div>`).join(""));
+fill('[data-begruessung="b"]', VORZEIGE.map(id => `<li>${bild(id, true)}<div><strong>${P[id].name}</strong><span>${P[id].kurz}</span></div></li>`).join(""));
+fill('[data-begruessung="c"]', VORZEIGE.map(id => `<div class="projekt">${bild(id, true)}<strong>${P[id].name}</strong></div>`).join(""));
+
+// Textliste A
+fill('[data-liste="a-vorzeige"]', VORZEIGE.map(id => `<div class="karte">${bild(id)}<div class="rumpf">
+  <h3>${P[id].name}</h3><p class="satz">${P[id].kurz}</p>${stack(id)}
+  <h4>Problem und Lösung</h4><p>${P[id].pl}</p>
+  <h4>Was ich gelernt habe</h4><p>${P[id].gelernt}</p>${links(id)}</div></div>`).join(""));
+fill('[data-liste="a-weitere"]', WEITERE.map(id => `<article><h3>${P[id].name}</h3><p class="satz">${P[id].kurz}</p>
+  <h4>Problem und Lösung</h4><p>${P[id].pl}</p><h4>Was ich gelernt habe</h4><p>${P[id].gelernt}</p>${stack(id)}${links(id)}</article>`).join(""));
+
+// Textliste B
+fill('[data-sprung]', VORZEIGE.map(id => `<a href="#">${P[id].name}</a>`).join("") + `<a href="#">Weitere Projekte</a><a href="#">Kontakt</a>`);
+fill('[data-liste="b-vorzeige"]', VORZEIGE.map((id, i) => `<section class="fall"><div class="nummer">0${i + 1} / 04</div>
+  <h3>${P[id].name}</h3><p class="satz">${P[id].kurz}</p>${bild(id)}
+  <div class="zweispaltig"><div><h4>Problem und Lösung</h4><p>${P[id].pl}</p></div><div><h4>Was ich gelernt habe</h4><p>${P[id].gelernt}</p></div></div>
+  <div class="fuss">${stack(id)}${links(id)}</div></section>`).join(""));
+fill('[data-liste="b-weitere"]', WEITERE.map(id => `<article><div><h3>${P[id].name}${marke(id)}</h3>${links(id)}</div>
+  <div><p class="satz">${P[id].kurz}</p><h4>Problem und Lösung</h4><p>${P[id].pl}</p><h4>Was ich gelernt habe</h4><p>${P[id].gelernt}</p><div style="margin-top:8px">${stack(id)}</div></div></article>`).join(""));
+
+// Textliste C
+fill('[data-sprung-c]', VORZEIGE.map(id => `<a href="#">${P[id].name}</a>`).join("") + `<a href="#">Weitere Projekte</a>`);
+fill('[data-liste="c-vorzeige"]', VORZEIGE.map(id => `<div class="quer">${bild(id)}<div>
+  <h3>${P[id].name}</h3><p class="satz">${P[id].kurz}</p>
+  <h4>Problem und Lösung</h4><p>${P[id].pl}</p><h4>Was ich gelernt habe</h4><p>${P[id].gelernt}</p>${stack(id)}${links(id)}</div></div>`).join(""));
+fill('[data-liste="c-weitere"]', WEITERE.map(id => `<tr><td><h3>${P[id].name}</h3>${links(id)}</td>
+  <td><p class="satz">${P[id].kurz}</p><h4>Problem und Lösung</h4><p>${P[id].pl}</p><h4>Was ich gelernt habe</h4><p>${P[id].gelernt}</p>${stack(id)}</td></tr>`).join(""));
+
+// Kontakt und Namensnennung
+const kontaktDl = `<dl><dt>GitHub</dt><dd><a href="${GITHUB}">github.com/Matzee3007</a></dd><dt>E-Mail</dt><dd><a href="mailto:${EMAIL}">${EMAIL}</a></dd></dl>`;
+fill('[data-kontakt]', `<h2>Kontakt</h2>${kontaktDl}`);
+fill('[data-kontakt-kurz]', `<h2>Kontakt</h2>${kontaktDl}`);
+fill('[data-namensnennung]', `Grafiken: Ninja Adventure von Pixel-Boy und AAA (CC0), <a href="https://pixel-boy.itch.io/ninja-adventure-asset-pack">zum Grafikpaket</a>`);
+
+// Begrüßung schließen und wieder öffnen
+document.querySelectorAll(".buehne").forEach(b => {
+  b.querySelector(".zu-knopf").onclick = () => b.classList.add("zu");
+  b.querySelector(".wieder").onclick = () => b.classList.remove("zu");
+});
+
+// Nur für Screenshots: ?nur=ta,tb zeigt nur diese Varianten
+const nur = new URLSearchParams(location.search).get("nur");
+if (nur) {
+  const liste = nur.split(",");
+  document.querySelectorAll("[data-v]").forEach(el => { if (!liste.includes(el.dataset.v)) el.remove(); });
+  if (!liste.some(v => v.startsWith("b"))) document.querySelectorAll(".begruessung-teil, .nur-desktop-hinweis, .teil-titel:first-of-type").forEach(el => el.remove());
+}
+</script>
+</body>
+</html>
