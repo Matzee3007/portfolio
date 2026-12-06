@@ -185,7 +185,7 @@ it("legt für jedes Projekt mit Bild eine JPG-Datei ab", () => {
   Liste“, `href="#liste"`) und je Vorzeigeprojekt einem Link auf `#liste-<id>`;
   `begruessungBeimStart(grobZeiger: boolean, hash: string): boolean`
 
-- [ ] **Schritt 1: Fehlschlagende Tests**
+- [x] **Schritt 1: Fehlschlagende Tests**
 
 ```ts
 it("zeigt Name, Rolle, Leitsatz und die Vorzeigeprojekte in fester Reihenfolge", () => { … Reihenfolge der Anzeigenamen per indexOf … });
@@ -199,15 +199,15 @@ it("zeigt die Begrüßung nicht, wenn die Adresse auf die Liste zeigt", () => { 
 it("zeigt die Begrüßung beim Start auf der Insel", () => { expect(begruessungBeimStart(false, "")).toBe(true); });
 ```
 
-- [ ] **Schritt 2: Tests laufen lassen**, erwartet: FAIL
-- [ ] **Schritt 3: `begruessungHtml` und `begruessungBeimStart` schreiben; in `index.html` ein Element
+- [x] **Schritt 2: Tests laufen lassen**, erwartet: FAIL
+- [x] **Schritt 3: `begruessungHtml` und `begruessungBeimStart` schreiben; in `index.html` ein Element
   `<div id="begruessung" hidden>` und in `#insel-leiste` einen Knopf `#ueber-mich` („Über mich“); Holzschild-Stile
   nach Mock C (Rahmen, Nägel, Pfosten, Jersey 10 nur in Überschriften und Knöpfen). In `main.ts`: beim Start öffnen,
-  wenn `begruessungBeimStart(...)`; öffnen und schließen pausieren bzw. setzen die laufende Szene fort (wie in
-  `anzeigen()`); `Esc`, ✕ und „Insel erkunden“ schließen und geben den Fokus ab (`blur()`); „Projekte als Liste“
+  wenn `begruessungBeimStart(...)`; öffnen und schließen schalten die Tastatur der Spielwelt aus bzw. an (`spiel.input.keyboard.enabled`,
+  nach dem Start von Phaser; statt Pausieren, weil die Szene beim Laden noch nicht läuft, geändert am 2026-12-06); `Esc`, ✕ und „Insel erkunden“ schließen und geben den Fokus ab (`blur()`); „Projekte als Liste“
   schließt und wechselt zu `#liste`; `#ueber-mich` öffnet wieder.**
-- [ ] **Schritt 4: Tests laufen lassen**, erwartet: PASS
-- [ ] **Schritt 5: `bash checks.sh`, committen** („Add welcome sign“)
+- [x] **Schritt 4: Tests laufen lassen**, erwartet: PASS
+- [x] **Schritt 5: `bash checks.sh`, committen** („Add welcome sign“)
 
 ### Aufgabe 5: Textliste als Portfolio-Seite
 

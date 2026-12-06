@@ -1,6 +1,8 @@
 import Phaser from "phaser";
-import { ansichtWaehlen } from "./ansicht";
-import { projekte } from "./projekte";
+import { ansichtWaehlen, begruessungBeimStart } from "./ansicht";
+import { begruessungHtml } from "./begruessung";
+import { PROFIL } from "./profil";
+import { projekte, vorzeigeprojekte } from "./projekte";
 import { HausSzene } from "./szenen/HausSzene";
 import { InselSzene } from "./szenen/InselSzene";
 import { textlisteHtml } from "./textliste";
@@ -9,6 +11,7 @@ const grobZeiger = matchMedia("(pointer: coarse)").matches;
 const app = document.querySelector<HTMLElement>("#app")!;
 const textliste = document.querySelector<HTMLElement>("#textliste")!;
 const inselLeiste = document.querySelector<HTMLElement>("#insel-leiste")!;
+const begruessung = document.querySelector<HTMLElement>("#begruessung")!;
 let spiel: Phaser.Game | null = null;
 
 textliste.innerHTML =
@@ -54,9 +57,51 @@ function anzeigen(): void {
     );
 }
 
+begruessung.innerHTML = begruessungHtml(PROFIL, vorzeigeprojekte(projekte));
+
+/** Schaltet die Tasten der Spielwelt an oder aus. Phaser setzt den Wert beim Start selbst, deshalb erst danach. */
+function inselTastatur(an: boolean): void {
+  const setzen = () => {
+    if (spiel?.input.keyboard) spiel.input.keyboard.enabled = an;
+  };
+  if (spiel?.isBooted) setzen();
+  else spiel?.events.once(Phaser.Core.Events.READY, setzen);
+}
+
+function begruessungOeffnen(): void {
+  begruessung.hidden = false;
+  inselTastatur(false);
+  begruessung.querySelector<HTMLElement>("#begruessung-insel")!.focus();
+}
+
+/** Schließt die Begrüßung und gibt den Fokus ab, damit die Leertaste danach auf der Insel wirkt. */
+function begruessungSchliessen(): void {
+  if (begruessung.hidden) return;
+  begruessung.hidden = true;
+  (document.activeElement as HTMLElement | null)?.blur();
+  inselTastatur(true);
+}
+
+begruessung
+  .querySelector("#begruessung-zu")!
+  .addEventListener("click", begruessungSchliessen);
+begruessung
+  .querySelector("#begruessung-insel")!
+  .addEventListener("click", begruessungSchliessen);
+// Links zur Liste und zu den Fallstudien: erst schließen, dann wechselt der Anker die Ansicht.
+for (const a of begruessung.querySelectorAll("a"))
+  a.addEventListener("click", begruessungSchliessen);
+addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && !begruessung.hidden) begruessungSchliessen();
+});
+document
+  .querySelector<HTMLElement>("#ueber-mich")!
+  .addEventListener("click", begruessungOeffnen);
+
 // Nach dem Klick den Fokus abgeben, sonst löst die Leertaste auf der Insel den Knopf noch einmal aus.
 document
   .querySelector<HTMLElement>("#zur-liste")!
   .addEventListener("click", (e) => (e.currentTarget as HTMLElement).blur());
 addEventListener("hashchange", anzeigen);
 anzeigen();
+if (begruessungBeimStart(grobZeiger, location.hash)) begruessungOeffnen();
