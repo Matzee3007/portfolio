@@ -181,7 +181,11 @@ Varianten, hier steht nur, was zu sehen ist.
   Führen. Die Texte behaupten nur, was die Projekte belegen.
 - **Über mich:** Name, Rolle, 2–3 Sätze und Kontakt. Kein Foto, kein Lebenslauf zum Herunterladen.
 - **Begrüßung:** Beim Start erscheint über der Insel eine Tafel mit Über mich in Kurzform und zwei Wegen: Insel
-  erkunden oder Projekte als Liste. Sie lässt sich schließen und wieder öffnen.
+  erkunden oder Projekte als Liste. Sie lässt sich schließen und wieder öffnen. Gestaltung: Holzschild im Pixel-Stil,
+  Variante C aus `docs/mocks/2026-12-06-begruessung-textliste.html`, Pixelschrift nur in Überschriften (gewählt am
+  2026-12-06). Pixelify Sans aus dem Mock scheidet aus („fi“ wird „A“, „j“ sieht aus wie „J“). Überschriften in
+  Jersey 10 (SIL Open Font License, selbst ausgeliefert), gewählt nach dem Schrifttest
+  `docs/mocks/2026-12-06-pixelschriften.png`.
 - **Vorzeigeprojekte:** die vier fertigen Projekte in dieser Reihenfolge: `claude-ecosystem` (die Werkstatt),
   `tages-dashboard` (enthält KI im Produkt), `quiz-poker`, `musik-app` (geändert am 2026-12-06). Sie stehen in der Begrüßung und oben in der Textliste. „In Arbeit“ wird dezent und fehlt auf
   den Wegweisern.
@@ -195,8 +199,10 @@ Varianten, hier steht nur, was zu sehen ist.
   ersetzt den Weg „schrittweise eigene Grafiken“ aus ADR 0002 und braucht ein neues ADR. Entschieden wird an einem
   Mock mit zwei Varianten: Ninja Adventure besser eingesetzt (dichtere Karte, bewegtes Wasser, passende Größen) und
   ein Ausschnitt mit Kenney.
-- **Textliste:** eine Portfolio-Seite: oben Über mich, dann die Vorzeigeprojekte als Karten mit Bild, dann die
-  übrigen Projekte.
+- **Textliste:** eine Portfolio-Seite: oben Über mich, dann die Vorzeigeprojekte als Fallstudien untereinander mit
+  großem Bild, dann die übrigen Projekte. Gestaltung: Variante B aus dem Mock oben (gewählt am 2026-12-06). Die Bilder
+  brauchen dafür mehr Auflösung als heute (640 × 400): Quiz-Poker und Musik-Bingo werden neu von den Live-Seiten
+  fotografiert, das Bild des Tages-Dashboards bleibt vorerst (Live-Seite privat).
 
 ## Stolpersteine
 
