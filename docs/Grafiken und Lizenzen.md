@@ -53,3 +53,17 @@ wünscht (entschieden am 2026-12-01).
 
 Im Mock `docs/mocks/2026-12-01-grafikpaket.html` stecken zusätzlich Ausschnitte aus Kenney „Tiny Town“ und
 „Tiny Farm“ (<https://kenney.nl>, CC0 1.0). Auf der Insel werden sie nicht benutzt.
+
+## Schriften
+
+Seit 2026-12-06 liefert die Seite zwei Schriften selbst aus, damit kein Browser sie bei Google abruft
+(Architekturprinzip 5). Lizenztexte: `public/schriften/OFL.txt`.
+
+| Datei im Projekt | Schrift | Quelle | Lizenz | Benutzt für |
+|---|---|---|---|---|
+| `public/schriften/jersey-10.woff` | Jersey 10 (The Soft Type Project Authors) | <https://github.com/google/fonts/tree/main/ofl/jersey10> | SIL Open Font License 1.1 | Überschriften der Begrüßung |
+| `public/schriften/fraunces.woff` | Fraunces (The Fraunces Project Authors) | <https://github.com/google/fonts/tree/main/ofl/fraunces> | SIL Open Font License 1.1 | Überschriften der Textliste |
+
+Beide sind auf die Zeichen der Seite gekürzt (Latein mit Umlauten, Anführungszeichen, Pfeile, ✕) und als `woff`
+gespeichert, mit `pyftsubset` aus fontTools. Fraunces ist auf Stärke 600 festgelegt (`fonttools varLib.instancer`).
+`woff2` wäre kleiner, braucht aber das Paket Brotli, das auf dem Rechner fehlt.

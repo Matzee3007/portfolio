@@ -16,7 +16,7 @@ Begrüßung ein und pausiert die Insel, solange sie offen ist, wie heute bei der
 im Projekt, nichts wird von fremden Servern geladen.
 
 **Technik:** TypeScript, Vitest, HTML und CSS in `index.html`, Phaser nur zum Pausieren der Szene. Schriften Jersey 10
-und Fraunces als `woff2` (SIL Open Font License). Bilder per Playwright aus `../quiz-poker/node_modules` (nur einmal,
+und Fraunces als `woff` (SIL Open Font License; `woff2` bräuchte Brotli, das fehlt, geändert am 2026-12-06). Bilder per Playwright aus `../quiz-poker/node_modules` (nur einmal,
 kein neues Paket im Projekt) und `sips` von macOS.
 
 **Anforderung:** [[projects/portfolio/docs/Projektvision|Projektvision]], Abschnitt „Auftritt“ und Phase 3, Schritt
@@ -68,7 +68,7 @@ nicht auf)
 | `src/main.ts` | Begrüßung einhängen, öffnen, schließen, Insel pausieren |
 | `src/seite.test.ts` (neu) | prüft `index.html` auf fremde Server |
 | `index.html` | `@font-face`, Stile für Holzschild und Fallstudien, Knopf „Über mich“ |
-| `public/schriften/` (neu) | `jersey-10.woff2`, `fraunces.woff2`, `OFL.txt` |
+| `public/schriften/` (neu) | `jersey-10.woff`, `fraunces.woff`, `OFL.txt` |
 | `public/haus/bilder/` | `*.jpg` statt `*.png` |
 | `docs/Grafiken und Lizenzen.md` | Schriften und neue Bilder |
 
@@ -116,30 +116,30 @@ it("hat Name, Rolle und Leitsatz", () => {
 ### Aufgabe 2: Schriften selbst ausliefern
 
 **Dateien:**
-- Neu: `public/schriften/jersey-10.woff2`, `public/schriften/fraunces.woff2`, `public/schriften/OFL.txt`,
+- Neu: `public/schriften/jersey-10.woff`, `public/schriften/fraunces.woff`, `public/schriften/OFL.txt`,
   Test `src/seite.test.ts`
 - Ändern: `index.html` (`@font-face`), `docs/Grafiken und Lizenzen.md` (Abschnitt „Schriften“ mit Quelle und Lizenz)
 
 **Schnittstellen:**
 - Liefert: die Schriftnamen `"Jersey 10"` und `"Fraunces"` für CSS
 
-- [ ] **Schritt 1: Fehlschlagender Test**
+- [x] **Schritt 1: Fehlschlagender Test**
 
 ```ts
 it("lädt keine Schrift von fremden Servern", () => {
   const html = readFileSync("index.html", "utf8");
   expect(html).not.toMatch(/googleapis|gstatic/);
-  expect(html).toContain("/schriften/jersey-10.woff2");
-  expect(html).toContain("/schriften/fraunces.woff2");
+  expect(html).toContain("/schriften/jersey-10.woff");
+  expect(html).toContain("/schriften/fraunces.woff");
 });
 ```
 
-- [ ] **Schritt 2: Test laufen lassen**, erwartet: FAIL (Pfade fehlen)
-- [ ] **Schritt 3: Schriften aus dem Repo `google/fonts` (Ordner `ofl/jersey10`, `ofl/fraunces`) mit `/usr/bin/curl`
+- [x] **Schritt 2: Test laufen lassen**, erwartet: FAIL (Pfade fehlen)
+- [x] **Schritt 3: Schriften aus dem Repo `google/fonts` (Ordner `ofl/jersey10`, `ofl/fraunces`) mit `/usr/bin/curl`
   holen, nach `woff2` wandeln (nur lateinische Zeichen), `OFL.txt` dazulegen, `@font-face` in `index.html`**.
   Lässt sich `woff2` ohne neues Werkzeug nicht erzeugen: `ttf` ausliefern und das in „Aufgetaucht“ der PR nennen.
-- [ ] **Schritt 4: Test laufen lassen**, erwartet: PASS
-- [ ] **Schritt 5: `bash checks.sh`, committen** („Self-host heading fonts“)
+- [x] **Schritt 4: Test laufen lassen**, erwartet: PASS
+- [x] **Schritt 5: `bash checks.sh`, committen** („Self-host heading fonts“)
 
 ### Aufgabe 3: Schärfere Bilder
 
