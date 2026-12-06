@@ -25,17 +25,19 @@
         height: 100%;
         background: #71ddee;
       }
+      html:has(#textliste:not([hidden])),
       body:has(#textliste:not([hidden])) {
         background: #fdf6e3;
       }
       [hidden] {
         display: none !important;
       }
+      /* Textliste: Portfolio-Seite mit Fallstudien nach Mock B (docs/mocks/2026-12-06-begruessung-textliste.html) */
       #textliste {
         box-sizing: border-box;
-        max-width: 42rem;
+        max-width: 980px;
         margin: 0 auto;
-        padding: 1.5rem 1rem 3rem;
+        padding: 1rem 1.5rem 3rem;
         background: #fdf6e3;
         color: #2b2118;
         font:
@@ -43,24 +45,175 @@
           sans-serif;
         min-height: 100%;
       }
-      #textliste section {
-        padding-top: 1rem;
-        border-top: 2px solid #d9c9a3;
+      #textliste h1,
+      #textliste h2,
+      #textliste .fall h3,
+      #textliste .leitsatz {
+        font-family: "Fraunces", Georgia, serif;
+        font-weight: 600;
       }
-      /* Insel (h2) → Projekt (h3) → Abschnitt (h4) */
-      #textliste section section {
-        border-top-width: 1px;
+      #textliste .held {
+        max-width: 760px;
+        margin: 0 auto;
+        padding: 2.5rem 0 2rem;
+        text-align: center;
       }
-      #textliste h3 {
-        margin: 0.5rem 0 0.25rem;
-        font-size: 1.15rem;
+      #textliste h1 {
+        margin: 0;
+        font-size: 3rem;
+        line-height: 1.1;
+      }
+      #textliste .rolle {
+        margin: 0.5rem 0 1rem;
+        color: #8a5a2b;
+        font-size: 1.1rem;
+        font-weight: 500;
+      }
+      #textliste .leitsatz {
+        margin: 0 0 1rem;
+        font-size: 1.35rem;
+        line-height: 1.4;
+      }
+      #textliste .ueber-mich {
+        text-align: left;
+      }
+      #textliste .sprung {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 0.4rem 1.1rem;
+        font-size: 0.9rem;
+      }
+      #textliste .fall {
+        padding: 2.5rem 0;
+        border-top: 1px solid #d9c9a3;
+      }
+      #textliste .nummer {
+        margin: 0;
+        color: #8a5a2b;
+        font-size: 0.8rem;
+        font-weight: 600;
+        letter-spacing: 0.08em;
+      }
+      #textliste .fall h3 {
+        margin: 0.1rem 0 0.25rem;
+        font-size: 2rem;
+        line-height: 1.15;
+      }
+      #textliste .fall .satz {
+        max-width: 760px;
+        margin: 0 0 1.1rem;
+        font-size: 1.1rem;
+      }
+      #textliste .fall img,
+      #textliste .fall .bild-folgt {
+        display: block;
+        box-sizing: border-box;
+        width: 100%;
+        aspect-ratio: 16 / 10;
+        object-fit: cover;
+        object-position: top;
+        border: 1px solid #d9c9a3;
+        border-radius: 10px;
+      }
+      #textliste .fall .bild-folgt {
+        display: grid;
+        place-items: center;
+        aspect-ratio: 16 / 6;
+        background: #3b2a1e;
+        color: #f0c98a;
+        font-family: "Fraunces", Georgia, serif;
+        font-size: 1.4rem;
+      }
+      #textliste .zweispaltig {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 2rem;
+        margin-top: 0.5rem;
       }
       #textliste h4 {
-        margin-bottom: 0.2rem;
-        font-size: 1rem;
+        margin: 1rem 0 0.2rem;
+        color: #8a5a2b;
+        font-size: 0.8rem;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
       }
       #textliste h4 + p {
         margin-top: 0;
+      }
+      #textliste .fuss {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 0.75rem;
+        margin-top: 1.25rem;
+        padding-top: 0.9rem;
+        border-top: 1px dashed #d9c9a3;
+      }
+      #textliste .stack {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 5px;
+        margin: 0.5rem 0 0;
+        padding: 0;
+        list-style: none;
+      }
+      #textliste .stack li {
+        padding: 1px 8px;
+        border: 1px solid #d9c9a3;
+        border-radius: 4px;
+        background: #fffaf0;
+        color: #5e4b3a;
+        font-size: 0.8rem;
+      }
+      #textliste .links {
+        margin: 0.5rem 0 0;
+        font-size: 0.9rem;
+      }
+      #textliste .weitere,
+      #textliste .kontakt-block {
+        padding: 2.25rem 0 0.5rem;
+        border-top: 2px solid #d9c9a3;
+      }
+      #textliste .weitere h2,
+      #textliste .kontakt-block h2 {
+        margin: 0 0 0.5rem;
+        font-size: 1.6rem;
+      }
+      #textliste .weitere > section {
+        padding: 1.1rem 0;
+        border-top: 1px solid #d9c9a3;
+      }
+      #textliste .weitere h3 {
+        margin: 0;
+        font-size: 1.15rem;
+      }
+      #textliste .weitere .satz {
+        margin: 0.1rem 0 0;
+        font-weight: 500;
+      }
+      #textliste .marke {
+        background: #e9dfca;
+        color: #5e4b3a;
+      }
+      @media (max-width: 700px) {
+        #textliste {
+          padding: 0.75rem 1rem 2rem;
+        }
+        #textliste h1 {
+          font-size: 2.1rem;
+        }
+        #textliste .leitsatz {
+          font-size: 1.15rem;
+        }
+        #textliste .fall h3 {
+          font-size: 1.6rem;
+        }
+        #textliste .zweispaltig {
+          grid-template-columns: 1fr;
+          gap: 0;
+        }
       }
       .marke {
         padding: 0.05rem 0.4rem;

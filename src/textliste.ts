@@ -1,41 +1,89 @@
 import { link, maskiert, repoLink } from "./html";
 import { kontaktHtml } from "./kontakt";
-import type { Projekt } from "./projekte";
-import { INSELN, marke, projekteAuf } from "./welt";
+import type { Profil } from "./profil";
+import {
+  bildPfad,
+  type Projekt,
+  vorzeigeprojekte,
+  weitereProjekte,
+} from "./projekte";
 
-function abschnitt(p: Projekt): string {
+function linksHtml(p: Projekt): string {
+  const code = p.repo
+    ? repoLink(p.repo)
+    : `<span>${maskiert(p.codeHinweis)}</span>`;
   const live = p.live
-    ? `${link(p.live, "Live-Seite")} (${maskiert(p.liveHinweis)})`
-    : maskiert(p.liveHinweis);
-  return `<section id="liste-${p.id}">
-  <h3>${maskiert(p.name)}${marke(p)}</h3>
-  <p>${maskiert(p.kurzinfo)}</p>
-  <h4>Problem und Lösung</h4>
-  <p>${maskiert(p.problemUndLoesung)}</p>
-  <h4>Stack</h4>
-  <p>${maskiert(p.stack.join(", "))}</p>
-  <h4>Was ich gelernt habe</h4>
-  <p>${maskiert(p.gelernt)}</p>
-  <p>${p.repo ? repoLink(p.repo) : maskiert(p.codeHinweis)} · ${live}</p>
+    ? `${link(p.live, "Live-Seite")} <small>${maskiert(p.liveHinweis)}</small>`
+    : `<span>${maskiert(p.liveHinweis)}</span>`;
+  return `<p class="links">${code} · ${live}</p>`;
+}
+
+function stackHtml(p: Projekt): string {
+  return `<ul class="stack">${p.stack.map((s) => `<li>${maskiert(s)}</li>`).join("")}</ul>`;
+}
+
+function texteHtml(p: Projekt): string {
+  return `<div><h4>Problem und Lösung</h4>
+  <p>${maskiert(p.problemUndLoesung)}</p></div>
+  <div><h4>Was ich gelernt habe</h4>
+  <p>${maskiert(p.gelernt)}</p></div>`;
+}
+
+/** Ein Vorzeigeprojekt als Fallstudie: Nummer, Name, Satz, großes Bild, zwei Textspalten, Stack und Links. */
+function fallstudie(p: Projekt, i: number, anzahl: number): string {
+  const bild = p.bild
+    ? `<img src="${bildPfad(p)}" alt="Bildschirmfoto von ${maskiert(p.name)}" loading="lazy" />`
+    : `<div class="bild-folgt" aria-hidden="true">${maskiert(p.name)} · Bild folgt</div>`;
+  return `<section id="liste-${p.id}" class="fall">
+  <p class="nummer">0${i + 1} / 0${anzahl}</p>
+  <h3>${maskiert(p.name)}</h3>
+  <p class="satz">${maskiert(p.kurzinfo)}</p>
+  ${bild}
+  <div class="zweispaltig">${texteHtml(p)}</div>
+  <div class="fuss">${stackHtml(p)}${linksHtml(p)}</div>
 </section>`;
 }
 
-/** HTML der Textliste: alle Projekte nach Inseln, dann Kontakt, als Ausweg ohne Spielfigur. */
-export function textlisteHtml(projekte: readonly Projekt[]): string {
-  const inseln = INSELN.filter((i) => i.id !== "start");
+/** Ein weiteres Projekt, kompakt ohne Bild. */
+function kompakt(p: Projekt): string {
+  return `<section id="liste-${p.id}">
+  <h3>${maskiert(p.name)}</h3>
+  <p class="satz">${maskiert(p.kurzinfo)}</p>
+  ${texteHtml(p)}
+  ${stackHtml(p)}${linksHtml(p)}
+</section>`;
+}
+
+/** HTML der Textliste: Profil, Vorzeigeprojekte als Fallstudien, weitere Projekte, Kontakt, Namensnennung. */
+export function textlisteHtml(
+  projekte: readonly Projekt[],
+  profil: Profil,
+): string {
+  const vorzeige = vorzeigeprojekte(projekte);
+  const weitere = weitereProjekte(projekte);
   const sprungmarken = [
-    ...inseln.map(
-      (i) => `<a href="#liste-insel-${i.id}">${maskiert(i.name)}</a>`,
-    ),
+    ...vorzeige.map((p) => `<a href="#liste-${p.id}">${maskiert(p.name)}</a>`),
+    '<a href="#liste-weitere">Weitere Projekte</a>',
     '<a href="#liste-kontakt">Kontakt</a>',
-  ].join(" · ");
-  const teile = inseln.map(
-    (i) => `<section id="liste-insel-${i.id}">
-<h2>${maskiert(i.name)}</h2>
-${projekteAuf(i.id, projekte).map(abschnitt).join("\n")}
-</section>`,
-  );
-  const kontakt = `<section id="liste-kontakt">
+  ].join("");
+  const ueberMich = profil.ueberMich
+    ? `<p class="ueber-mich">${maskiert(profil.ueberMich)}</p>`
+    : "";
+  const kopf = `<header class="held">
+<h1>${maskiert(profil.name)}</h1>
+<p class="rolle">${maskiert(profil.rolle)}</p>
+<p class="leitsatz">${maskiert(profil.leitsatz)}</p>
+${ueberMich}
+<nav class="sprung">${sprungmarken}</nav>
+</header>`;
+  const fallstudien = vorzeige
+    .map((p, i) => fallstudie(p, i, vorzeige.length))
+    .join("\n");
+  const rest = `<section id="liste-weitere" class="weitere">
+<h2>Weitere Projekte <span class="marke">in Arbeit</span></h2>
+${weitere.map(kompakt).join("\n")}
+</section>`;
+  const kontakt = `<section id="liste-kontakt" class="kontakt-block">
 <h2>Kontakt</h2>
 ${kontaktHtml()}
 </section>`;
@@ -43,5 +91,5 @@ ${kontaktHtml()}
     "https://pixel-boy.itch.io/ninja-adventure-asset-pack",
     "zum Grafikpaket",
   )}</p></footer>`;
-  return `<h1>Alle Projekte</h1>\n<nav>${sprungmarken}</nav>\n${teile.join("\n")}\n${kontakt}\n${namensnennung}`;
+  return `${kopf}\n${fallstudien}\n${rest}\n${kontakt}\n${namensnennung}`;
 }

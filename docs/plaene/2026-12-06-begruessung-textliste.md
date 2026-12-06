@@ -220,7 +220,7 @@ it("zeigt die Begrüßung beim Start auf der Insel", () => { expect(begruessungB
   `"Fraunces"`
 - Liefert: `textlisteHtml(projekte: readonly Projekt[], profil: Profil): string`
 
-- [ ] **Schritt 1: Tests anpassen und ergänzen**
+- [x] **Schritt 1: Tests anpassen und ergänzen**
 
 ```ts
 it("beginnt mit dem Profil", () => { … Name vor erstem `id="liste-` … });
@@ -233,12 +233,12 @@ it("behält den Anker je Projekt", () => { … für jedes Projekt id="liste-<id>
   bestehenden Tests (Links in neuem Tab, Hinweis statt Live-Link, Maskieren, privates Repo, Namensnennung, Abschnitte
   und Repo-Name) bleiben.
 
-- [ ] **Schritt 2: Tests laufen lassen**, erwartet: FAIL
-- [ ] **Schritt 3: `textlisteHtml` neu aufbauen: Kopf mit Profil und Kontakt; „Vorzeigeprojekte“ mit großem Bild
+- [x] **Schritt 2: Tests laufen lassen**, erwartet: FAIL
+- [x] **Schritt 3: `textlisteHtml` neu aufbauen: Kopf mit Profil und Kontakt; „Vorzeigeprojekte“ mit großem Bild
   (`bildPfad`) und zwei Textspalten je Fallstudie; „Weitere Projekte“ (`id="liste-weitere"`) kompakt ohne Bild;
   Kontakt; Namensnennung. Stile nach Mock B, am Handy einspaltig. Projektvision anpassen.**
-- [ ] **Schritt 4: Tests laufen lassen**, erwartet: PASS
-- [ ] **Schritt 5: `bash checks.sh`, committen** („Turn text list into portfolio page“)
+- [x] **Schritt 4: Tests laufen lassen**, erwartet: PASS
+- [x] **Schritt 5: `bash checks.sh`, committen** („Turn text list into portfolio page“)
 
 ### Aufgabe 6: Im Browser prüfen und abschließen
 

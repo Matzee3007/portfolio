@@ -16,7 +16,7 @@ let spiel: Phaser.Game | null = null;
 
 textliste.innerHTML =
   (grobZeiger ? "" : '<p><a href="#" id="zur-insel">Zur Insel</a></p>') +
-  textlisteHtml(projekte);
+  textlisteHtml(projekte, PROFIL);
 
 function spielStarten(): void {
   spiel ??= new Phaser.Game({

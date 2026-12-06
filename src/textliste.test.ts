@@ -1,27 +1,28 @@
 import { describe, expect, it } from "vitest";
+import { PROFIL } from "./profil";
 import { projekte } from "./projekte";
 import { textlisteHtml } from "./textliste";
 
 describe("textlisteHtml", () => {
   it("hat für jedes Projekt einen Abschnitt mit Anker", () => {
-    const html = textlisteHtml(projekte);
+    const html = textlisteHtml(projekte, PROFIL);
     for (const p of projekte) expect(html).toContain(`id="liste-${p.id}"`);
   });
 
   it("öffnet Links nach außen in neuem Tab", () => {
-    expect(textlisteHtml(projekte)).toContain(
+    expect(textlisteHtml(projekte, PROFIL)).toContain(
       'href="https://github.com/Matzee3007/quiz-poker" target="_blank" rel="noopener"',
     );
   });
 
   it("zeigt den Hinweis statt eines fehlenden Live-Links", () => {
-    expect(textlisteHtml(projekte)).toContain(
+    expect(textlisteHtml(projekte, PROFIL)).toContain(
       "Live-Seite privat (mit Anmeldung)",
     );
   });
 
   it("nennt die neuen Abschnitte und den Repo-Namen beim Link", () => {
-    const html = textlisteHtml(projekte);
+    const html = textlisteHtml(projekte, PROFIL);
     expect(html).toContain("<h4>Problem und Lösung</h4>");
     expect(html).toContain("<h4>Was ich gelernt habe</h4>");
     expect(html).toContain("Repo auf GitHub</a> <small>quiz-poker</small>");
@@ -29,11 +30,13 @@ describe("textlisteHtml", () => {
 
   it("maskiert HTML-Zeichen in Texten", () => {
     const p = { ...projekte[0], kurzinfo: "<b>Tom & Jerry</b>" };
-    expect(textlisteHtml([p])).toContain("&lt;b&gt;Tom &amp; Jerry&lt;/b&gt;");
+    expect(textlisteHtml([p], PROFIL)).toContain(
+      "&lt;b&gt;Tom &amp; Jerry&lt;/b&gt;",
+    );
   });
 
   it("nennt das Grafikpaket mit Link", () => {
-    const html = textlisteHtml(projekte);
+    const html = textlisteHtml(projekte, PROFIL);
     expect(html).toContain(
       "Grafiken: Ninja Adventure von Pixel-Boy und AAA (CC0)",
     );
@@ -43,26 +46,67 @@ describe("textlisteHtml", () => {
   });
 
   it("verlinkt kein privates Repo", () => {
-    const html = textlisteHtml(projekte);
+    const html = textlisteHtml(projekte, PROFIL);
     for (const p of projekte.filter((x) => x.repo === null))
       expect(html).not.toContain(`github.com/Matzee3007/${p.id}`);
   });
 
-  it("gliedert nach Inseln in fester Reihenfolge, Kontakt am Ende", () => {
-    const html = textlisteHtml(projekte);
+  it("Kontakt und Namensnennung stehen am Ende", () => {
+    const html = textlisteHtml(projekte, PROFIL);
+    const kontakt = html.indexOf('id="liste-kontakt"');
+    const letztesProjekt = html.indexOf('id="liste-football-sim-27"');
+    expect(kontakt).toBeGreaterThan(letztesProjekt);
+    expect(html.indexOf("Grafiken: Ninja Adventure")).toBeGreaterThan(kontakt);
+  });
+
+  it("beginnt mit dem Profil", () => {
+    const html = textlisteHtml(projekte, PROFIL);
+    const name = html.indexOf("<h1>Matthias Dornheim</h1>");
+    expect(name).toBeGreaterThanOrEqual(0);
+    expect(name).toBeLessThan(html.indexOf('id="liste-'));
+    expect(html).toContain(PROFIL.leitsatz);
+    expect(html).not.toContain('class="ueber-mich"');
+  });
+
+  it("zeigt Über mich, sobald er da ist", () => {
+    const html = textlisteHtml(projekte, { ...PROFIL, ueberMich: "Hallo" });
+    expect(html).toContain('<p class="ueber-mich">Hallo</p>');
+  });
+
+  it("zeigt die Vorzeigeprojekte als Fallstudien in fester Reihenfolge vor den weiteren Projekten", () => {
+    const html = textlisteHtml(projekte, PROFIL);
     const lage = [
-      "liste-insel-spieleabend",
-      "liste-insel-sport",
-      "liste-insel-ki-news",
-      "liste-kontakt",
+      "liste-claude-ecosystem",
+      "liste-tages-dashboard",
+      "liste-quiz-poker",
+      "liste-musik-app",
+      "liste-weitere",
+      "liste-karten-app",
     ].map((a) => html.indexOf(`id="${a}"`));
     expect(lage.every((i) => i > 0)).toBe(true);
     expect([...lage].sort((a, b) => a - b)).toEqual(lage);
+    expect(html.match(/class="fall"/g)).toHaveLength(4);
   });
 
-  it("markiert Projekte in Arbeit", () => {
-    expect(textlisteHtml(projekte)).toContain(
-      '<h3>Spiele-Launcher <span class="marke">in Arbeit</span></h3>',
+  it("markiert nur die Überschrift der weiteren Projekte mit „in Arbeit“", () => {
+    expect(
+      textlisteHtml(projekte, PROFIL).match(/class="marke"/g),
+    ).toHaveLength(1);
+  });
+
+  it("zeigt für ein Projekt ohne Bild einen Platzhalter", () => {
+    const html = textlisteHtml(projekte, PROFIL);
+    const werkstatt = html.slice(
+      html.indexOf('id="liste-claude-ecosystem"'),
+      html.indexOf('id="liste-tages-dashboard"'),
     );
+    expect(werkstatt).not.toContain("<img");
+    expect(werkstatt).toContain('class="bild-folgt"');
+    expect(html).toContain('src="/haus/bilder/quiz-poker.jpg"');
+  });
+
+  it("behält den Anker je Projekt", () => {
+    const html = textlisteHtml(projekte, PROFIL);
+    for (const p of projekte) expect(html).toContain(`id="liste-${p.id}"`);
   });
 });
