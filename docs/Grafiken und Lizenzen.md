@@ -36,14 +36,15 @@ Benutzte Dateien aus Ninja Adventure in `public/haus/`:
 
 Der Raum nutzt außerdem `public/insel/TilesetElement.png`.
 
-Eigene Bilder der Projekte in `public/haus/bilder/` (Bildschirmfotos der eigenen Live-Seiten, 2026-12-02,
-640 × 400):
+Eigene Bilder der Projekte in `public/haus/bilder/`, Bildschirmfotos der eigenen Live-Seiten als JPG (Qualität 80).
+Quiz-Poker und Musik-Bingo wurden am 2026-12-06 neu fotografiert (1600 × 1000, für die Fallstudien der Textliste),
+das Bild des Tages-Dashboards blieb bei 640 × 400 und wurde nur umgewandelt:
 
 | Datei | Quelle |
 |---|---|
-| `quiz-poker.png` | Startseite <https://quiz-poker.matzee3007.workers.dev> |
-| `musik-app.png` | Startseite <https://musik-bingo.vercel.app> |
-| `tages-dashboard.png` | Seite „Heute“ nach der Anmeldung, Bildschirmfoto des Entwicklers vom 2026-12-03, Menüleiste von macOS abgeschnitten |
+| `quiz-poker.jpg` | Startseite <https://quiz-poker.matzee3007.workers.dev> |
+| `musik-app.jpg` | Startseite <https://musik-bingo.vercel.app> |
+| `tages-dashboard.jpg` | Seite „Heute“ nach der Anmeldung, Bildschirmfoto des Entwicklers vom 2026-12-03, Menüleiste von macOS abgeschnitten |
 
 Im Bild von `tages-dashboard` sind Vereinswappen und Schlagzeilen fremder Nachrichtenseiten zu sehen, so wie die App
 sie anzeigt. Der Entwickler hat das Bild am 2026-12-03 so für die Seite freigegeben.

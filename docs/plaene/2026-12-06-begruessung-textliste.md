@@ -151,7 +151,7 @@ it("lädt keine Schrift von fremden Servern", () => {
 **Schnittstellen:**
 - Liefert: `bildPfad(p: Pick<Projekt, "id">): string` → `/haus/bilder/<id>.jpg`
 
-- [ ] **Schritt 1: Fehlschlagende Tests**
+- [x] **Schritt 1: Fehlschlagende Tests**
 
 ```ts
 it("legt für jedes Projekt mit Bild eine JPG-Datei ab", () => {
@@ -163,13 +163,13 @@ it("legt für jedes Projekt mit Bild eine JPG-Datei ab", () => {
 // buch.test.ts: Titelseite von Quiz-Poker enthält src="/haus/bilder/quiz-poker.jpg"
 ```
 
-- [ ] **Schritt 2: Tests laufen lassen**, erwartet: FAIL
-- [ ] **Schritt 3: Startseiten von <https://quiz-poker.matzee3007.workers.dev> und <https://musik-bingo.vercel.app> bei
+- [x] **Schritt 2: Tests laufen lassen**, erwartet: FAIL
+- [x] **Schritt 3: Startseiten von <https://quiz-poker.matzee3007.workers.dev> und <https://musik-bingo.vercel.app> bei
   1280 × 800 mit `deviceScaleFactor` 1.25 fotografieren (1600 × 1000), mit `sips -s format jpeg -s formatOptions 80`
   als JPG speichern; `tages-dashboard.png` ebenso umwandeln (Größe bleibt); `bildPfad` schreiben und in `buch.ts`
   benutzen; Tabelle in `docs/Grafiken und Lizenzen.md` anpassen (Datum 2026-12-06, Größe)**
-- [ ] **Schritt 4: Tests laufen lassen**, erwartet: PASS. Jedes Bild unter 300 KB (`ls -l`).
-- [ ] **Schritt 5: `bash checks.sh`, committen** („Sharpen project screenshots“)
+- [x] **Schritt 4: Tests laufen lassen**, erwartet: PASS. Jedes Bild unter 300 KB (`ls -l`).
+- [x] **Schritt 5: `bash checks.sh`, committen** („Sharpen project screenshots“)
 
 ### Aufgabe 4: Begrüßung als Holzschild
 

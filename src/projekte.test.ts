@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { projekte, vorzeigeprojekte, weitereProjekte } from "./projekte";
+import {
+  bildPfad,
+  projekte,
+  vorzeigeprojekte,
+  weitereProjekte,
+} from "./projekte";
+
+const jpgs = Object.keys(import.meta.glob("../public/haus/bilder/*.jpg"));
 
 describe("projekte", () => {
   it("enthält acht Projekte in der Reihenfolge der Inseln", () => {
@@ -60,8 +67,8 @@ describe("projekte", () => {
 });
 
 /** Dateinamen in public/haus/bilder/, nur die Schlüssel zählen. */
-const bilder = Object.keys(import.meta.glob("../public/haus/bilder/*.png")).map(
-  (pfad) => pfad.split("/").pop()!.replace(".png", ""),
+const bilder = Object.keys(import.meta.glob("../public/haus/bilder/*.jpg")).map(
+  (pfad) => pfad.split("/").pop()!.replace(".jpg", ""),
 );
 
 describe("Bilder im Buch", () => {
@@ -91,5 +98,14 @@ describe("vorzeigeprojekte", () => {
       "sport-fantasy",
       "football-sim-27",
     ]);
+  });
+});
+
+describe("bildPfad", () => {
+  it("legt für jedes Projekt mit Bild eine JPG-Datei ab", () => {
+    for (const p of projekte.filter((x) => x.bild)) {
+      expect(bildPfad(p)).toBe(`/haus/bilder/${p.id}.jpg`);
+      expect(jpgs).toContain(`../public${bildPfad(p)}`);
+    }
   });
 });
