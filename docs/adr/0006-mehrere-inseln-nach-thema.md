@@ -36,3 +36,11 @@ kommen auf die Insel ihres Themas oder bringen eine neue Insel mit.
 - Die Themen legen die Ordnung fest: Ein Projekt, das zu keinem Thema passt, braucht eine neue Insel oder ein
   weiter gefasstes Thema.
 - Die Kamera als Lernziel aus der Projektvision fällt in Phase 2 weg.
+
+## Nachtrag 2026-12-06: Textliste nicht mehr nach Inseln
+
+Die Konsequenz „die Textliste gliedert die Projekte nach Insel“ gilt nicht mehr. Bei der Befragung am 2026-12-05
+(Frage F8) hat der Entwickler entschieden, dass die Textliste eine Portfolio-Seite für Personalverantwortliche wird:
+Profil, Vorzeigeprojekte als Fallstudien, weitere Projekte, Kontakt (Projektvision, Abschnitt „Auftritt“; Mock
+`docs/mocks/2026-12-06-begruessung-textliste.html`, Variante B). Wer die Insel nicht begeht, sucht dort nach
+Personen und Ergebnissen, nicht nach Themen. Die Inseln selbst bleiben unverändert.

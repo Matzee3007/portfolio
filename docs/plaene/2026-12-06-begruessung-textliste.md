@@ -12,10 +12,10 @@ eine Portfolio-Seite mit Fallstudien.
 
 **Vorgehen:** Profil und Reihenfolge der Vorzeigeprojekte kommen als Daten in reine TypeScript-Dateien, Begrüßung und
 Textliste entstehen als HTML-Funktionen daneben (testbar ohne Browser, Architekturprinzip 6). `main.ts` hängt die
-Begrüßung ein und pausiert die Insel, solange sie offen ist, wie heute bei der Textliste. Schriften und Bilder liegen
+Begrüßung ein und schaltet die Tastatur der Insel ab, solange sie offen ist. Schriften und Bilder liegen
 im Projekt, nichts wird von fremden Servern geladen.
 
-**Technik:** TypeScript, Vitest, HTML und CSS in `index.html`, Phaser nur zum Pausieren der Szene. Schriften Jersey 10
+**Technik:** TypeScript, Vitest, HTML und CSS in `index.html`, Phaser nur zum Abschalten der Tastatur. Schriften Jersey 10
 und Fraunces als `woff` (SIL Open Font License; `woff2` bräuchte Brotli, das fehlt, geändert am 2026-12-06). Bilder per Playwright aus `../quiz-poker/node_modules` (nur einmal,
 kein neues Paket im Projekt) und `sips` von macOS.
 
@@ -65,7 +65,7 @@ nicht auf)
 | `src/ansicht.ts` | `begruessungBeimStart()` |
 | `src/textliste.ts` | HTML der Portfolio-Seite |
 | `src/buch.ts` | nutzt `bildPfad()` |
-| `src/main.ts` | Begrüßung einhängen, öffnen, schließen, Insel pausieren |
+| `src/main.ts` | Begrüßung einhängen, öffnen, schließen, Tastatur der Insel aus und an |
 | `src/seite.test.ts` (neu) | prüft `index.html` auf fremde Server |
 | `index.html` | `@font-face`, Stile für Holzschild und Fallstudien, Knopf „Über mich“ |
 | `public/schriften/` (neu) | `jersey-10.woff`, `fraunces.woff`, `OFL.txt` |
@@ -136,7 +136,7 @@ it("lädt keine Schrift von fremden Servern", () => {
 
 - [x] **Schritt 2: Test laufen lassen**, erwartet: FAIL (Pfade fehlen)
 - [x] **Schritt 3: Schriften aus dem Repo `google/fonts` (Ordner `ofl/jersey10`, `ofl/fraunces`) mit `/usr/bin/curl`
-  holen, nach `woff2` wandeln (nur lateinische Zeichen), `OFL.txt` dazulegen, `@font-face` in `index.html`**.
+  holen, nach `woff2` wandeln (geliefert: `woff`, siehe „Technik“; nur lateinische Zeichen), `OFL.txt` dazulegen, `@font-face` in `index.html`**.
   Lässt sich `woff2` ohne neues Werkzeug nicht erzeugen: `ttf` ausliefern und das in „Aufgetaucht“ der PR nennen.
 - [x] **Schritt 4: Test laufen lassen**, erwartet: PASS
 - [x] **Schritt 5: `bash checks.sh`, committen** („Self-host heading fonts“)
