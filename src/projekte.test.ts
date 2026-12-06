@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { projekte } from "./projekte";
+import { projekte, vorzeigeprojekte, weitereProjekte } from "./projekte";
 
 describe("projekte", () => {
   it("enthält acht Projekte in der Reihenfolge der Inseln", () => {
@@ -71,4 +71,25 @@ describe("Bilder im Buch", () => {
       expect(projekte.find((p) => p.id === id)!.bild).toBe(bilder.includes(id));
     },
   );
+});
+
+describe("vorzeigeprojekte", () => {
+  it("ordnet die Vorzeigeprojekte fest", () => {
+    expect(vorzeigeprojekte(projekte).map((p) => p.id)).toEqual([
+      "claude-ecosystem",
+      "tages-dashboard",
+      "quiz-poker",
+      "musik-app",
+    ]);
+  });
+
+  it("Vorzeigeprojekte sind fertig, die weiteren sind der Rest", () => {
+    expect(vorzeigeprojekte(projekte).every((p) => !p.inArbeit)).toBe(true);
+    expect(weitereProjekte(projekte).map((p) => p.id)).toEqual([
+      "karten-app",
+      "launcher",
+      "sport-fantasy",
+      "football-sim-27",
+    ]);
+  });
 });
