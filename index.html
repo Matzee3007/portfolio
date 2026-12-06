@@ -6,6 +6,18 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Matthias – Projekt-Insel</title>
     <style>
+      /* Schriften liegen im Projekt (kein Abruf bei Google), Lizenz: public/schriften/OFL.txt */
+      @font-face {
+        font-family: "Jersey 10";
+        src: url("/schriften/jersey-10.woff") format("woff");
+        font-display: swap;
+      }
+      @font-face {
+        font-family: "Fraunces";
+        src: url("/schriften/fraunces.woff") format("woff");
+        font-weight: 600;
+        font-display: swap;
+      }
       html,
       body,
       #app {
@@ -13,17 +25,19 @@
         height: 100%;
         background: #71ddee;
       }
+      html:has(#textliste:not([hidden])),
       body:has(#textliste:not([hidden])) {
         background: #fdf6e3;
       }
       [hidden] {
         display: none !important;
       }
+      /* Textliste: Portfolio-Seite mit Fallstudien nach Mock B (docs/mocks/2026-12-06-begruessung-textliste.html) */
       #textliste {
         box-sizing: border-box;
-        max-width: 42rem;
+        max-width: 980px;
         margin: 0 auto;
-        padding: 1.5rem 1rem 3rem;
+        padding: 1rem 1.5rem 3rem;
         background: #fdf6e3;
         color: #2b2118;
         font:
@@ -31,24 +45,175 @@
           sans-serif;
         min-height: 100%;
       }
-      #textliste section {
-        padding-top: 1rem;
-        border-top: 2px solid #d9c9a3;
+      #textliste h1,
+      #textliste h2,
+      #textliste .fall h3,
+      #textliste .leitsatz {
+        font-family: "Fraunces", Georgia, serif;
+        font-weight: 600;
       }
-      /* Insel (h2) → Projekt (h3) → Abschnitt (h4) */
-      #textliste section section {
-        border-top-width: 1px;
+      #textliste .held {
+        max-width: 760px;
+        margin: 0 auto;
+        padding: 2.5rem 0 2rem;
+        text-align: center;
       }
-      #textliste h3 {
-        margin: 0.5rem 0 0.25rem;
-        font-size: 1.15rem;
+      #textliste h1 {
+        margin: 0;
+        font-size: 3rem;
+        line-height: 1.1;
+      }
+      #textliste .rolle {
+        margin: 0.5rem 0 1rem;
+        color: #8a5a2b;
+        font-size: 1.1rem;
+        font-weight: 500;
+      }
+      #textliste .leitsatz {
+        margin: 0 0 1rem;
+        font-size: 1.35rem;
+        line-height: 1.4;
+      }
+      #textliste .ueber-mich {
+        text-align: left;
+      }
+      #textliste .sprung {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 0.4rem 1.1rem;
+        font-size: 0.9rem;
+      }
+      #textliste .fall {
+        padding: 2.5rem 0;
+        border-top: 1px solid #d9c9a3;
+      }
+      #textliste .nummer {
+        margin: 0;
+        color: #8a5a2b;
+        font-size: 0.8rem;
+        font-weight: 600;
+        letter-spacing: 0.08em;
+      }
+      #textliste .fall h3 {
+        margin: 0.1rem 0 0.25rem;
+        font-size: 2rem;
+        line-height: 1.15;
+      }
+      #textliste .fall .satz {
+        max-width: 760px;
+        margin: 0 0 1.1rem;
+        font-size: 1.1rem;
+      }
+      #textliste .fall img,
+      #textliste .fall .bild-folgt {
+        display: block;
+        box-sizing: border-box;
+        width: 100%;
+        aspect-ratio: 16 / 10;
+        object-fit: cover;
+        object-position: top;
+        border: 1px solid #d9c9a3;
+        border-radius: 10px;
+      }
+      #textliste .fall .bild-folgt {
+        display: grid;
+        place-items: center;
+        aspect-ratio: 16 / 6;
+        background: #3b2a1e;
+        color: #f0c98a;
+        font-family: "Fraunces", Georgia, serif;
+        font-size: 1.4rem;
+      }
+      #textliste .zweispaltig {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 2rem;
+        margin-top: 0.5rem;
       }
       #textliste h4 {
-        margin-bottom: 0.2rem;
-        font-size: 1rem;
+        margin: 1rem 0 0.2rem;
+        color: #8a5a2b;
+        font-size: 0.8rem;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
       }
       #textliste h4 + p {
         margin-top: 0;
+      }
+      #textliste .fuss {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 0.75rem;
+        margin-top: 1.25rem;
+        padding-top: 0.9rem;
+        border-top: 1px dashed #d9c9a3;
+      }
+      #textliste .stack {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 5px;
+        margin: 0.5rem 0 0;
+        padding: 0;
+        list-style: none;
+      }
+      #textliste .stack li {
+        padding: 1px 8px;
+        border: 1px solid #d9c9a3;
+        border-radius: 4px;
+        background: #fffaf0;
+        color: #5e4b3a;
+        font-size: 0.8rem;
+      }
+      #textliste .links {
+        margin: 0.5rem 0 0;
+        font-size: 0.9rem;
+      }
+      #textliste .weitere,
+      #textliste .kontakt-block {
+        padding: 2.25rem 0 0.5rem;
+        border-top: 2px solid #d9c9a3;
+      }
+      #textliste .weitere h2,
+      #textliste .kontakt-block h2 {
+        margin: 0 0 0.5rem;
+        font-size: 1.6rem;
+      }
+      #textliste .weitere > section {
+        padding: 1.1rem 0;
+        border-top: 1px solid #d9c9a3;
+      }
+      #textliste .weitere h3 {
+        margin: 0;
+        font-size: 1.15rem;
+      }
+      #textliste .weitere .satz {
+        margin: 0.1rem 0 0;
+        font-weight: 500;
+      }
+      #textliste .marke {
+        background: #e9dfca;
+        color: #5e4b3a;
+      }
+      @media (max-width: 700px) {
+        #textliste {
+          padding: 0.75rem 1rem 2rem;
+        }
+        #textliste h1 {
+          font-size: 2.1rem;
+        }
+        #textliste .leitsatz {
+          font-size: 1.15rem;
+        }
+        #textliste .fall h3 {
+          font-size: 1.6rem;
+        }
+        #textliste .zweispaltig {
+          grid-template-columns: 1fr;
+          gap: 0;
+        }
       }
       .marke {
         padding: 0.05rem 0.4rem;
@@ -314,6 +479,206 @@
         background: #ffe066;
         color: #2b2118;
       }
+      #knoepfe {
+        padding: 0;
+        border: 0;
+        background: none;
+        gap: 0.5rem;
+      }
+      #knoepfe > * {
+        padding: 0.4rem 0.7rem;
+        border: 2px solid #2b2118;
+        border-radius: 6px;
+        font: inherit;
+        cursor: pointer;
+      }
+      #ueber-mich {
+        background: #3b2a1e;
+        color: #fdf6e3;
+      }
+      #ueber-mich:hover,
+      #ueber-mich:focus-visible {
+        background: #5a3f2b;
+      }
+      /* Begrüßung: Holzschild nach Mock C (docs/mocks/2026-12-06-begruessung-textliste.html) */
+      #begruessung {
+        position: fixed;
+        z-index: 5;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        overflow: auto;
+        padding: 1rem 1rem 5rem;
+        background: rgb(30 22 15 / 0.25);
+        color: #2b2118;
+        font:
+          1rem/1.5 system-ui,
+          sans-serif;
+      }
+      #begruessung .schild {
+        position: relative;
+        width: min(720px, 100%);
+        padding: 10px;
+        background: #8a5a2b;
+        box-shadow:
+          0 0 0 4px #2b2118,
+          inset 0 0 0 4px #b37a3e,
+          inset 0 0 0 8px #6b4220,
+          0 10px 0 4px rgb(0 0 0 / 0.25);
+      }
+      #begruessung .brett {
+        position: relative;
+        padding: 24px 30px 22px;
+        background: #f3dfb5;
+        background-image: repeating-linear-gradient(
+          0deg,
+          transparent 0 22px,
+          rgb(160 110 50 / 0.07) 22px 24px
+        );
+        box-shadow: inset 0 0 0 3px #d9b77d;
+      }
+      #begruessung .nagel {
+        position: absolute;
+        width: 8px;
+        height: 8px;
+        background: #6b4220;
+        box-shadow: 0 0 0 2px #2b2118;
+      }
+      #begruessung .lo {
+        top: 8px;
+        left: 8px;
+      }
+      #begruessung .ro {
+        top: 8px;
+        right: 8px;
+      }
+      #begruessung .lu {
+        bottom: 8px;
+        left: 8px;
+      }
+      #begruessung .ru {
+        bottom: 8px;
+        right: 8px;
+      }
+      #begruessung .pfosten {
+        position: absolute;
+        bottom: -60px;
+        width: 18px;
+        height: 60px;
+        background: #6b4220;
+        box-shadow: 0 0 0 3px #2b2118;
+      }
+      #begruessung .pfosten.l {
+        left: 80px;
+      }
+      #begruessung .pfosten.r {
+        right: 80px;
+      }
+      #begruessung h2,
+      #begruessung h3,
+      #begruessung .rolle,
+      #begruessung strong,
+      #begruessung .weg,
+      #begruessung .zu {
+        font-family: "Jersey 10", system-ui, sans-serif;
+        font-weight: 400;
+      }
+      #begruessung h2 {
+        margin: 0;
+        font-size: 2.6rem;
+        line-height: 1;
+      }
+      #begruessung .rolle {
+        margin: 0.25rem 0 0.6rem;
+        font-size: 1.4rem;
+        color: #8a5a2b;
+      }
+      #begruessung .leitsatz,
+      #begruessung .ueber-mich {
+        margin: 0 0 0.6rem;
+      }
+      #begruessung h3 {
+        margin: 1rem 0 0.5rem;
+        font-size: 1.4rem;
+      }
+      #begruessung .kacheln {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 10px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+      #begruessung .kacheln a {
+        display: block;
+        padding: 6px;
+        background: #fbf0d6;
+        box-shadow: 0 0 0 2px #6b4220;
+        color: inherit;
+        text-decoration: none;
+      }
+      #begruessung .kacheln a:hover,
+      #begruessung .kacheln a:focus-visible {
+        background: #fff7e6;
+      }
+      #begruessung .kacheln img,
+      #begruessung .bild-folgt {
+        display: grid;
+        place-items: center;
+        width: 100%;
+        aspect-ratio: 16 / 10;
+        object-fit: cover;
+        object-position: top;
+        background: #3b2a1e;
+        color: #f0c98a;
+        font-family: "Jersey 10", system-ui, sans-serif;
+        font-size: 1.1rem;
+      }
+      #begruessung strong {
+        display: block;
+        margin-top: 5px;
+        font-size: 1.15rem;
+      }
+      @media (max-width: 700px) {
+        #begruessung .kacheln {
+          grid-template-columns: repeat(2, 1fr);
+        }
+      }
+      #begruessung .wege {
+        display: flex;
+        gap: 14px;
+        margin-top: 18px;
+      }
+      #begruessung .weg {
+        padding: 0.5rem 1rem;
+        border: 2px solid #2b2118;
+        background: #fbf0d6;
+        box-shadow: 0 4px 0 #2b2118;
+        color: #2b2118;
+        font-size: 1.3rem;
+        text-decoration: none;
+        cursor: pointer;
+      }
+      #begruessung .weg.haupt {
+        background: #4f7a3a;
+        color: #fdf6e3;
+      }
+      #begruessung .weg:active {
+        transform: translateY(3px);
+        box-shadow: 0 1px 0 #2b2118;
+      }
+      #begruessung .zu {
+        position: absolute;
+        top: 10px;
+        right: 14px;
+        width: 34px;
+        height: 34px;
+        border: 0;
+        background: transparent;
+        color: inherit;
+        font-size: 1.5rem;
+        cursor: pointer;
+      }
     </style>
   </head>
   <body>
@@ -345,8 +710,12 @@
         <img src="/insel/tasten/KeyEscape.png" alt="Esc" />
         <span>zurück zur Insel</span>
       </p>
-      <a id="zur-liste" href="#liste">Alle Projekte als Liste</a>
+      <div id="knoepfe">
+        <button id="ueber-mich" type="button">Über mich</button>
+        <a id="zur-liste" href="#liste">Alle Projekte als Liste</a>
+      </div>
     </div>
+    <div id="begruessung" hidden></div>
     <div id="schilder" hidden></div>
     <div id="schild-box" role="dialog" aria-labelledby="schild-name" hidden>
       <button id="schild-zu" type="button" aria-label="Schild schließen">

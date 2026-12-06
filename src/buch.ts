@@ -1,5 +1,5 @@
 import { link, maskiert, repoLink } from "./html";
-import type { Projekt } from "./projekte";
+import { bildPfad, type Projekt } from "./projekte";
 import { marke } from "./welt";
 
 /** Seiten des Buchs im Hausinneren, in dieser Reihenfolge. Jede Seite außer „titel“ gehört zu einer Station. */
@@ -60,7 +60,7 @@ function linksHtml(p: Projekt): string {
 
 function bildHtml(p: Projekt): string {
   if (!p.bild) return "";
-  return `<img class="buch-bild" src="/haus/bilder/${p.id}.png" alt="Bild von ${maskiert(p.name)}" />`;
+  return `<img class="buch-bild" src="${bildPfad(p)}" alt="Bild von ${maskiert(p.name)}" />`;
 }
 
 function inhalt(p: Projekt, seite: Seite): string {

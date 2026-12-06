@@ -33,7 +33,7 @@ export type Projekt = {
   live: string | null;
   /** Steht neben dem Live-Link oder an seiner Stelle. */
   liveHinweis: string;
-  /** Gibt es ein Bild unter `public/haus/bilder/<id>.png`? */
+  /** Gibt es ein Bild unter `public/haus/bilder/<id>.jpg`? */
   bild: boolean;
 };
 
@@ -243,3 +243,28 @@ export const projekte: readonly Projekt[] = [
     bild: false,
   },
 ];
+
+/** Die fertigen Projekte, die Begrüßung und Textliste hervorheben, in dieser Reihenfolge. */
+export const VORZEIGE: readonly Projekt["id"][] = [
+  "claude-ecosystem",
+  "tages-dashboard",
+  "quiz-poker",
+  "musik-app",
+];
+
+/** Die Vorzeigeprojekte in der Reihenfolge von `VORZEIGE`. */
+export function vorzeigeprojekte(alle: readonly Projekt[]): Projekt[] {
+  return VORZEIGE.map((id) => alle.find((p) => p.id === id)).filter(
+    (p): p is Projekt => p !== undefined,
+  );
+}
+
+/** Alle übrigen Projekte, in der Reihenfolge von `alle`. */
+export function weitereProjekte(alle: readonly Projekt[]): Projekt[] {
+  return alle.filter((p) => !VORZEIGE.includes(p.id));
+}
+
+/** Adresse des Bildes eines Projekts (nur sinnvoll, wenn `bild` wahr ist). */
+export function bildPfad(p: Pick<Projekt, "id">): string {
+  return `/haus/bilder/${p.id}.jpg`;
+}

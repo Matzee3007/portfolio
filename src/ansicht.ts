@@ -12,3 +12,11 @@ export function ansichtWaehlen(grobZeiger: boolean, hash: string): Ansicht {
 export function inselHoertTasten(tagName: string | undefined): boolean {
   return tagName !== "BUTTON" && tagName !== "A";
 }
+
+/** Ob beim Laden die Begrüßung erscheint: nur wenn die Insel zu sehen ist, also nicht am Handy und nicht bei `#liste…`. */
+export function begruessungBeimStart(
+  grobZeiger: boolean,
+  hash: string,
+): boolean {
+  return ansichtWaehlen(grobZeiger, hash) === "insel";
+}

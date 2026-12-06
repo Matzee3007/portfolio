@@ -165,8 +165,8 @@ aus Phase 1. Ab Phase 2 gilt „Welt und Inseln“ weiter unten.
   „Alle Projekte als Liste“.
 - **Textliste:** eine normale HTML-Seite mit denselben ausführlichen Angaben wie im Hausinneren, aus einer gemeinsamen
   Datei. Geräte ohne Maus oder Touchpad (`pointer: coarse`) sehen statt der Insel die Textliste. Unter der Textliste
-  steht die Namensnennung des Grafikpakets mit Link. Ab Phase 2 nach Inseln gegliedert, am Ende ein Abschnitt
-  „Kontakt“.
+  steht die Namensnennung des Grafikpakets mit Link. Seit 2026-12-06 gegliedert nach Profil,
+  Vorzeigeprojekten (Fallstudien), weiteren Projekten und Kontakt (siehe „Auftritt“), vorher nach Inseln.
 - **Karte:** im Editor Tiled gezeichnet und als JSON-Datei in Phaser geladen.
 - **Schrift:** Fließtext in normaler Schrift. Überschriften und Projektnamen in einer Pixelschrift des Pakets nur,
   wenn deren kleines „i“ sauber aussieht (bei `NormalFont.ttf` sieht es aus wie „ı“), sonst in normaler Schrift.

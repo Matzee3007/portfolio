@@ -68,6 +68,13 @@ describe("buchHtml", () => {
     },
   );
 
+  it("zeigt das JPG-Bild auf der Titelseite", () => {
+    const quiz = projekte.find((x) => x.id === "quiz-poker")!;
+    expect(buchHtml(quiz, "titel")).toContain(
+      'src="/haus/bilder/quiz-poker.jpg"',
+    );
+  });
+
   it("zeigt den Anzeigenamen und den Repo-Namen nur beim Link", () => {
     const quiz = projekte.find((x) => x.id === "quiz-poker")!;
     expect(buchHtml(quiz, "titel")).toContain("<h2>Quiz-Poker</h2>");
