@@ -29,13 +29,19 @@ function texteHtml(p: Projekt): string {
   <p>${maskiert(p.gelernt)}</p></div>`;
 }
 
+/** Nummer einer Fallstudie, zweistellig: „01 / 04“. `i` zählt ab 0. */
+export function fallNummer(i: number, anzahl: number): string {
+  const zwei = (n: number) => String(n).padStart(2, "0");
+  return `${zwei(i + 1)} / ${zwei(anzahl)}`;
+}
+
 /** Ein Vorzeigeprojekt als Fallstudie: Nummer, Name, Satz, großes Bild, zwei Textspalten, Stack und Links. */
 function fallstudie(p: Projekt, i: number, anzahl: number): string {
   const bild = p.bild
     ? `<img src="${bildPfad(p)}" alt="Bildschirmfoto von ${maskiert(p.name)}" loading="lazy" />`
     : `<div class="bild-folgt" aria-hidden="true">${maskiert(p.name)} · Bild folgt</div>`;
   return `<section id="liste-${p.id}" class="fall">
-  <p class="nummer">0${i + 1} / 0${anzahl}</p>
+  <p class="nummer">${fallNummer(i, anzahl)}</p>
   <h3>${maskiert(p.name)}</h3>
   <p class="satz">${maskiert(p.kurzinfo)}</p>
   ${bild}

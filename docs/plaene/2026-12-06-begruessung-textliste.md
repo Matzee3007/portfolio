@@ -1,6 +1,6 @@
 ---
 titel: "Plan: Begrüßung und Textliste"
-status: aktiv
+status: abgeschlossen
 erstellt: 2026-12-06
 tags: [plan, auftritt, begruessung, textliste]
 ---
@@ -247,4 +247,4 @@ it("behält den Anker je Projekt", () => { … für jedes Projekt id="liste-<id>
 - [x] **Schritt 2:** Prüf-Schwerpunkte 1 und 2 im Browser: Pfeiltasten bei offener Begrüßung (Figur steht), `Esc`,
   dann Pfeiltaste (Figur läuft), Leertaste nach Klick auf „Insel erkunden“ (kein erneutes Auslösen). Netzwerk-Log:
   keine Anfrage außer an die eigene Adresse.
-- [ ] **Schritt 3:** `bash checks.sh`, Agent `plan-pruefer` gegen diesen Plan, PR, `/code-review medium`.
+- [x] **Schritt 3:** `bash checks.sh`, Agent `plan-pruefer` gegen diesen Plan, PR, `/code-review medium`.

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { PROFIL } from "./profil";
 import { projekte } from "./projekte";
-import { textlisteHtml } from "./textliste";
+import { fallNummer, textlisteHtml } from "./textliste";
 
 describe("textlisteHtml", () => {
   it("hat für jedes Projekt einen Abschnitt mit Anker", () => {
@@ -103,6 +103,11 @@ describe("textlisteHtml", () => {
     expect(werkstatt).not.toContain("<img");
     expect(werkstatt).toContain('class="bild-folgt"');
     expect(html).toContain('src="/haus/bilder/quiz-poker.jpg"');
+  });
+
+  it("nummeriert die Fallstudien zweistellig, auch ab zehn", () => {
+    expect(fallNummer(0, 4)).toBe("01 / 04");
+    expect(fallNummer(9, 10)).toBe("10 / 10");
   });
 
   it("behält den Anker je Projekt", () => {

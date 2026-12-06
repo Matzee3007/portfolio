@@ -90,6 +90,10 @@ describe("vorzeigeprojekte", () => {
     ]);
   });
 
+  it("alle weiteren Projekte sind in Arbeit (sonst stimmt die Überschrift der Textliste nicht)", () => {
+    expect(weitereProjekte(projekte).every((p) => p.inArbeit)).toBe(true);
+  });
+
   it("Vorzeigeprojekte sind fertig, die weiteren sind der Rest", () => {
     expect(vorzeigeprojekte(projekte).every((p) => !p.inArbeit)).toBe(true);
     expect(weitereProjekte(projekte).map((p) => p.id)).toEqual([

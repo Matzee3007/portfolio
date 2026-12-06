@@ -32,6 +32,8 @@ function spielStarten(): void {
 
 function anzeigen(): void {
   const liste = ansichtWaehlen(grobZeiger, location.hash) === "liste";
+  // Auch wenn die Liste über Tab, „Zurück“ oder eine Adresse kommt: Das Schild darf nicht über ihr hängen bleiben.
+  if (liste) begruessungSchliessen();
   textliste.hidden = !liste;
   app.hidden = liste;
   inselLeiste.hidden = liste;
@@ -79,7 +81,8 @@ function begruessungSchliessen(): void {
   if (begruessung.hidden) return;
   begruessung.hidden = true;
   (document.activeElement as HTMLElement | null)?.blur();
-  inselTastatur(true);
+  // Erst nach diesem Tastendruck einschalten, sonst sieht Phaser das Esc auch und verlässt z. B. das Haus.
+  setTimeout(() => inselTastatur(true));
 }
 
 begruessung
