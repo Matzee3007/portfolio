@@ -194,11 +194,16 @@ Varianten, hier steht nur, was zu sehen ist.
 - **Projekttexte:** je Projekt Problem, Lösung und Was ich gelernt habe. Der Teil zur KI sagt je Projekt etwas
   Eigenes. Im Hausinneren bleiben die fünf Stationen: Das Regal zeigt jetzt „Problem und Lösung“, der Schreibtisch
   „Was ich gelernt habe“, Werkbank, Bilderrahmen und Briefkasten bleiben (entschieden am 2026-12-06).
-- **Grafik:** ein anderes Grafikpaket statt Ninja Adventure, aber nur eines, dessen Lizenz die Weitergabe erlaubt,
-  weil das Repo öffentlich bleibt (Architekturprinzip 3 bleibt unverändert). Welches, ist noch offen. Die Wahl
-  ersetzt den Weg „schrittweise eigene Grafiken“ aus ADR 0002 und braucht ein neues ADR. Entschieden wird an einem
-  Mock mit zwei Varianten: Ninja Adventure besser eingesetzt (dichtere Karte, bewegtes Wasser, passende Größen) und
-  ein Ausschnitt mit Kenney.
+- **Grafik:** weg von Pixelgrafik (entschieden am 2026-12-07, vorher: Ninja Adventure besser einsetzen, davor Kenney
+  als Vergleich). Ninja Adventure, flache Kenney-Grafik, Kenney-Isometrie, eigenes SVG, im Code gebaute Gebäude und
+  eine verspielte Nachtstadt waren als Mock „nicht optimal“. Stand der Wünsche des Entwicklers: eine **Stadt statt
+  Inseln**, in **Echtzeit-3D** mit fertigen Modellen (Three.js), **abends oder nachts mit sehr guter Beleuchtung**,
+  realistische Gebäude und Menschen, die Projekthäuser deutlich hervorgehoben und an ihrem Thema erkennbar, die ganze
+  Fläche des Browsers genutzt, „übersichtlich und mit grafischen Elementen, die Eindruck machen“, weder kindlich noch
+  verspielt. Lizenzen: CC0 und CC-BY mit Namensnennung in `docs/` und auf der Seite (entschieden am 2026-12-08), weil
+  das Repo öffentlich bleibt (Architekturprinzip 3 bleibt unverändert). Offen ist die Perspektive: 3D-Stadtplan,
+  reduziertes Luftbild, Straßenblick mit Scrollfahrt oder Kameraflug mit Kapiteln (Mocks vom 2026-12-08). Die Wahl
+  ersetzt Phaser und die Inseln und braucht ADRs zu ADR 0001, 0002, 0004 und 0006 sowie eine angepasste Projekt-`CLAUDE.md`.
 - **Textliste:** eine Portfolio-Seite: oben Über mich, dann die Vorzeigeprojekte als Fallstudien untereinander mit
   großem Bild, dann die übrigen Projekte. Gestaltung: Variante B aus dem Mock oben (gewählt am 2026-12-06). Die Bilder
   brauchen dafür mehr Auflösung als heute (640 × 400): Quiz-Poker und Musik-Bingo werden neu von den Live-Seiten
