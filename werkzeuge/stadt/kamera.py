@@ -252,6 +252,14 @@ if NFR:
     tot = sum(cost)
     raw = [max(10.0, (NFR - 1) * c / tot) for c in cost]
     sc_ = (NFR - 1) / sum(raw)
+    # Randstrecken kuerzen (Tor -> erstes Haus, Kontakt -> Totale): feste Bildzahl, die Mitte bleibt wie bei NFR
+    RAND0, RANDN = int(ENV('RAND0', '0')), int(ENV('RANDN', '0'))
+    if RAND0 or RANDN:
+        raw = [r * sc_ for r in raw]; sc_ = 1.0
+        print('RAND vorher', round(raw[0]), round(raw[-1]), flush=True)
+        if RAND0: raw[0] = float(RAND0)
+        if RANDN: raw[-1] = float(RANDN)
+        NFR = int(round(1 + sum(raw)))
     fr = 1.0
     STOPS[0]['frame'] = 1
     for k, r in enumerate(raw):

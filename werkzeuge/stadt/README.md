@@ -18,6 +18,16 @@ STIL=stil_b6.py STRAHLEN=3 NAME=V3 ODIR=b6 zsh render.sh bilder   # B6 mit 3 Str
 STIL=stil_b6.py STRAHLEN=2 ODIR=b6flug zsh render.sh flug 1 40    # Flugstück, Bilder 1–40 von 120
 ```
 
+Ganzer Flug B6 (Stil `stil_b6.py` mit zwei Strahlen, Text-Weg A, 8 Unterschritte je Quellbild, Randstrecken gekürzt):
+
+```bash
+zsh render.sh ganz kontrolle                   # ein Bild je Halt und je Übergang, Strahlprüfung -> ausgabe/flug_b6_kontrolle/
+zsh render.sh ganz render 1 120                # Videobilder 1–120 -> ausgabe/flug_b6/ (vorhandene werden übersprungen)
+```
+
+Der Flug schreibt außerdem `flug_b6/fahrt.json` (Halte als Videobild, Fokus je Halt) und je Abschnitt
+`ecken_VON_BIS.json` mit den Bildschirm-Ecken der Textflächen für das HTML-Overlay.
+
 Jeder Aufruf startet einen frischen Blender-Prozess. Längere Flüge in Abschnitten rendern, nichts parallel: Bei
 16 GB gemeinsamem Speicher fällt sonst das GPU-Entrauschen aus. Ein Bild ohne Entrauschen lässt sich mit `DN_CPU=1`
 einzeln neu rechnen.
@@ -56,6 +66,8 @@ ffmpeg -framerate 60 -i ausgabe/b6flug/flug/f_%04d.png -c:v libx264 -crf 20 -pre
 | `render.sh` | Setzt `ausgabe/city.py` aus den Teilen zusammen und rendert |
 | `strom.sh` | Strom-Prüfung |
 | `vergleich.py` | Mittlere Abweichung zweier Bilder, z. B. Neuaufbau gegen B5 |
+| `flug.py` | Ganzer Flug: Kontrollbilder, Strahlprüfung, Abschnitts-Render, weicher Fokus- und Blendenverlauf, Ecken-Export |
+| `kontaktblatt.py` | Mehrere Bilder verkleinert in einem Raster |
 | `rauschtest.py` | Laplace-Werte je Bild. Ein Ausreißer nach oben zeigt ausgefallenes Entrauschen |
 
 Die Teile werden in dieser Reihenfolge zu `ausgabe/city.py` verkettet und teilen sich einen Namensraum. Sie sind
