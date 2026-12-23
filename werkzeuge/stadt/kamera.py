@@ -50,7 +50,8 @@ for S, (kurz, title, num) in zip(STOPS[1:10], HOLO):
     d = (S['subj'] - S['pos']); d.z = 0; d.normalize()
     r = d.cross(Vector((0, 0, 1))).normalized()
     a = S['subj'].xy + r.xy * (RAD[S['id']] + 12) - d.xy * (RAD[S['id']] * 0.4)
-    holo(kurz, title, num, (a.x, a.y, S['pos'].z - 9), (-d.x, -d.y))
+    dz = {'football-sim-27': -24.0}.get(S['id'], 0.0)   # Football: Kamera hoch ueber dem Stadion, Tafel tiefer, sonst oben angeschnitten
+    holo(kurz, title, num, (a.x, a.y, S['pos'].z - 9 + dz), (-d.x, -d.y))
 
 # Look 2: Fun-Fact-Banner je Projekthaus, links im Bild am Halt, getrennt von der Holo-Tafel
 FUNFACT = {'quiz-poker': ('Darts-WM ist bei mir Pflichtprogramm.', []),

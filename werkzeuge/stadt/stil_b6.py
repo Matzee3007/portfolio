@@ -398,7 +398,7 @@ if HERV == 'S':
     _m2 = nn(_nt, 'ShaderNodeMath', operation='MULTIPLY'); _nt.links.new(_m1.outputs[0], _m2.inputs[0]); _m2.inputs[1].default_value = SST['S']
     # nahe der Kamera ausblenden: im Flug kein weisser Schleier, wenn die Kamera an einem Kegel vorbei oder hindurch fliegt
     _cam = nn(_nt, 'ShaderNodeCameraData')
-    _nah = nn(_nt, 'ShaderNodeMapRange', **{'From Min': float(os.environ.get('STRAHL_NAH0', '15')), 'From Max': float(os.environ.get('STRAHL_NAH1', '60')), 'To Min': 0.0, 'To Max': 1.0})
+    _nah = nn(_nt, 'ShaderNodeMapRange', **{'From Min': float(os.environ.get('STRAHL_NAH0', '25')), 'From Max': float(os.environ.get('STRAHL_NAH1', '80')), 'To Min': 0.0, 'To Max': 1.0})
     _nt.links.new(_cam.outputs['View Distance'], _nah.inputs['Value'])
     _m3 = nn(_nt, 'ShaderNodeMath', operation='MULTIPLY'); _nt.links.new(_m2.outputs[0], _m3.inputs[0]); _nt.links.new(_nah.outputs[0], _m3.inputs[1])
     _em = nn(_nt, 'ShaderNodeEmission'); _em.inputs['Color'].default_value = (1.0, 0.91, 0.78, 1); _nt.links.new(_m3.outputs[0], _em.inputs['Strength'])
