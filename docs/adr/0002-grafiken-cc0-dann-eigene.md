@@ -1,6 +1,6 @@
 ---
 titel: "ADR 0002: Grafiken erst aus CC0-Paket, dann eigene"
-status: akzeptiert
+status: veraltet
 erstellt: 2026-12-01
 tags: [adr, architektur, grafiken]
 ---
@@ -33,3 +33,7 @@ etwas online, und der eigene Stil bleibt das Ziel.
 - Die Wahl des Pakets in Phase 1 legt Kachelgröße und Farbpalette fest. Eigene Grafiken müssen dazu passen.
 - Risiko eines Mischstils, solange nur ein Teil ersetzt ist.
 - Paket, Lizenz und Quelle kommen in `docs/`, sobald das Paket gewählt ist.
+
+## Nachtrag 2026-12-23: Stadt statt Inseln
+
+Die Pixel-Grafiken entfallen mit der Stadt aus [[projects/portfolio/docs/adr/0007-vorgerenderter-flug-durch-3d-stadt|ADR 0007]]. Die Stadt entsteht vollständig im Skript, siehe [[projects/portfolio/docs/adr/0008-stil-b6-miniatur-mit-lichtsaeulen|ADR 0008]].

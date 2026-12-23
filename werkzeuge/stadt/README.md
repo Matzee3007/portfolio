@@ -25,6 +25,14 @@ zsh render.sh ganz kontrolle                   # ein Bild je Halt und je Überga
 zsh render.sh ganz render 1 120                # Videobilder 1–120 -> ausgabe/flug_b6/ (vorhandene werden übersprungen)
 ```
 
+Den ganzen Flug in Abschnitten (erst 1–120 als Speichertest, dann je 250 Bilder, wartet ohne Netzteil, fortsetzbar):
+
+```bash
+caffeinate -i zsh flug_lauf.sh                 # Protokoll in ausgabe/flug_b6_lauf.log
+zsh ../abspieler/videos.sh                     # Videos vor/rück (1600 und 1280) und Haltbilder nach docs/mocks/
+python3 -I ../abspieler/build_b6.py            # Abspielseite docs/mocks/2026-12-21-flug-b6.html
+```
+
 Der Flug schreibt außerdem `flug_b6/fahrt.json` (Halte als Videobild, Fokus je Halt) und je Abschnitt
 `ecken_VON_BIS.json` mit den Bildschirm-Ecken der Textflächen für das HTML-Overlay.
 

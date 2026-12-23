@@ -1,4 +1,4 @@
-# CLAUDE.md – Portfolio – Projekt-Insel
+# CLAUDE.md – Portfolio – Projekt-Stadt
 
 Diese Datei lädt Claude Code bei jedem Start in diesem Projekt automatisch. Sie enthält den
 dauerhaften Projektkontext. Die ausführliche Vision steht in `docs/Projektvision.md`.
@@ -7,30 +7,33 @@ stehen in der globalen `~/.claude/CLAUDE.md` (Repo `claude-ecosystem`, `config/C
 
 ## Projektziel
 
-Eine begehbare 2D-Pixel-Insel im Browser als Portfolio: Jedes Projekt ist ein Haus, eine Figur läuft hin, ein Schild
-nennt das Projekt, im Haus stehen die ausführlichen Angaben. Besucher (Interessierte und Personalverantwortliche bei Bewerbungen) sollen staunen
-und in wenigen Minuten sehen, was ich gebaut habe. Stimmung wie gemütliche Farmspiele, aber eigene Grafiken.
+Eine Stadt im Browser als Portfolio: Jedes Projekt ist ein Haus. Ein vorgerenderter Kameraflug (Blender, Cycles)
+führt per Scroll vom Tor durch die Stadt und hält an jedem Projekthaus, dort zeigt eine Tafel das Projekt. Besucher
+(Interessierte und Personalverantwortliche bei Bewerbungen) sollen staunen und in wenigen Minuten sehen, was ich
+gebaut habe. Stil: Miniatur-Stadt mit Lichtsäulen an den Projekthäusern, möglichst realistisch, nicht verspielt
+(ADR 0007, 0008). Bis die Stadt in `src/` umgesetzt ist, läuft online noch die 2D-Pixel-Insel in Phaser.
 
-Gleichwertiges Ziel ist das **Lernen**: eine Spielwelt im Browser mit Phaser bauen, dazu Hosting bei Cloudflare
-und eine eigene Domain.
+Gleichwertiges Ziel ist das **Lernen**: eine 3D-Szene per Skript bauen und vorrendern, Videos per Scroll steuern,
+dazu Hosting bei Cloudflare und eine eigene Domain.
 
 ## Stack
 
 - **Sprache:** TypeScript 6 (nicht 7: `typescript-eslint` unterstützt nur `<6.1`)
-- **Spielwelt:** Phaser 4
+- **Stadt:** vorgerenderte Videos aus Blender 5.3 (Cycles), Abspieler in TypeScript; Phaser 4 nur bis zur Umsetzung
 - **Bauen und lokal starten:** Vite 8
 - **Tests:** Vitest
 - **Prüfen und Formatieren:** ESLint, Prettier
 - **Hosting:** Cloudflare Workers mit Static Assets (`wrangler deploy`, kein Worker-Code)
 
-Begründung in `docs/adr/0001-stack.md`.
+Begründung in `docs/adr/0001-stack.md` und `docs/adr/0007-vorgerenderter-flug-durch-3d-stadt.md`.
 
 ## Architekturprinzipien
 
 1. **Kontext liegt in Dateien** (`CLAUDE.md`, `docs/`), nicht im Chatverlauf.
 2. **Statische Seite:** kein Server-Code, keine Datenbank, kein Login.
 3. **Bedienbar vor verspielt:** Hinweis je Szene und eine Textliste aller Projekte als Ausweg.
-4. **Eigene oder frei lizenzierte Grafiken**, Lizenz und Quelle in `docs/`. Nichts aus bestehenden Spielen.
+4. **Eigene oder frei lizenzierte Grafiken**, Lizenz und Quelle in `docs/`. Nichts aus bestehenden Spielen, keine
+   echten Gebäude oder Marken. Einzige Ausnahme: Vereinslogos in den Fun-Fact-Bannern, nur als HTML-Overlay (ADR 0009).
 5. **Kein Datenversand an Dritte:** kein Tracking, keine Telemetrie.
 6. **Reine Logik ohne Phaser** in eigenen Dateien, damit Vitest sie ohne Browser testen kann.
 
@@ -43,6 +46,8 @@ src/szenen/           Phaser-Szenen
 src/*.ts              reine Logik, Tests daneben als *.test.ts
 public/               statische Dateien (Favicon, später Grafiken)
 docs/                 Projektvision, ADRs, Journale, Mocks
+werkzeuge/stadt/      Blender-Skripte der Stadt, Render-Läufe (Ausgaben in ausgabe/, nicht versioniert)
+werkzeuge/abspieler/  Videos, Haltbilder und Abspielseite aus den Renders (ADR 0010)
 wrangler.jsonc        Cloudflare-Hosting: lädt dist/ hoch
 checks.sh             alle Prüfungen
 ```
