@@ -20,3 +20,9 @@
 .wrangler
 *.tsbuildinfo
 npm-debug.log*
+
+# Mock-Videos: zu groß fürs Repo, lassen sich aus werkzeuge/abspieler neu bauen (ADR 0010)
+docs/mocks/*.mp4
+
+# Python-Zwischendateien der Werkzeuge
+__pycache__/
