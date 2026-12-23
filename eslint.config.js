@@ -4,7 +4,7 @@ import globals from "globals";
 import ts from "typescript-eslint";
 
 export default ts.config(
-  { ignores: ["dist/", ".wrangler/", "docs/"] },
+  { ignores: ["dist/", ".wrangler/", "docs/", "werkzeuge/stadt/ausgabe/"] },
   js.configs.recommended,
   ...ts.configs.recommended,
   {

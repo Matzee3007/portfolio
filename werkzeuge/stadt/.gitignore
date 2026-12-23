@@ -1,0 +1,9 @@
+# Render-Ausgaben, Logs, Blender-Dateien und Downloads bleiben lokal
+ausgabe/
+*.blend
+*.blend1
+*.png
+*.exr
+*.mp4
+*.glb
+__pycache__/

@@ -3,3 +3,5 @@ package-lock.json
 dist/
 .wrangler/
 docs/
+werkzeuge/stadt/ausgabe/
+werkzeuge/abspieler/

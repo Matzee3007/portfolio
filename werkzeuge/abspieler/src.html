@@ -1,0 +1,287 @@
+
+<script>
+(() => {
+const D = __DATA__, VM = __VM__, N = __NVIDEO__, FPS = 60, DIR = '__DIR__', NAME = '__NAME__';
+const Q = new URLSearchParams(location.search), SHOT = Q.get('shot'), MESS = Q.has('mess');
+const RM = Q.has('rm') || matchMedia('(prefers-reduced-motion: reduce)').matches;
+const F = D.frames, IW = 1600, IH = 900, TEMPO_MAX = 2, BLENDE_MS = 350;
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const stage = document.querySelector('.buehne');
+const vor = stage.querySelector('video.vor'), rueck = stage.querySelector('video.rueck'), blende = stage.querySelector('.blende');
+const H = D.stops.filter(s => !s.id.startsWith('ch-')).map(s => ({ id: s.id, src: s.frame, k: (s.frame - 1) * VM }));
+const idx = Object.fromEntries(H.map((h, i) => [h.id, i]));
+const tafeln = [...document.querySelectorAll('[data-stop]')];
+const halteEl = [...document.querySelectorAll('.halt')];
+const navBtns = [...document.querySelectorAll('.kapitel-nav button')];
+const KAP = { 'ch-spiele': 'quiz-poker', 'ch-ki': 'tages-dashboard', 'ch-sport': 'sport-fantasy' };
+const verlaufI = document.querySelector('.verlauf i');
+const laden = stage.querySelector('.laden'), ladenI = laden.querySelector('.balken i'), ladenT = laden.querySelector('.ltext');
+const fpsBox = stage.querySelector('.fps');
+const webp = i => DIR + 'f_' + String(H[i].src).padStart(4, '0') + '.webp';
+// Bild k (0 … N-1) liegt im Vorwärts-Video bei k/60 s, im Rückwärts-Video bei (N-1-k)/60 s. Gesucht wird die Bildmitte.
+const tVid = (v, k) => ((v === vor ? k : N - 1 - k) + 0.5) / FPS;
+const kAus = (v, t) => { const j = Math.floor(t * FPS + 1e-3); return v === vor ? j : N - 1 - j; };
+const kopfH = () => document.querySelector('.mockkopf').offsetHeight;
+document.documentElement.style.setProperty('--kopf', kopfH() + 'px');
+addEventListener('resize', () => { document.documentElement.style.setProperty('--kopf', kopfH() + 'px'); lastPos = ''; setzePos(posK); });
+
+// ---------- Bildausschnitt auf schmalen Schirmen: das Haus bleibt in der Mitte ----------
+let lastPos = '';
+function setzePos(k) {
+  const W = stage.clientWidth, Hh = stage.clientHeight, s = Math.max(W / IW, Hh / IH), dw = IW * s;
+  let p = '50% 50%';
+  if (dw > W * 1.05) {
+    const fv = k / VM + 1, f0 = clamp(Math.floor(fv), 1, F), t = fv - f0;
+    const foc = D.focus[f0 - 1] + (D.focus[Math.min(F, f0 + 1) - 1] - D.focus[f0 - 1]) * t;
+    p = (100 * clamp(W / 2 - foc * dw, W - dw, 0) / (W - dw)).toFixed(1) + '% 50%';
+  }
+  if (p === lastPos) return;
+  lastPos = p;
+  vor.style.objectPosition = rueck.style.objectPosition = blende.style.objectPosition = stage.style.backgroundPosition = p;
+}
+
+// ---------- Anzeige: Tafel, Kapitel-Leiste, Verlauf ----------
+function zeigeTafel(i) { for (const t of tafeln) t.classList.toggle('an', i != null && t.dataset.stop === H[i].id); }
+function markiere(i) {
+  let cur = null;
+  for (const b of navBtns) { const z = idx[b.dataset.ziel] ?? idx[KAP[b.dataset.ziel]]; if (z != null && z <= i) cur = b; }
+  if (i === H.length - 1) cur = null;
+  for (const b of navBtns) b.toggleAttribute('aria-current', b === cur);
+}
+const verlauf = k => { verlaufI.style.transform = 'scaleX(' + (k / (N - 1)).toFixed(4) + ')'; };
+
+// ---------- Zustand ----------
+let hier = 0, ziel = 0, posK = 0, fahrt = null, startet = false, aktiv = vor, bereit = false, blendet = false;
+let messFahrten = [], letzteMessung = null;
+
+// Video v soll Bild k zeigen (pausiert). cb, sobald es angezeigt wird.
+function stelle(v, k, cb) {
+  if (v._k === k && !v.seeking) { cb && cb(); return; }
+  const tok = v._tok = (v._tok || 0) + 1; let fertig = false;
+  const ok = () => { if (fertig || v._tok !== tok) return; fertig = true; v._k = k; cb && cb(); };
+  v.requestVideoFrameCallback(ok);
+  v.addEventListener('seeked', () => requestAnimationFrame(() => requestAnimationFrame(ok)), { once: true });
+  v.currentTime = tVid(v, k);
+}
+function oben(v) { aktiv = v; v.classList.add('oben'); (v === vor ? rueck : vor).classList.remove('oben'); }
+
+// ---------- Ziel setzen (aus Scrollen, Tasten, Navigation) ----------
+function geh(i) {
+  if (MESS) console.log('GEH ' + i + ' y=' + Math.round(scrollY) + ' ih=' + innerHeight + ' halt=' + Math.round(halteEl[i].getBoundingClientRect().top + scrollY) + ' doc=' + document.documentElement.scrollHeight);
+  if (i === ziel && (fahrt || blendet || startet)) return;
+  ziel = i; markiere(i);
+  if (blendet || startet) return;            // läuft schon etwas, übernimmt es das neue Ziel                       // nach der Blende geht es von selbst weiter
+  if (fahrt) { zielWaehrendFahrt(); return; }
+  starte();
+}
+function starte() {
+  const dir = Math.sign(H[ziel].k - posK);
+  if (!dir) { ankunft(); return; }
+  if (RM || !bereit) { blendeZu(ziel); return; }
+  if (halteVoraus(posK, dir) >= 4) { blendeZu(ziel - dir); return; }   // weit: Überblenden, nur den letzten Abschnitt fahren
+  fahre(dir);
+}
+
+// ---------- Überblendung über Haltbilder (Ausweichweg, weite Sprünge, reduzierte Bewegung) ----------
+function blendeZu(i) {
+  blendet = true; zeigeTafel(null);
+  const t0 = performance.now();
+  if (blende.classList.contains('an')) {   // liegt schon ein Haltbild oben: es wird zum Hintergrund, das neue blendet darüber
+    stage.style.backgroundImage = 'url(' + blende.getAttribute('src') + ')';
+    if (bereit) stage.classList.remove('bereit');
+    blende.style.transition = 'none'; blende.classList.remove('an'); void blende.offsetWidth; blende.style.transition = '';
+  }
+  lastPos = ''; setzePos(H[i].k);
+  blende.onload = () => {
+    blende.onload = null;
+    requestAnimationFrame(() => blende.classList.add('an'));
+    setTimeout(() => {
+      hier = i; posK = H[i].k; verlauf(posK);
+      const weiter = () => {
+        blendet = false;
+        if (ziel !== hier) { starte(); return; }
+        ankunft();
+      };
+      if (bereit && !RM) {
+        stage.classList.add('bereit');
+        stelle(vor, posK, () => { oben(vor); stelle(rueck, posK); blende.classList.remove('an'); messBlende(i, t0); weiter(); });
+      } else { messBlende(i, t0); weiter(); }
+    }, BLENDE_MS + 30);
+  };
+  blende.src = webp(i);
+}
+
+// ---------- Fahrt mit play() ----------
+function fahre(dir) {
+  const v = dir > 0 ? vor : rueck, tStart = performance.now();
+  startet = true;
+  stelle(v, posK, () => {
+    startet = false;
+    if (Math.sign(H[ziel].k - posK) !== dir || halteVoraus(posK, dir) >= 4) { starte(); return; }
+    oben(v); zeigeTafel(null);
+    const q = v.getVideoPlaybackQuality();
+    fahrt = { v, dir, rate: 1, schnell: false, von: hier, k0: posK, t0: performance.now(), warte: performance.now() - tStart,
+      q0: [q.droppedVideoFrames, q.totalVideoFrames], n: 0, luecken: 0, maxL: 0, ausgelassen: 0, letzt: null, kLetzt: posK, maxRate: 1, stop: null };
+    hier = -1;
+    pruefeTempo(posK);
+    v.playbackRate = fahrt.rate;
+    v.play();
+    v.requestVideoFrameCallback(schritt);
+  });
+}
+// Halte zwischen Bild k und dem Ziel (ohne den, an dem k gerade steht)
+function halteVoraus(k, dir) { let n = 0; for (const h of H) if ((h.k - k) * dir > 0 && (H[ziel].k - h.k) * dir >= 0) n++; return n; }
+function pruefeTempo(k) {
+  const f = fahrt, rest = halteVoraus(k, f.dir);
+  if (rest >= 3) f.schnell = true;
+  // Beginn des letzten Abschnitts: der Halt vor dem Ziel (in Fahrtrichtung)
+  const vorZiel = H[ziel - f.dir] ? H[ziel - f.dir].k : H[ziel].k;
+  const bisLetzter = (vorZiel - k) * f.dir;          // Bilder bis zum letzten Abschnitt
+  const soll = f.schnell && rest >= 2 ? 1 + (TEMPO_MAX - 1) * clamp((bisLetzter - 15) / 90, 0, 1) : 1;
+  f.rate += (soll - f.rate) * (soll > f.rate ? 0.05 : 0.12);
+  if (Math.abs(f.rate - soll) < 0.02) f.rate = soll;
+  f.maxRate = Math.max(f.maxRate, f.rate);
+  return rest;
+}
+function zielWaehrendFahrt() {
+  const f = fahrt;
+  if ((H[ziel].k - posK) * f.dir <= 0) { umkehr(); return; }          // Ziel liegt hinter uns
+  if (halteVoraus(posK, f.dir) >= 5) {                                 // weit voraus: anhalten, überblenden
+    f.v.pause(); posK = kAus(f.v, f.v.currentTime); f.v._k = null; fahrtEnde('abgebrochen');
+    hier = nahHalt(posK); blendeZu(ziel - f.dir, false);
+  }
+}
+function nahHalt(k) { let b = 0; H.forEach((h, i) => { if (Math.abs(h.k - k) < Math.abs(H[b].k - k)) b = i; }); return b; }
+function umkehr() {
+  const f = fahrt; f.v.pause();
+  posK = kAus(f.v, f.v.currentTime); f.v._k = posK;
+  fahrtEnde('umkehr');
+  hier = nahHalt(posK);
+  starte();
+}
+function schritt(now, meta) {
+  const f = fahrt; if (!f || f.stop) return;
+  const v = f.v, k = kAus(v, meta.mediaTime);
+  // Messung: Abstand der Anzeige und Sprünge im Bild
+  if (f.letzt) {
+    const dt = meta.expectedDisplayTime - f.letzt.e, dpf = meta.presentedFrames - f.letzt.p;
+    const schrittB = Math.abs(k - f.kLetzt);
+    // echte Lücke: ein Bild stand länger als 20 ms, ohne dass ein Rückruf verpasst wurde
+    if (dpf <= 1) { if (dt > 20) f.luecken++; f.maxL = Math.max(f.maxL, dt); (f.dts = f.dts || []).push(dt); }
+    else f.cbVerpasst = (f.cbVerpasst || 0) + 1;
+    const sprung = (k - f.kLetzt) * f.dir, erwartet = Math.max(1, Math.round(f.rate * Math.max(1, Math.round(dt / (1000 / FPS)))));
+    if (sprung > erwartet) f.ausgelassen += sprung - erwartet;
+  }
+  f.letzt = { e: meta.expectedDisplayTime, p: meta.presentedFrames }; f.kLetzt = k; f.n++;
+  posK = k; setzePos(k); verlauf(k);
+  if (MESS || Q.has('fps')) fpsBox.textContent = 'Bild ' + k + '  Tempo ' + f.rate.toFixed(2) + '\nLücken > 20 ms ' + f.luecken;
+  const endK = H[ziel].k, rest = (endK - k) * f.dir;
+  if (rest < 0) { umkehr(); return; }
+  pruefeTempo(k);
+  if (Math.abs(v.playbackRate - f.rate) > 0.01) v.playbackRate = f.rate;
+  if (rest <= 1) {
+    // Das nächste Bild ist das Ziel: anhalten, während es angezeigt wird
+    f.stop = true;
+    const dauer = 1000 / FPS / v.playbackRate;
+    const warte = rest <= 0 ? 0 : Math.max(0, meta.expectedDisplayTime + dauer * 1.0 - performance.now());
+    setTimeout(() => halt(endK), warte);
+    return;
+  }
+  v.requestVideoFrameCallback(schritt);
+}
+function halt(endK) {
+  const f = fahrt, v = f.v;
+  v.pause();
+  const kIst = kAus(v, v.currentTime);
+  f.abw = kIst - endK;
+  const fertig = () => { posK = endK; v._k = endK; hier = ziel; verlauf(endK); setzePos(endK); fahrtEnde('ankunft'); ankunft(); };
+  const tk = performance.now();
+  if (kIst !== endK) { v._k = null; stelle(v, endK, () => { f.korr = Math.round(performance.now() - tk); fertig(); }); } else fertig();
+}
+function fahrtEnde(wie) {
+  const f = fahrt; fahrt = null;
+  const q = f.v.getVideoPlaybackQuality();
+  const m = { wie, richtung: f.dir > 0 ? 'vor' : 'rueck', von_bild: f.k0, bis_bild: posK, dauer_s: +((performance.now() - f.t0) / 1000).toFixed(2),
+    plan_s: +(Math.abs(posK - f.k0) / FPS).toFixed(2), start_ms: Math.round(f.warte), tempo_max: +f.maxRate.toFixed(2), callbacks: f.n,
+    verworfen: q.droppedVideoFrames - f.q0[0], dekodiert: q.totalVideoFrames - f.q0[1], luecken20: f.luecken, laengste_ms: +f.maxL.toFixed(1),
+    ausgelassen: f.ausgelassen, rueckruf_verpasst: f.cbVerpasst || 0, takt_ms_median: f.dts ? +f.dts.sort((a, b) => a - b)[f.dts.length >> 1].toFixed(1) : null, abw_bilder: f.abw ?? null, korrektur_ms: f.korr ?? null };
+  messFahrten.push(m); letzteMessung = m;
+  if (MESS) console.log('FAHRT ' + JSON.stringify(m));
+}
+function messBlende(i, t0) { const m = { wie: 'blende', nach: H[i].id, dauer_s: +((performance.now() - t0) / 1000).toFixed(2) }; messFahrten.push(m); if (MESS) console.log('FAHRT ' + JSON.stringify(m)); }
+function ankunft() {
+  hier = ziel; posK = H[hier].k;
+  zeigeTafel(hier); markiere(hier); verlauf(posK);
+  if (bereit && !RM) stelle(aktiv === vor ? rueck : vor, posK);   // das andere Video wartet am selben Bild
+  if (MESS || Q.has('fps')) fpsBox.textContent = 'Halt ' + H[hier].id + (letzteMessung ? '\n' + JSON.stringify(letzteMessung).replace(/,"/g, '\n"') : '');
+}
+
+// ---------- Aufnahme-Modus (?shot=…): Haltbild als Hintergrund ----------
+if (SHOT) {
+  document.body.classList.add('shot');
+  const i = idx[SHOT] ?? 0;
+  stage.style.backgroundImage = 'url(' + webp(i) + ')'; setzePos(H[i].k); zeigeTafel(i); markiere(i); verlauf(H[i].k);
+  laden.hidden = true;
+  return;
+}
+
+// ---------- Abschnitte beobachten ----------
+const io = new IntersectionObserver(es => { for (const e of es) if (e.isIntersecting) geh(+e.target.dataset.i); }, { rootMargin: '-50% 0px -50% 0px' });
+halteEl.forEach(h => io.observe(h));
+navBtns.forEach(b => b.addEventListener('click', () => {
+  const z = idx[b.dataset.ziel] ?? idx[KAP[b.dataset.ziel]];
+  halteEl[z].scrollIntoView({ behavior: 'instant', block: 'start' });
+}));
+zeigeTafel(0); markiere(0); setzePos(0);
+if (fpsBox && (MESS || Q.has('fps'))) fpsBox.hidden = false;
+
+// ---------- Laden ----------
+if (RM) { laden.hidden = true; if (MESS) setTimeout(() => messLauf(), 800); return; }
+const klein = Q.get('v') === '1280' || (Q.get('v') !== '1600' && (innerWidth < 900 || matchMedia('(pointer: coarse)').matches));
+const suf = klein ? '-1280' : '';
+vor.src = NAME + '-vor' + suf + '.mp4'; rueck.src = NAME + '-rueck' + suf + '.mp4';
+const fortschritt = () => {
+  const p = [vor, rueck].map(v => v.duration && v.buffered.length ? v.buffered.end(v.buffered.length - 1) / v.duration : 0);
+  ladenI.style.width = (50 * (p[0] + p[1])).toFixed(0) + '%';
+};
+vor.addEventListener('progress', fortschritt); rueck.addEventListener('progress', fortschritt);
+let geladen = 0;
+const pruefeBereit = () => {
+  if (bereit || vor.readyState < 4 || rueck.readyState < 4 || geladen < 2) return;
+  bereit = true;
+  ladenT.textContent = 'Flug bereit'; ladenI.style.width = '100%'; setTimeout(() => laden.classList.add('weg'), 600);
+  if (blendet) return;                      // die laufende Blende übernimmt
+  stelle(vor, posK, () => {
+    stage.classList.add('bereit'); oben(vor); stelle(rueck, posK);
+    blende.classList.remove('an');
+    if (MESS) setTimeout(messLauf, 800);
+    if (ziel !== hier) starte();
+  });
+};
+for (const v of [vor, rueck]) {
+  v.addEventListener('loadeddata', () => { geladen++; pruefeBereit(); }, { once: true });
+  v.addEventListener('canplaythrough', pruefeBereit);
+}
+vor.load(); rueck.load();
+
+// ---------- Messlauf (?mess): echte Scroll-Schritte, Ergebnis in die Konsole ----------
+function pause(ms) { return new Promise(r => setTimeout(r, ms)); }
+function scrollZu(i, art = 'smooth') { halteEl[i].scrollIntoView({ behavior: art, block: 'start' }); }
+async function bisHalt(i, max = 30000) { const t = performance.now(); while ((hier !== i || fahrt || blendet || startet) && performance.now() - t < max) await pause(50); await pause(700); }
+async function messLauf() {
+  const schritte = [];
+  const lauf = async (name, fn, zielI) => { const n0 = messFahrten.length; await fn(); await bisHalt(zielI); schritte.push({ name, fahrten: messFahrten.slice(n0) }); };
+  await lauf('vorwaerts Tor > Quiz', () => scrollZu(1), 1);
+  await lauf('vorwaerts Quiz > Musik', () => scrollZu(2), 2);
+  await lauf('rueckwaerts Musik > Quiz', () => scrollZu(1), 1);
+  await lauf('mehrfach Quiz > Launcher (3 Schritte schnell)', async () => { scrollZu(2); await pause(450); scrollZu(3); await pause(450); scrollZu(4); }, 4);
+  await lauf('rueckwaerts Launcher > Karten', () => scrollZu(3), 3);
+  await lauf('Umkehr Karten > Launcher > zurueck', async () => { scrollZu(4); await pause(1200); scrollZu(3); }, 3);
+  await lauf('Sprung per Navigation Karten > Kontakt', () => navBtns.find(b => b.dataset.ziel === 'kontakt').click(), idx.kontakt);
+  await lauf('vorwaerts Kontakt > Totale', () => scrollZu(idx.totale), idx.totale);
+  await lauf('rueckwaerts Totale > Kontakt', () => scrollZu(idx.kontakt), idx.kontakt);
+  console.log('MESS ' + JSON.stringify({ video: vor.currentSrc.split('/').pop(), breite: innerWidth, dpr: devicePixelRatio, schritte }));
+}
+})();
+</script>
+</body></html>

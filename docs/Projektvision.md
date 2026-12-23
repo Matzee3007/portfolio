@@ -9,9 +9,12 @@ tags: [projektvision, roadmap, portfolio]
 
 ## Ziel
 
-Eine begehbare 2D-Pixel-Insel im Browser als Portfolio: Jedes Projekt ist ein Haus, eine Spielfigur läuft hin, dann
-zeigt ein Schild das Projekt, und im Haus stehen die ausführlichen Angaben. Stimmung angelehnt an gemütliche Farmspiele wie Stardew Valley, aber mit
-eigenen Grafiken.
+Eine Stadt im Browser als Portfolio: Jedes Projekt ist ein Haus. Ein vorgerenderter Kameraflug führt vom Tor durch
+die Stadt und hält an jedem Projekthaus, dort zeigt eine Tafel das Projekt. Gesteuert wird per Scroll, Tasten oder
+Liniennetz. Stil: Miniatur-Stadt mit Lichtsäulen an den Projekthäusern, eigene Szene in Blender (seit 2026-12-23,
+[[projects/portfolio/docs/adr/0007-vorgerenderter-flug-durch-3d-stadt|ADR 0007]] und
+[[projects/portfolio/docs/adr/0008-stil-b6-miniatur-mit-lichtsaeulen|ADR 0008]]; bis dahin eine begehbare
+2D-Pixel-Insel in Phaser, die bis zur Umsetzung online bleibt).
 
 - **Ergebnis:** Hilft Besuchern, in wenigen Minuten zu sehen, was ich gebaut habe und wie ich mit KI arbeite,
   erkennbar an Rückmeldungen statt Messung: Personalverantwortliche oder Bekannte sprechen ein Projekt von der Insel
@@ -26,17 +29,17 @@ eigenen Grafiken.
 - **Nicht-Ziele:** kein Privatleben, kein Login, nur Informationen über meine Arbeit. Keine Grafiken, Figuren oder
   Musik aus Stardew Valley oder anderen Spielen.
 
-Gewählter Entwurf: Variante A „Projekt-Insel“ in `docs/mocks/2026-12-01-portfolio-verspielt.html` (Bild:
-`docs/mocks/2026-12-01-insel-variante-a.png`). Der Mock ist noch eine flache SVG-Zeichnung, gebaut wird eine
-Pixel-Welt in Phaser.
+Gewählter Entwurf: Flug B6 in `docs/mocks/2026-12-21-flug-b6.html` (freigegeben am 2026-12-23). Bis dahin galt
+Variante A „Projekt-Insel“ in `docs/mocks/2026-12-01-portfolio-verspielt.html`.
 
 Weitere Notizen: [[projects/portfolio/docs/Arbeitsumgebung|Arbeitsumgebung]] (was der Rechner braucht), [[projects/portfolio/docs/Nächste Session|Nächste Session]] (womit es weitergeht),
 [[projects/portfolio/docs/Tools für später|Tools für später]] (vorgemerkte Werkzeuge).
 
 ## Lernziel
 
-- Eine Spielwelt im Browser bauen: Game-Engine Phaser, Szenen, Tilemaps (Karten aus Kacheln), Figur, Kamera,
-  Steuerung mit Tasten und Touch.
+- Eine Szene in 3D bauen und vorrendern: Blender per Python-Skript, Cycles auf der GPU, Kamerawege, Videos mit
+  ffmpeg, dazu Scroll-Steuerung und Text-Overlay im Browser (seit 2026-12-23; vorher Phaser mit Szenen, Tilemaps,
+  Figur und Kamera).
 - Eine Website selbst veröffentlichen: Hosting bei Cloudflare, eigene Domain kaufen und verbinden.
 
 Arbeitsweise (aus der globalen `CLAUDE.md`):
@@ -52,7 +55,7 @@ Begründung und Alternativen: [[projects/portfolio/docs/adr/0001-stack|ADR 0001]
 | Aufgabe | Werkzeug |
 |---|---|
 | Sprache | TypeScript |
-| Spielwelt | Phaser 4 |
+| Stadt | vorgerenderte Videos aus Blender 5.3 (Cycles), Abspieler in TypeScript; Phaser 4 bis zur Umsetzung ([[projects/portfolio/docs/adr/0007-vorgerenderter-flug-durch-3d-stadt|ADR 0007]]) |
 | Bauen und lokal starten | Vite |
 | Tests | Vitest |
 | Prüfen und Formatieren | ESLint, Prettier |
@@ -67,7 +70,8 @@ Begründung und Alternativen: [[projects/portfolio/docs/adr/0001-stack|ADR 0001]
 2. **Bedienbar vor verspielt:** Jede Szene hat einen kurzen Hinweis, was zu tun ist, und eine Textliste aller
    Projekte als Ausweg (auch für Handy und Screenreader). Wege der Figur bleiben kurz.
 3. **Eigene oder frei lizenzierte Grafiken:** Jede fremde Grafik mit Lizenz und Quelle in `docs/`. Nichts aus
-   bestehenden Spielen.
+   bestehenden Spielen. Keine echten Gebäude oder Marken. Ausnahme seit 2026-12-23: Vereinslogos in den Fun-Fact-Bannern, nur
+   als HTML-Overlay und auf Wunsch des Entwicklers ([[projects/portfolio/docs/adr/0009-text-als-html-overlay|ADR 0009]]).
 4. **Schnell laden:** Grafiken klein halten, die erste Szene steht schnell.
 5. **Kein Datenversand an Dritte:** kein Tracking, die Telemetrie der Phaser-Vorlage (`log.js`) wird nicht
    übernommen. Ab Phase 4 gehen Fragen an den Inselbewohner an einen KI-Anbieter, mit Hinweis für Besucher.
@@ -104,6 +108,10 @@ Häuser ([[projects/portfolio/docs/adr/0002-grafiken-cc0-dann-eigene|ADR 0002]])
 Grafik in Phase 3 (siehe „Auftritt“).
 
 ## Aufbau der Insel
+
+Gilt für die Phaser-Insel, die bis zur Umsetzung der Stadt online bleibt. Inhalte (Häuser, Projekttexte, Kontakt,
+Textliste) gelten für die Stadt weiter, Grundriss, Inseln, Spielfigur und Steuerung nicht
+([[projects/portfolio/docs/adr/0007-vorgerenderter-flug-durch-3d-stadt|ADR 0007]]).
 
 Festgelegt bei der Befragung zu Phase 1 am 2026-12-01. „Grundriss“ und die Lage der Häuser beschreiben die Insel
 aus Phase 1. Ab Phase 2 gilt „Welt und Inseln“ weiter unten.
@@ -201,9 +209,16 @@ Varianten, hier steht nur, was zu sehen ist.
   realistische Gebäude und Menschen, die Projekthäuser deutlich hervorgehoben und an ihrem Thema erkennbar, die ganze
   Fläche des Browsers genutzt, „übersichtlich und mit grafischen Elementen, die Eindruck machen“, weder kindlich noch
   verspielt. Lizenzen: CC0 und CC-BY mit Namensnennung in `docs/` und auf der Seite (entschieden am 2026-12-08), weil
-  das Repo öffentlich bleibt (Architekturprinzip 3 bleibt unverändert). Offen ist die Perspektive: 3D-Stadtplan,
-  reduziertes Luftbild, Straßenblick mit Scrollfahrt oder Kameraflug mit Kapiteln (Mocks vom 2026-12-08). Die Wahl
-  ersetzt Phaser und die Inseln und braucht ADRs zu ADR 0001, 0002, 0004 und 0006 sowie eine angepasste Projekt-`CLAUDE.md`.
+  das Repo öffentlich bleibt (Architekturprinzip 3 bleibt unverändert). Entschieden am 2026-12-23: ein
+  vorgerenderter Kameraflug mit Halten statt Echtzeit-3D
+  ([[projects/portfolio/docs/adr/0007-vorgerenderter-flug-durch-3d-stadt|ADR 0007]]), Stil B6 Miniatur mit zwei
+  senkrechten Lichtsäulen je Projekthaus ([[projects/portfolio/docs/adr/0008-stil-b6-miniatur-mit-lichtsaeulen|ADR 0008]]),
+  Fun Facts und Kontakt als HTML-Overlay, Vereinslogos nur dort
+  ([[projects/portfolio/docs/adr/0009-text-als-html-overlay|ADR 0009]]), Skripte unter `werkzeuge/`
+  ([[projects/portfolio/docs/adr/0010-werkzeuge-ordner|ADR 0010]]). Freigegebener Mock:
+  `docs/mocks/2026-12-21-flug-b6.html`. Offen: Handy-Ansicht, Fun Facts für die übrigen Häuser, Videogröße und
+  Ladezeit, Umsetzung in `src/` (dabei mit Test absichern: Ein neues Ziel im letzten Videobild vor einem
+  Halt darf die Fahrt nicht hängen lassen oder die Tafel eines falschen Hauses zeigen, Review-Fund aus PR #27).
 - **Textliste:** eine Portfolio-Seite: oben Über mich, dann die Vorzeigeprojekte als Fallstudien untereinander mit
   großem Bild, dann die übrigen Projekte. Gestaltung: Variante B aus dem Mock oben (gewählt am 2026-12-06). Die Bilder
   brauchen dafür mehr Auflösung als heute (640 × 400): Quiz-Poker und Musik-Bingo werden neu von den Live-Seiten
@@ -211,6 +226,8 @@ Varianten, hier steht nur, was zu sehen ist.
 
 ## Stolpersteine
 
+- **Rendern:** Der ganze Flug braucht etwa 4 h, nur am Netzteil mit offenem Deckel. Jede Änderung an der Stadt
+  heißt, ab dieser Stelle neu zu rendern (ADR 0007).
 - **Grafiken:** Pixel-Art braucht Tiles und eine Figur. Erst ein freies CC0-Paket, wenn alles läuft, schrittweise
   eigene Grafiken. Die eigenen müssen zu Kachelgröße und Farben des Pakets passen.
 - **Erster echter Deploy:** Das Stack-Rezept für Cloudflare ist im Ecosystem bisher nur als Probelauf

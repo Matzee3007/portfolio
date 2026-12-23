@@ -1,6 +1,6 @@
 ---
 titel: "ADR 0004: Grafikpaket Ninja Adventure"
-status: akzeptiert
+status: veraltet
 erstellt: 2026-12-01
 tags: [adr, architektur, grafiken]
 ---
@@ -36,3 +36,7 @@ Dazu bringt das Paket Spielfiguren mit Laufanimation in 4 Richtungen und Wasserk
 - Das Paket ist groß (ZIP rund 89 MB). Auf die Seite kommen nur die benutzten Grafiken, damit sie schnell lädt
   (Architekturprinzip 4).
 - An den Übergängen der Wasserkacheln meldet ein Nutzer Probleme. Das zeigt sich erst beim Bauen der Insel.
+
+## Nachtrag 2026-12-23: Stadt statt Inseln
+
+Das Grafikpaket entfällt mit der Stadt aus [[projects/portfolio/docs/adr/0007-vorgerenderter-flug-durch-3d-stadt|ADR 0007]]. Bis zur Umsetzung bleibt es auf den Inseln online, samt Namensnennung.

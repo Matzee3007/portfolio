@@ -46,3 +46,7 @@ Bekannt aus anderen Projekten: TypeScript und Vite (quiz-poker), Cloudflare (qui
   das Aussehen prüfen Screenshots.
 - Ob `.de` bei Cloudflare Registrar geht, ist offen (Projektvision, Offene Fragen).
 - Kein Stack-Paket in `plugins/` des Ecosystems vorhanden.
+
+## Nachtrag 2026-12-23: Stadt statt Inseln
+
+Die Zeile „Darstellung: 2D-Pixel mit Phaser 4“ gilt nicht mehr: Die Stadt wird ein vorgerendertes Video mit Scroll-Steuerung, siehe [[projects/portfolio/docs/adr/0007-vorgerenderter-flug-durch-3d-stadt|ADR 0007]]. Phaser bleibt, bis die Stadt in `src/` umgesetzt ist. Alles andere in diesem ADR gilt weiter.

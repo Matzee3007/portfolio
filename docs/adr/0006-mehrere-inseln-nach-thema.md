@@ -1,6 +1,6 @@
 ---
 titel: "ADR 0006: Mehrere Inseln nach Thema statt Kamera"
-status: akzeptiert
+status: ersetzt durch ADR 0007
 erstellt: 2026-12-02
 tags: [adr, architektur, welt]
 ---
@@ -44,3 +44,7 @@ Die Konsequenz „die Textliste gliedert die Projekte nach Insel“ gilt nicht m
 Profil, Vorzeigeprojekte als Fallstudien, weitere Projekte, Kontakt (Projektvision, Abschnitt „Auftritt“; Mock
 `docs/mocks/2026-12-06-begruessung-textliste.html`, Variante B). Wer die Insel nicht begeht, sucht dort nach
 Personen und Ergebnissen, nicht nach Themen. Die Inseln selbst bleiben unverändert.
+
+## Nachtrag 2026-12-23: Stadt statt Inseln
+
+Die Inseln werden durch eine Stadt mit vorgerendertem Kameraflug ersetzt, siehe [[projects/portfolio/docs/adr/0007-vorgerenderter-flug-durch-3d-stadt|ADR 0007]]. Bis zur Umsetzung bleiben die Inseln online.
