@@ -1,0 +1,490 @@
+---
+titel: "Plan: Stadt B6 in src/"
+status: aktiv
+erstellt: 2026-12-23
+tags: [plan, grafik, stadt, abspieler]
+---
+
+# Plan: Stadt B6 in `src/`
+
+**Ziel:** Die Seite zeigt statt der Phaser-Insel den vorgerenderten Flug B6 mit Tafeln, Fun-Fact-Banner und
+Kontakt-Leinwand als Overlay. Darunter steht die Textliste, und Phaser ist entfernt.
+
+**Vorgehen:** Die Logik des freigegebenen Mocks `docs/mocks/2026-12-21-flug-b6.html` wird in reine TypeScript-Module
+zerlegt und mit Vitest abgesichert: Fahrtsteuerung als Zustandsmaschine, Tempo, Overlay-Matrix, Bildausschnitt und
+HTML der Tafeln. Eine dünne Schicht `abspieler.ts` führt deren Befehle an den beiden `<video>`-Elementen aus. Die
+Daten des Flugs schreibt ein Python-Skript aus den Render-Ausgaben nach `src/flug/flug.json`, Videos und Haltbilder
+nach `public/flug/`.
+
+**Technik:** TypeScript 6, Vite 8, Vitest, `requestVideoFrameCallback`, `IntersectionObserver`, CSS `matrix3d`,
+ffmpeg und Python für den Export, Cloudflare Workers Static Assets.
+
+**Anforderung:** [[projects/portfolio/docs/Projektvision|Projektvision]], Phase 3, Schritt „Grafik“ (Abschnitt
+„Auftritt“ → „Grafik“, offen: Handy-Ansicht, Videogröße und Ladezeit, Umsetzung in `src/` mit Test zum Review-Fund
+aus PR #27). Dazu [[projects/portfolio/docs/adr/0007-vorgerenderter-flug-durch-3d-stadt|ADR 0007]] bis
+[[projects/portfolio/docs/adr/0010-werkzeuge-ordner|ADR 0010]].
+
+**Versuch:** Trägt Cloudflare Workers Static Assets die Videos? Eine Wegwerf-Version mit `public/flug/vor.mp4`
+(1600 px, etwa 22 MB) per `npx wrangler versions upload` als Vorschau hochladen, ohne die Live-Seite zu ändern.
+Dann prüfen:
+1. Wird der Upload angenommen? Laut Annahme in ADR 0007 gilt eine Grenze von 25 MiB je Datei, zusätzlich in der
+   Cloudflare-Doku nachlesen.
+2. Antwortet die Vorschau-Adresse auf `curl -sI -H 'Range: bytes=0-99'` mit `206`? Ohne Range-Anfragen kann der
+   Browser nicht springen, Safari spielt dann gar nicht ab.
+3. Was sagen die Nutzungsbedingungen von Cloudflare zum Ausliefern von Videos über Workers?
+
+Ergebnis: _noch offen_
+
+## Feste Vorgaben
+
+- Reine Logik ohne DOM in eigenen Dateien unter `src/flug/`, jeweils mit `*.test.ts` daneben (Architekturprinzip 6).
+- Statische Seite: kein Worker-Code, kein Abruf von fremden Servern, kein Tracking (Prinzipien 2 und 5).
+- Texte nur als HTML-Overlay, nie im Video. Fun-Fact-Banner zeigen Vereinsfarben als Streifen, keine Logos
+  (ADR 0009).
+- Eine Quelle für Projektangaben: `src/projekte.ts`. Tafel, Banner und Textliste lesen daraus.
+- Werte aus dem Mock übernehmen: 60 Bilder pro Sekunde, Bild 1600 × 900, `VM = 8` (Videobilder je Quellbild),
+  Tempo 2 als Standard, Anfahren bei 0,5, Mindesttempo 0,3, Überblendung 350 ms, Überblendung statt Fahrt ab 4 Halten
+  Abstand (während einer Fahrt ab 5), 1280er-Video bei `innerWidth < 900` oder `pointer: coarse`.
+- Bremsweg `BREMS = max(24, B · 20)` Bilder, Tempo beim Bremsen `max(0,3, B · √(Rest / BREMS))`. So rechnet auch
+  `werkzeuge/abspieler/sim.py`.
+- Gestaltung (Farben, Leiste, Tafeln, Liniennetz, Durchsage, Ladeanzeige) aus dem CSS des Mocks, ohne Mock-Kopf,
+  ohne `?mess`, `?shot`, `?tempo`, `?strecke` und `?v`.
+- Videos gehören nicht ins Repo (`.gitignore`: `public/flug/*.mp4`). Sie entstehen mit
+  `werkzeuge/abspieler/export_flug.sh`. `npm run deploy` läuft nur auf diesem Rechner.
+- Prüfbefehl vor jedem Commit: `bash checks.sh`.
+
+## Prüf-Schwerpunkte
+
+1. **Weiter Sprung:** Ein Klick auf „Sport“ im Liniennetz, während das Tor zu sehen ist, blendet über das Haltbild
+   des Halts davor und fährt nur den letzten Abschnitt. Am Ende steht die Tafel von Sport-Fantasy (Aufgabe 2, Test
+   `weiter Sprung überblendet und fährt nur den letzten Abschnitt`).
+2. **Umkehr:** Wer während der Fahrt zurückscrollt, sieht das Video rückwärts laufen und am Ende die Tafel des
+   Halts, an dem es steht (Aufgabe 2, Test `Ziel hinter der Fahrt kehrt um`).
+3. **Videos fehlen oder laden noch:** Die Seite ist sofort bedienbar. Bis die Videos bereit sind, wechselt jeder Halt
+   per Überblendung der Haltbilder. Schlägt das Laden fehl, bleibt es dabei (Aufgabe 2, Test
+   `ohne bereite Videos nur Überblendung`, Aufgabe 5, Fehlerfall `error`).
+4. **Weniger Bewegung:** Bei `prefers-reduced-motion: reduce` fährt nichts, jeder Halt kommt per Überblendung
+   (Aufgabe 2, Test `reduzierte Bewegung blendet immer`).
+5. **Handy 390 px:** Das Haus bleibt in der Bildmitte, Tafel, Fun-Fact-Banner und Kontakt-Leinwand liegen nicht
+   übereinander (Aufgabe 3, Test zum Ausschnitt, Aufgabe 8, Abnahme durch den Entwickler).
+- **Unsichtbar, kein Datenversand:** Die Seite lädt nichts von fremden Servern, Links nach außen sind nur `<a href>`
+  (Aufgabe 5, Test `lädt nichts von fremden Servern`).
+- **Fremder Dienst, Dateigrenze:** Eine Datei in `public/flug/` über der Grenze von Cloudflare lässt den Deploy
+  scheitern. Ein Test meldet das vorher (Aufgabe 1, Test `keine Datei in public/flug über 25 MiB`).
+
+## Fremde Dienste
+
+| Dienst | Timeout | Bei Ausfall | Grenze des Tarifs | Wiederholung | Bedingungen |
+|---|---|---|---|---|---|
+| Cloudflare Workers Static Assets | – | Seite nicht erreichbar | Annahme: 25 MiB je Datei, wird im Versuch geprüft. Darüber scheitert der Upload | Deploy lässt sich gefahrlos wiederholen | fraglich: Ausliefern von Videos, wird im Versuch geprüft |
+
+## Dateien
+
+| Datei | Zuständig für |
+|---|---|
+| Neu: `werkzeuge/abspieler/export_flug.py` | liest `werkzeuge/stadt/ausgabe/flug_b6/` (`fahrt.json`, `ecken_*.json`) und schreibt `src/flug/flug.json` |
+| Neu: `werkzeuge/abspieler/export_flug.sh` | ruft `export_flug.py` auf, baut die vier Videos nach `public/flug/` (Aufruf wie `videos.sh`) und kopiert die Haltbilder nach `public/flug/halt/` |
+| Neu: `src/flug/flug.json` | Daten des Flugs: Halte, Bildausschnitt je Quellbild, Ecken der Overlay-Flächen |
+| Neu: `src/flug/daten.ts` | Typen und typisierter Zugriff auf `flug.json` |
+| Neu: `src/flug/steuerung.ts` | Zustandsmaschine der Fahrt: Ziel, Fahrt, Bremsen, Halt, Überblendung, Umkehr |
+| Neu: `src/flug/tempo.ts` | Tempo je Videobild: Anfahren, Bremsen, schneller bei mehreren Halten |
+| Neu: `src/flug/overlay.ts` | `matrix3d` aus vier Ecken, Deckkraft rund um den Halt |
+| Neu: `src/flug/ausschnitt.ts` | `object-position` auf schmalen Schirmen, damit das Haus in der Mitte bleibt |
+| Neu: `src/flug/stadt-html.ts` | HTML von Tafeln, Fun-Fact-Bannern, Kontakt-Leinwand, Liniennetz und Leiste |
+| Neu: `src/flug/abspieler.ts` | DOM und Videos: führt die Befehle der Steuerung aus, meldet Videobilder zurück |
+| Neu: `src/stadt.css` | Gestaltung aus dem Mock B6 |
+| Ändern: `src/main.ts`, `index.html` | Stadt statt Phaser, Textliste unter dem Flug |
+| Ändern: `src/projekte.ts` | Feld `insel` wird `viertel`, neues Feld `funFact` |
+| Ändern: `src/textliste.ts` | Namensnennung des Grafikpakets entfällt |
+| Entfernen | `src/szenen/`, `ansicht.ts`, `begruessung.ts`, `bewegung.ts`, `buch.ts`, `massstab.ts`, `naehe.ts`, `welt.ts` mit Tests, `karten.test.ts`, `public/insel/`, `public/haus/` außer `bilder/`, `public/schriften/jersey-10.woff`, Abhängigkeit `phaser` |
+
+### Aufgabe 1: Daten des Flugs exportieren
+
+**Dateien:**
+- Neu: `werkzeuge/abspieler/export_flug.py`, `werkzeuge/abspieler/export_flug.sh`, `src/flug/flug.json`,
+  `src/flug/daten.ts`
+- Test: `src/flug/daten.test.ts`
+- Ändern: `.gitignore` (`public/flug/*.mp4`)
+
+**Schnittstellen:**
+- Liefert:
+  - `type HaltId = Projekt["id"] | "intro" | "kontakt" | "totale"`
+  - `type Halt = { id: HaltId; k: number }` (`k` = Videobild ab 0)
+  - `type Flaeche = { k0: number; halt: number; w: number; e: (number[] | 0)[] }` (wie `UE` im Mock)
+  - `const FLUG: { n: number; vm: number; halte: Halt[]; fokus: number[]; flaechen: Record<string, Flaeche> }`
+  - Videos `public/flug/{vor,rueck,vor-1280,rueck-1280}.mp4`, Haltbilder `public/flug/halt/<id>.webp`
+
+- [ ] **Schritt 1: Fehlschlagende Tests schreiben**
+
+```ts
+it("hält am Tor, an allen Projekten in Flugreihenfolge, am Kontakt und an der Totale", () => {
+  expect(FLUG.halte.map((h) => h.id)).toEqual([
+    "intro", "quiz-poker", "musik-app", "karten-app", "launcher",
+    "tages-dashboard", "claude-ecosystem", "sport-fantasy", "football-sim-27", "kontakt", "totale",
+  ]);
+});
+it("hat für jedes Projekt ein Projekt in projekte.ts", () => {
+  for (const h of FLUG.halte.filter((h) => !["intro", "kontakt", "totale"].includes(h.id)))
+    expect(projekte.map((p) => p.id)).toContain(h.id);
+});
+it("Halte liegen aufsteigend im Video", () => {
+  const k = FLUG.halte.map((h) => h.k);
+  expect(k).toEqual([...k].sort((a, b) => a - b));
+  expect(k.at(-1)).toBe(FLUG.n - 1);
+});
+it("hat eine Fläche je Projekt und die Kontakt-Leinwand", () => {
+  expect(Object.keys(FLUG.flaechen).sort()).toEqual(
+    ["kontakt", ...projekte.map((p) => `banner_${p.id}`)].sort(),
+  );
+});
+it("keine Datei in public/flug über 25 MiB", () => { /* fs.statSync je Datei, Ordner darf fehlen */ });
+```
+
+- [ ] **Schritt 2: Tests laufen lassen, sie müssen fehlschlagen**
+
+`npx vitest run src/flug/daten.test.ts`, erwartet: FAIL, weil `./daten` fehlt.
+
+- [ ] **Schritt 3: `export_flug.py`, `export_flug.sh` und `daten.ts`**
+
+`export_flug.py` übernimmt die Berechnung von `halte` (`k = (frame - 1) · vm`), `fokus` und `flaechen`
+(Fenster 200 Bilder, Kontakt 260) aus `build_b6.py`. Die Grenze des Versuchs geht in den Test ein.
+`export_flug.sh` ruft `python3 -I export_flug.py` auf, baut die Videos mit den ffmpeg-Optionen aus `videos.sh` und
+kopiert die Haltbilder aus `docs/mocks/2026-12-21-flug-b6/` unter dem Namen des Halts (`f_0029.webp` →
+`halt/quiz-poker.webp`, Zuordnung über `frame` in `fahrt.json`).
+
+- [ ] **Schritt 4: Export laufen lassen, Tests müssen bestehen**
+
+`zsh werkzeuge/abspieler/export_flug.sh && npx vitest run src/flug/daten.test.ts`, erwartet: PASS, vier Videos und
+11 Haltbilder in `public/flug/`.
+
+- [ ] **Schritt 5: Prüfen und committen**
+
+```bash
+bash checks.sh
+git add .gitignore werkzeuge/abspieler/export_flug.* src/flug/flug.json src/flug/daten.ts src/flug/daten.test.ts public/flug/halt
+git commit -m "Export flight data for the city"
+```
+
+### Aufgabe 2: Fahrtsteuerung mit Tempo
+
+**Dateien:**
+- Neu: `src/flug/steuerung.ts`, `src/flug/tempo.ts`
+- Test: `src/flug/steuerung.test.ts`, `src/flug/tempo.test.ts`
+
+**Schnittstellen:**
+- Nutzt: `Halt` aus Aufgabe 1
+- Liefert:
+  - `type Befehl =`
+    `| { art: "fahren"; richtung: 1 | -1; ab: number; tempo: number }` (Video stellen, abspielen)
+    `| { art: "tempo"; tempo: number }`
+    `| { art: "anhalten"; k: number }` (pausieren und genau auf Bild `k` stellen)
+    `| { art: "blenden"; halt: number }` (Haltbild des Halts `halt` überblenden)
+    `| { art: "tafel"; halt: number | null }`
+    `| { art: "durchsage"; halt: number }`
+  - `class Steuerung { constructor(halte: Halt[], o: { tempo: number; reduziert: boolean }) }` mit
+    `videosBereit(): void`, `ziel(i: number): Befehl[]`, `bild(k: number): Befehl[]` (je angezeigtem Videobild),
+    `angehalten(k: number): Befehl[]` (nach `anhalten`), `geblendet(): Befehl[]` (Überblendung fertig),
+    Getter `hier: number | null` (Halt, an dem die Fahrt steht, sonst `null`)
+  - `function naechstesTempo(z: { rate: number; schnell: boolean }, a: { k: number; richtung: 1 | -1; zielK: number; vorZielK: number; halteVoraus: number; grund: number }): { rate: number; tempo: number; schnell: boolean }`
+
+- [ ] **Schritt 1: Fehlschlagender Test zum Review-Fund aus PR #27 (zuerst)**
+
+```ts
+it("neues Ziel im letzten Bild vor einem Halt: fährt weiter, keine Tafel des falschen Hauses", () => {
+  const s = bereit();                       // Steuerung mit Videos bereit, steht am Tor
+  s.ziel(1);                                // fährt zu Quiz-Poker
+  fahreBis(s, H[1].k - 1);                  // bild() bis ein Bild vor dem Halt, liefert { art: "anhalten", k: H[1].k }
+  s.ziel(2);                                // Musik-Bingo, genau jetzt
+  const b = s.angehalten(H[1].k);
+  expect(b).not.toContainEqual({ art: "tafel", halt: 2 });
+  expect(b).toContainEqual(expect.objectContaining({ art: "fahren", richtung: 1, ab: H[1].k }));
+  fahreBis(s, H[2].k - 1);
+  expect(s.angehalten(H[2].k)).toContainEqual({ art: "tafel", halt: 2 });
+});
+```
+
+- [ ] **Schritt 2: Test laufen lassen, er muss fehlschlagen**
+
+`npx vitest run src/flug/steuerung.test.ts`, erwartet: FAIL, weil `./steuerung` fehlt.
+
+- [ ] **Schritt 3: `Steuerung` in `src/flug/steuerung.ts`**
+
+Zustände `steht`, `startet`, `faehrt`, `haelt` (Anhalten bestellt), `blendet`. Ein neues Ziel in `startet`, `haelt`
+oder `blendet` wird nur gemerkt. Danach entscheidet `angehalten`/`geblendet`: Ist das Ziel erreicht, kommt die
+Tafel genau des Halts, an dem das Bild steht, sonst geht es weiter.
+
+- [ ] **Schritt 4: Weitere Tests, je erst rot, dann grün**
+
+- `Ziel am aktuellen Halt zeigt nur die Tafel`
+- `Nachbarhalt fährt mit Tempo 0,5 an und meldet die Durchsage gut 1 s vor Ankunft`
+- `weiter Sprung überblendet und fährt nur den letzten Abschnitt` (Tor → Sport-Fantasy: `blenden` Halt 6, dann `fahren` ab `H[6].k`)
+- `Ziel hinter der Fahrt kehrt um` (während `faehrt` vorwärts: `anhalten`, danach `fahren` mit `richtung: -1`, Tafel des Halts am Ende)
+- `ohne bereite Videos nur Überblendung` (ohne `videosBereit()`: nie `fahren`)
+- `reduzierte Bewegung blendet immer` (`reduziert: true`, auch nach `videosBereit()`: nie `fahren`)
+- `Tafel verschwindet beim Losfahren` (`{ art: "tafel", halt: null }` vor `fahren`)
+- `tempo.test.ts`: `bremst vor dem Ziel auf mindestens 0,3`, `wird nie schneller als 4`, `fährt bei 3 und mehr Halten voraus schneller als das Grundtempo`
+
+- [ ] **Schritt 5: Tests laufen lassen, sie müssen bestehen**
+
+`npx vitest run src/flug/`, erwartet: PASS.
+
+- [ ] **Schritt 6: Prüfen und committen**
+
+```bash
+bash checks.sh
+git add src/flug/steuerung.* src/flug/tempo.*
+git commit -m "Add flight control state machine with tests"
+```
+
+### Aufgabe 3: Overlay und Bildausschnitt
+
+**Dateien:**
+- Neu: `src/flug/overlay.ts`, `src/flug/ausschnitt.ts`
+- Test: `src/flug/overlay.test.ts`, `src/flug/ausschnitt.test.ts`
+
+**Schnittstellen:**
+- Nutzt: `Flaeche`, `FLUG.fokus` aus Aufgabe 1
+- Liefert:
+  - `function quadMatrix(w: number, h: number, q: [Punkt, Punkt, Punkt, Punkt]): string` mit `type Punkt = [number, number]`, Ecken in der Reihenfolge lo, ro, ru, lu
+  - `function flaecheZeigen(f: Flaeche, k: number, bild: Bildlage): { transform: string; deckkraft: number } | null`, wobei `null` heißt, dass die Fläche fehlt oder unsichtbar ist
+  - `type Bildlage = { versatzX: number; versatzY: number; massstab: number }`
+  - `function bildlage(schirmB: number, schirmH: number, fokus: readonly number[], vm: number, k: number): { objectPosition: string; lage: Bildlage }`
+
+- [ ] **Schritt 1: Fehlschlagende Tests schreiben**
+
+```ts
+it("Rechteck auf sich selbst ergibt die Einheitsmatrix", () => {
+  expect(quadMatrix(200, 400, [[0, 0], [200, 0], [200, 400], [0, 400]]))
+    .toBe("matrix3d(1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1)");
+});
+it("spiegelverkehrte Fläche wird links und rechts getauscht", () => { /* e mit ru links von lu: transform wie ungespiegelt */ });
+it("Deckkraft 1 am Halt, 0 außerhalb des Fensters, 0 ohne Ecken", () => { /* k = halt, k = halt ± w, e[j] = 0 */ });
+it("breiter Schirm: Bild mittig", () => {
+  expect(bildlage(1600, 900, FLUG.fokus, 8, 0).objectPosition).toBe("50% 50%");
+});
+it("Handy 390 × 844: Fokus des Halts liegt in der Bildschirmmitte", () => {
+  /* für jeden Halt: versatzX + fokus · 1600 · massstab ≈ 195 (± 1 px), außer am Bildrand begrenzt */
+});
+```
+
+- [ ] **Schritt 2: Tests laufen lassen, sie müssen fehlschlagen**
+
+`npx vitest run src/flug/overlay.test.ts src/flug/ausschnitt.test.ts`, erwartet: FAIL, weil die Module fehlen.
+
+- [ ] **Schritt 3: `quadMatrix`, `flaecheZeigen`, `bildlage`**
+
+Rechnung wie `quadMatrix`, `ueberZeige` und `setzePos` im Mock. Deckkraft `clamp(1 - (|k - halt| - 0,35·w) / (0,6·w), 0, 1)`.
+
+- [ ] **Schritt 4: Tests laufen lassen, sie müssen bestehen**
+
+`npx vitest run src/flug/`, erwartet: PASS.
+
+- [ ] **Schritt 5: Prüfen und committen**
+
+```bash
+bash checks.sh
+git add src/flug/overlay.* src/flug/ausschnitt.*
+git commit -m "Add overlay matrix and narrow-screen framing"
+```
+
+### Aufgabe 4: Projektdaten und HTML der Stadt
+
+**Dateien:**
+- Ändern: `src/projekte.ts` (Feld `insel: ThemenInsel` → `viertel: Viertel`, neues Feld `funFact`), `src/projekte.test.ts`
+- Neu: `src/flug/stadt-html.ts`
+- Test: `src/flug/stadt-html.test.ts`
+
+**Schnittstellen:**
+- Nutzt: `FLUG.halte` aus Aufgabe 1, `PROFIL`, `KONTAKT`, `maskiert`, `link`, `repoLink`
+- Liefert:
+  - in `projekte.ts`: `type Viertel = "spieleabend" | "ki-news" | "sport"`, `const VIERTEL_NAME: Record<Viertel, string>` („Spieleabend“, „KI & News“, „Sport“), `funFact: { text: string; farben: string[] } | null`
+  - `function tafelHtml(p: Projekt, nr: number, anzahl: number): string` (Kopf „01 / 08 · Spieleabend · Fertig/In Arbeit“, Name, `kurzinfo`, `problemUndLoesung`, Stack, Links, Link „Mehr in der Liste“ auf `#liste-<id>`)
+  - `function introHtml(profil: Profil, anzahl: number): string`, `function kontaktTafelHtml(): string`, `function totaleHtml(anzahl: number): string`
+  - `function bannerHtml(p: Projekt): string` und `function leinwandHtml(): string` (Kontakt-Leinwand mit echten Angaben aus `KONTAKT`)
+  - `function leisteHtml(halte: readonly Halt[], projekte: readonly Projekt[]): string` (Name, Kapitel je Viertel, Link „Projektliste“, Liniennetz)
+
+- [ ] **Schritt 0: Entscheidung des Entwicklers einholen**
+
+Bekommt `claude-ecosystem` die Marke „in Arbeit“? Heute steht `inArbeit: false`. Empfehlung: nein. Es ist das erste
+Vorzeigeprojekt und täglich im Einsatz, und die Marke würde es schwächer wirken lassen, als es ist. Das Ergebnis
+kommt in `projekte.ts` und in die Projektvision (Abschnitt „Auftritt“, Vorzeigeprojekte).
+
+- [ ] **Schritt 1: Fehlschlagende Tests schreiben**
+
+```ts
+it("Tafel zeigt Nummer, Viertel und Marke", () => {
+  const html = tafelHtml(projekt("karten-app"), 3, 8);
+  expect(html).toContain("03");
+  expect(html).toContain("Spieleabend");
+  expect(html).toContain("In Arbeit");
+  expect(html).toContain('href="#liste-karten-app"');
+});
+it("maskiert Text", () => { /* Projekt mit name "<b>" → "&lt;b&gt;" */ });
+it("Banner ohne Fun Fact zeigt den Platzhalter", () => { /* funFact null → class="platzhalter" */ });
+it("Banner mit Vereinsfarben zeigt Streifen, kein Bild", () => { /* sport-fantasy: 5 × <i style="background:…">, kein <img */ });
+it("Kontakt-Leinwand und Tafel haben die echte Adresse", () => {
+  expect(leinwandHtml()).toContain(`mailto:${KONTAKT.email}`);
+  expect(kontaktTafelHtml()).toContain(KONTAKT.github);
+});
+it("Liniennetz hat einen Punkt je Halt, Kapitel springen zum ersten Haus des Viertels", () => { /* 11 <li>, data-ziel quiz-poker, tages-dashboard, sport-fantasy */ });
+```
+
+- [ ] **Schritt 2: Tests laufen lassen, sie müssen fehlschlagen**
+
+`npx vitest run src/flug/stadt-html.test.ts`, erwartet: FAIL, weil `./stadt-html` fehlt.
+
+- [ ] **Schritt 3: `projekte.ts` umstellen, `stadt-html.ts` schreiben**
+
+Fun Facts aus `build_b6.py` (`FUNFACT`) übernehmen, die übrigen vier bleiben `null`, bis der Entwickler sie
+liefert. Aufbau und Klassen der Tafeln wie im Mock.
+
+- [ ] **Schritt 4: Tests laufen lassen, sie müssen bestehen**
+
+`npm test`, erwartet: PASS. Tests, die noch `insel` nutzen, kommen mit Aufgabe 6 weg, bis dahin auf `viertel`
+umstellen.
+
+- [ ] **Schritt 5: Prüfen und committen**
+
+```bash
+bash checks.sh
+git add src/projekte.* src/flug/stadt-html.* src/welt.ts src/*.test.ts
+git commit -m "Add city boards, banners and fun facts"
+```
+
+### Aufgabe 5: Abspieler und Seite
+
+**Dateien:**
+- Neu: `src/flug/abspieler.ts`, `src/stadt.css`
+- Ändern: `src/main.ts`, `index.html`, `src/seite.test.ts`
+
+**Schnittstellen:**
+- Nutzt: alles aus den Aufgaben 1 bis 4
+- Liefert: `function stadtStarten(wurzel: HTMLElement): void`
+
+- [ ] **Schritt 1: Fehlschlagende Tests schreiben (`seite.test.ts`)**
+
+```ts
+it("lädt nichts von fremden Servern", () => {
+  expect(html).not.toMatch(/<(script|link|img|video|source)[^>]+(src|href)="https?:/);
+  expect(css).not.toMatch(/url\(["']?https?:/);
+});
+it("hat zwei stumme Videos und die Textliste als Ausweg", () => {
+  expect(html).toMatch(/<video[^>]*muted[^>]*playsinline/);
+  expect(html).toContain('id="liste"');
+});
+```
+
+- [ ] **Schritt 2: Tests laufen lassen, sie müssen fehlschlagen**
+
+`npx vitest run src/seite.test.ts`, erwartet: FAIL (noch kein `<video>`).
+
+- [ ] **Schritt 3: `abspieler.ts`, `stadt.css`, `main.ts`, `index.html`**
+
+`abspieler.ts` übersetzt die Befehle: `fahren` → `stelle` + `play()` + `requestVideoFrameCallback` → `bild(k)`,
+`anhalten` → `pause()` + genaues Stellen → `angehalten(k)`, `blenden` → Haltbild laden, 350 ms überblenden →
+`geblendet()`. Wie im Mock: ein `IntersectionObserver` auf den Abschnitten `.halt` ruft `ziel(i)` auf, Klicks im
+Liniennetz scrollen zum Abschnitt, `resize` stellt Ausschnitt und Overlay neu. Ladeanzeige, bis beide Videos
+`readyState 4` haben, dann `videosBereit()`. Bei `error` eines Videos bleibt die Überblendung, und die Ladeanzeige
+sagt „Flug nur als Bilder“. `main.ts` rendert Leiste, Tafeln und Banner, startet `stadtStarten` und hängt die
+Textliste als `<section id="liste">` unter den Flug. Ohne JavaScript (`html:not(.js)`) bleibt nur die Liste sichtbar.
+`index.html` enthält nur noch Grundgerüst und Schriften, das Insel-CSS geht.
+
+- [ ] **Schritt 4: Tests und Sichtprüfung**
+
+`bash checks.sh` grün, dann `npm run dev` und im Browser bei 1440 px und 390 px: Scrollen fährt von Halt zu Halt,
+Klick auf „Sport“ springt, zurückscrollen fährt rückwärts, Fun-Fact-Banner folgen der Perspektive, „Projektliste“
+springt zur Liste. In der Konsole stehen keine Fehler. Bildschirmfotos dem Entwickler zeigen.
+
+- [ ] **Schritt 5: Committen**
+
+```bash
+git add src/flug/abspieler.ts src/stadt.css src/main.ts index.html src/seite.test.ts
+git commit -m "Play the city flight instead of the island"
+```
+
+### Aufgabe 6: Phaser und Insel entfernen
+
+**Dateien:**
+- Entfernen: siehe Tabelle „Dateien“
+- Ändern: `package.json`, `package-lock.json` (`npm uninstall phaser`), `src/textliste.ts` und Test
+  (Namensnennung des Grafikpakets weg), `CLAUDE.md` (Stack, Repo-Struktur), `docs/Projektvision.md` (Phaser gilt
+  nicht mehr „bis zur Umsetzung“), `docs/adr/0004-grafikpaket-ninja-adventure.md` (Nachtrag: nicht mehr im Einsatz)
+
+- [ ] **Schritt 1: Fehlschlagender Test**
+
+```ts
+it("Textliste nennt kein Grafikpaket mehr", () => {
+  expect(textlisteHtml(projekte, PROFIL)).not.toContain("Ninja Adventure");
+});
+```
+
+- [ ] **Schritt 2: Test laufen lassen, er muss fehlschlagen**
+
+`npx vitest run src/textliste.test.ts`, erwartet: FAIL.
+
+- [ ] **Schritt 3: Entfernen und Namensnennung streichen**
+
+`git rm` der Dateien aus der Tabelle, `npm uninstall phaser`.
+
+- [ ] **Schritt 4: Prüfen**
+
+`bash checks.sh` grün. `grep -rn 'phaser\|Phaser' src index.html package.json` findet nichts.
+
+- [ ] **Schritt 5: Committen**
+
+```bash
+git add -A src public package.json package-lock.json CLAUDE.md docs/Projektvision.md docs/adr/0004-grafikpaket-ninja-adventure.md
+git commit -m "Remove Phaser island and tile assets"
+```
+
+### Aufgabe 7: Ladezeit messen
+
+**Dateien:**
+- Ändern: `docs/tools/Cloudflare Workers.md` (Grenze je Datei, Range-Anfragen, Ergebnis der Messung)
+
+**Schnittstellen:**
+- Nutzt: Build aus Aufgabe 6
+
+- [ ] **Schritt 1: Vorschau hochladen**
+
+`npm run build && npx wrangler versions upload`, erwartet: eine Vorschau-Adresse, die Live-Seite bleibt
+unverändert.
+
+- [ ] **Schritt 2: Messen**
+
+In Chrome mit Netzwerk-Drosselung „Fast 4G“, Breite 390 und 1440: Zeit bis zum ersten Haltbild, Zeit bis „Flug
+bereit“, übertragene MB. Erwartet: Das erste Haltbild steht in unter 2 s, die Seite ist sofort per Überblendung
+bedienbar.
+
+- [ ] **Schritt 3: Festhalten und committen**
+
+Messwerte in die Tool-Notiz. Dauert „Flug bereit“ am Handy länger als 20 s, dem Entwickler vorschlagen, das
+1280er-Video mit höherem `-crf` zu verkleinern, und nichts ohne seine Wahl ändern.
+
+```bash
+git add "docs/tools/Cloudflare Workers.md"
+git commit -m "Document video limits and load time"
+```
+
+### Aufgabe 8: Abnahme und Livegang
+
+- [ ] **Schritt 1: Abnahme durch den Entwickler auf der Vorschau-Adresse**
+
+Laptop und Handy (oder Chrome-Entwicklertools mit 390 px). Prüfpunkte: Flug vor und zurück, Sprung über das
+Liniennetz, Tafeltexte, Fun-Fact-Banner und Kontakt-Leinwand liegen nicht hinter der Tafel, die Projektliste ist
+erreichbar.
+
+- [ ] **Schritt 2: Nach seinem Ja live schalten**
+
+`npm run deploy`, danach `/usr/bin/curl -sI 'https://portfolio.matzee3007.workers.dev/flug/vor.mp4'`, erwartet:
+`200`, `content-type: video/mp4`.
+
+- [ ] **Schritt 3: Doku**
+
+Projektvision: Offen-Liste unter „Grafik“ abhaken (Handy-Ansicht, Videogröße und Ladezeit, Umsetzung in `src/`,
+Review-Fund). Plan auf `status: abgeschlossen`.
+
+```bash
+git add docs/Projektvision.md docs/plaene/2026-12-23-stadt-in-src.md
+git commit -m "Mark city implementation done"
+```
