@@ -40,9 +40,9 @@ Die Session lief vom 2026-12-13 bis zum 2026-12-23 mit Pausen (Nutzungslimit, n�
 | Produkt | Tempo 2, Randstrecken kürzen statt beschleunigen, Avenues nicht verbreitern | Anfang und Ende dauerten zu lange | Entwickler |
 | Bauen | Skripte dauerhaft unter `werkzeuge/`, Ausgaben per `.gitignore` draußen | [[projects/portfolio/docs/adr/0010-werkzeuge-ordner\|ADR 0010]] | Entwickler |
 | Prüfen | Review-Fund (Fahrt im letzten Bild vor einem Halt) erst in `src/` mit Test beheben | Mock-Vorlage, winziges Zeitfenster | Entwickler |
-| Betrieb | Rendern nur am Netzteil, auf Akku unter 50 % anhalten | Mac lief auf Akku leer | ungefragt |
-| Technik | Lichtkegel nah an der Kamera ausblenden (unter 25 m unsichtbar, ab 80 m voll) | weiße Schleier in Übergängen | ungefragt |
-| Prüfen | Ecosystem-PR #381 ohne `/code-review` gemergt | drei Zeilen Regeltext, CI grün, ADR 0045 | ungefragt |
+| Betrieb | Rendern nur am Netzteil, auf Akku unter 50 % anhalten | Mac lief auf Akku leer | Entwickler |
+| Technik | Lichtkegel nah an der Kamera ausblenden (unter 25 m unsichtbar, ab 80 m voll) | weiße Schleier in Übergängen | Entwickler |
+| Prüfen | Ecosystem-PR #381 ohne `/code-review` gemergt | drei Zeilen Regeltext, CI grün, ADR 0045 | Entwickler |
 
 ## Befehle: Rendern und Videos
 

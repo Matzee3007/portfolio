@@ -67,8 +67,6 @@ Stand vom 2026-12-23. Gehört zu [[projects/portfolio/docs/Projektvision|Projekt
 1. **Anstehende Entscheidungen**, zuerst:
    - Welche Mocks ins Repo kommen: keine, nur Bildschirmfotos als JPG oder nur die gewählte Richtung (B6). Die Videos
      des Flugs sind je 15–22 MB.
-   - „Ungefragt“ aus [[Lernjournal Phase 3 - Stadt im Flug]]: Akku-Grenze 50 % beim Rendern, Nahblende der
-     Lichtkegel (25/80 m), Ecosystem-PR #381 ohne `/code-review`.
    - Aus der vorigen Übergabe, noch offen: Geräusche (andere Klänge oder Roadmap anpassen); soll `claude-ecosystem`
      die Marke „in Arbeit“ bekommen; „ungefragt“ aus dem Journal von Phase 2 und aus
      [[Lernjournal Phase 3 - Auftritt und Grafik]] (Tastatur abschalten statt Pausieren, `woff` statt `woff2`).
