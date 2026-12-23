@@ -245,7 +245,8 @@ Varianten, hier steht nur, was zu sehen ist.
 - Parkplatz: Laternen, gestreifter Rasen, Ball und Funkmast für die Straßenenden der Startinsel (Gestaltung D1).
   Wieder aufgreifen, wenn die Nebenaufgabe „eigene Grafiken“ beginnt.
 - Parkplatz: Geräusche: Die Klänge aus Ninja Adventure wurden nicht gewählt. Kommen andere, oder fallen Geräusche
-  weg? Wieder aufgreifen, wenn Phase 5 beginnt.
+  weg? Wieder aufgreifen, wenn Phase 5 beginnt. Am 2026-12-23 bestätigt: bis dahin geparkt, Entscheidung erst, wenn
+  die Stadt online läuft.
 - Parkplatz: Soll man auch am Handy mit der Spielfigur laufen (durch Antippen eines Ziels)? Wieder aufgreifen,
   wenn Phase 4 abgeschlossen ist.
 - Parkplatz: Technik des Inselbewohners (KI-Anbieter, Embedding-Modell, Schutz gegen Prompt Injection, Tageslimit,
