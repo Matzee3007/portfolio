@@ -1,20 +1,20 @@
 ---
 titel: Nächste Session
 status: aktiv
-erstellt: 2026-12-08
+erstellt: 2026-12-23
 tags: [session, übergabe]
 ---
 
 # Nächste Session
 
-Stand vom 2026-12-08. Gehört zu [[projects/portfolio/docs/Projektvision|Projektvision]], letztes Journal: [[Lernjournal Phase 3 - Auftritt und Grafik]].
+Stand vom 2026-12-23. Gehört zu [[projects/portfolio/docs/Projektvision|Projektvision]], letztes Journal: [[Lernjournal Phase 3 - Stadt im Flug]].
 
 ## Stand bei Sessionende
 
-- **Branch:** `main` (nach dem Merge des Journal-PRs)
+- **Branch:** `main` (nach dem Merge von PR #28)
 - **Offene PRs:** keine
-- **Nicht committet:** die Grafik-Mocks vom 2026-12-06 bis 2026-12-08 in `docs/mocks/` (HTML und PNG, zusammen 86 MB). Sie liegen nur auf deinem Rechner und wandern beim Branch-Wechsel mit. Welche ins Repo kommen, entscheidest du (siehe unten).
-- **Online:** <https://portfolio.matzee3007.workers.dev> (Version `0f4e55ff`: Begrüßung als Holzschild, Textliste als Portfolio-Seite)
+- **Nicht committet:** die Mocks in `docs/mocks/` (HTML, Bilder, Videos des Flugs B6), nur auf deinem Rechner. Die Render-Ausgaben in `werkzeuge/stadt/ausgabe/` sind per `.gitignore` ausgeschlossen.
+- **Online:** <https://portfolio.matzee3007.workers.dev>, noch die Phaser-Insel
 
 ## Vor dem Start
 
@@ -25,29 +25,31 @@ Stand vom 2026-12-08. Gehört zu [[projects/portfolio/docs/Projektvision|Projekt
    claude
    ```
 
+2. Zum Ansehen des Flugs B6 einen lokalen Webserver starten (die Seite lädt Videos nach):
+
+   ```bash
+   cd ~/claude-ecosystem/projects/portfolio/docs/mocks && python3 -m http.server 8765 --bind 127.0.0.1
+   ```
+
+   Danach <http://127.0.0.1:8765/2026-12-21-flug-b6.html> öffnen, beenden mit `Ctrl+C`.
+
 ## Wartet auf dich
 
-- [ ] Perspektive der 3D-Stadt wählen (blockiert: ADRs, Plan und Umbau)
-  - Ort: Finder, Ordner `~/claude-ecosystem/projects/portfolio/docs/mocks/`, Doppelklick auf
-    `2026-12-08-perspektive-plan-luftbild.html` (A 3D-Stadtplan, C reduziertes Luftbild) und
-    `2026-12-08-perspektive-fahrt-flug.html` (B Straßenblick mit Scrollfahrt, D Kameraflug mit Kapiteln)
-  - Erwartet: Nach einigen Sekunden erscheint die 3D-Stadt; in B scrollen, in D die Viertel-Knöpfe klicken. Dabei
-    auch prüfen, ob es auf deinem Laptop flüssig läuft und wie lange das Laden dauert.
+- [ ] Flug B6 in Handybreite ansehen (blockiert: Handy-Ansicht im Plan)
+  - Ort: Chrome, Entwicklertools `Cmd+Alt+I`, dann `Cmd+Shift+M`, Breite 390
+  - Erwartet: Fun-Fact-Banner und Kontakt-Leinwand sind lesbar und liegen nicht hinter der Projekttafel
+- [ ] Fun Facts für Musik-Bingo, Sammelkarten, Launcher und KI-Werkstatt (blockiert: nichts, bis dahin Platzhalter)
+  - Ort: einfach im Chat sagen
+  - Erwartet: Claude trägt sie in `werkzeuge/abspieler/build_b6.py` bzw. später in `src/` ein
 - [ ] 2–3 Sätze „Über mich“ (blockiert: nichts, die Seite zeigt bis dahin Name, Rolle und Leitsatz)
   - Ort: einfach im Chat sagen
   - Erwartet: Claude trägt sie in `src/profil.ts` ein, sie erscheinen in Begrüßung und Textliste
-- [ ] Sketchfab-Token behalten oder löschen (blockiert: weitere Modell-Downloads)
-  - Ort: `~/.config/sketchfab-token`; löschen auf sketchfab.com unter Settings → Password & API
-  - Erwartet: Solange weitere Modelle nötig sind, liegt die Datei dort
+- [ ] Sketchfab-Token behalten oder löschen (blockiert: nichts, die Stadt B6 nutzt keine fremden Modelle)
+  - Ort: `SKETCHFAB_TOKEN` in `.env`; löschen auf sketchfab.com unter Settings → Password & API
+  - Erwartet: Nach dem Löschen fehlt der Token auf der Sketchfab-Seite
 - [ ] Wunsch-Domain nennen: Name und Endungen außer `.de` (blockiert: Domain-Prüfung bei Cloudflare)
   - Ort: einfach im Chat sagen
   - Erwartet: Claude prüft Verfügbarkeit und Preis in der Cloudflare-Domainsuche, ohne zu kaufen
-- [ ] Online einmal über alle Inseln laufen (blockiert: nichts)
-  - Ort: <https://portfolio.matzee3007.workers.dev>
-  - Erwartet: Jede Straße führt zur Insel ihres Wegweisers. Hinweis: Die Inseln werden voraussichtlich durch die Stadt ersetzt.
-- [ ] Die vier Karten in Tiled ansehen (blockiert: nichts)
-  - Befehl im eigenen Terminal: `open -a Tiled public/insel/start.tmj`
-  - Erwartet: Nach dem Speichern bleibt `npm test` grün. Hinweis: entfällt, wenn die Stadt die Inseln ersetzt.
 - [ ] Stack-Paket `web-ts` in einer neuen Session prüfen (blockiert: nichts)
   - Ort: neue Session im Projekt, Claude eine `.ts`-Datei ändern lassen
   - Erwartet: Die Statusmeldung „Prettier und ESLint prüfen die Datei …“ erscheint
@@ -58,31 +60,27 @@ Stand vom 2026-12-08. Gehört zu [[projects/portfolio/docs/Projektvision|Projekt
 
 ## Womit es weitergeht
 
-**Phase 3 – Auftritt und Domain**, Schritt „Grafik“. Stand der Entscheidungen: Projektvision, Abschnitt „Grafik“,
-und [[Lernjournal Phase 3 - Auftritt und Grafik]].
+**Phase 3 – Auftritt und Domain**, Schritt „Grafik“. Die Stadt ist entschieden und als Mock freigegeben
+([[projects/portfolio/docs/adr/0007-vorgerenderter-flug-durch-3d-stadt|ADR 0007]] bis
+[[projects/portfolio/docs/adr/0010-werkzeuge-ordner|ADR 0010]]). Jetzt folgt die Umsetzung in `src/`.
 
-1. **Anstehende Entscheidungen**, zuerst, weil schwer umkehrbar:
-   - **Perspektive** (siehe „Wartet auf dich“). Claude empfiehlt das Panorama aus D als Startbild, danach die
-     Scrollfahrt aus B.
-   - Danach mit `/grill-with-docs` der Umbau: Three.js statt Phaser (ADR 0001), Stadt statt Inseln (ADR 0004, 0006),
-     Grafikweg (ADR 0002), Hausinneres in 3D, Ersatz ohne WebGL, Ladezeit (4–6 MB), Stadion ohne Ähnlichkeit zu einem
-     echten Stadion, Projekt-`CLAUDE.md` anpassen („2D-Pixel-Insel“, Stack).
-   - Welche Mocks ins Repo kommen: komplett (86 MB, das Repo hat heute 25 MB), nur Bildschirmfotos (als JPG
-     verkleinert) oder nur die gewählte Richtung. Bisher „ungefragt“ zurückgehalten.
-   - Aus der vorigen Übergabe, noch offen: Domain; Geräusche (andere Klänge oder Roadmap anpassen); soll
-     `claude-ecosystem` die Marke „in Arbeit“ bekommen; „ungefragt“ aus dem Journal von Phase 2 (Karten per Skript,
-     Kontaktboot und Infotafel, Boot als Bild, Schrift der Wegweiser).
-   - „Ungefragt“ aus dem neuen Journal: Tastatur abschalten statt Pausieren, `woff` statt `woff2`.
-2. ADRs schreiben, dann `/plan-schreiben`, dann bauen mit `tdd`.
-3. Tool-Notizen für Lighthouse, `rollup-plugin-visualizer` und `axe-core` (`status: geplant`) stehen noch aus.
-
-Punkte fürs Ecosystem (zwei Zeilen für die globale `CLAUDE.md`): siehe dessen Übergabe.
-
-Bau-Skripte und verkleinerte Modelle der Mocks liegen im Scratchpad der Session und können beim Neustart des Rechners
-verschwinden. Die Modelle lassen sich mit dem Token neu laden, die Quellenliste steht in jedem Mock unten.
+1. **Anstehende Entscheidungen**, zuerst:
+   - Welche Mocks ins Repo kommen: keine, nur Bildschirmfotos als JPG oder nur die gewählte Richtung (B6). Die Videos
+     des Flugs sind je 15–22 MB.
+   - „Ungefragt“ aus [[Lernjournal Phase 3 - Stadt im Flug]]: Akku-Grenze 50 % beim Rendern, Nahblende der
+     Lichtkegel (25/80 m), Ecosystem-PR #381 ohne `/code-review`.
+   - Aus der vorigen Übergabe, noch offen: Geräusche (andere Klänge oder Roadmap anpassen); soll `claude-ecosystem`
+     die Marke „in Arbeit“ bekommen; „ungefragt“ aus dem Journal von Phase 2 und aus
+     [[Lernjournal Phase 3 - Auftritt und Grafik]] (Tastatur abschalten statt Pausieren, `woff` statt `woff2`).
+2. `/plan-schreiben` für die Umsetzung in `src/`: Abspieler in TypeScript mit Vitest (Review-Fund aus PR #27 als
+   erster roter Test, siehe Projektvision, Abschnitt „Grafik“), Videogröße und Ladezeit (Grenze je Datei bei
+   Cloudflare prüfen), Handy-Ansicht, Textliste als Ausweg, Phaser, Tiled-Karten und Grafikpaket entfernen.
+3. Danach bauen mit `tdd`.
+4. Tool-Notizen für Blender und ffmpeg in `docs/tools/`. Für Lighthouse, `rollup-plugin-visualizer` und `axe-core`
+   (`status: geplant`) stehen sie ebenfalls noch aus.
 
 ## Passende Skills
 
-- `grill-with-docs`: Umbau auf die 3D-Stadt klären und ADRs festhalten
-- `plan-schreiben`: Plan für den Umbau
-- `tdd`: reine Logik (Projektdaten, Etiketten, Kamera-Stationen) testgetrieben bauen
+- `plan-schreiben`: Plan für die Umsetzung der Stadt in `src/`
+- `tdd`: Abspieler-Logik (Halte, Fahrt, Overlay-Ecken) testgetrieben bauen
+- `fertig-pruefen`: vor dem Deploy der neuen Startseite
