@@ -171,9 +171,10 @@ git add .gitignore werkzeuge/abspieler/export_flug.* src/flug/flug.json src/flug
 git commit -m "Export flight data for the city"
 ```
 
-Erledigt am 2026-12-24. `flug.json` hat 88 KB (gzip 34 KB). Beobachtung für Aufgabe 2: Die Rückwärts-Videos
-haben 1995 statt 1993 Bilder (wie im Mock, ffmpeg `concat`). Die Umrechnung `k ↔ Zeit` im Rückwärts-Video mit
-einem Test am letzten Halt absichern.
+Erledigt am 2026-12-24. `flug.json` hat 88 KB (gzip 34 KB). Nachtrag aus Aufgabe 2: Die Rückwärts-Videos
+hatten 1995 statt 1993 Bilder (zwei doppelte am Anfang, wie im Mock, ffmpeg `concat` mit gerundeten Dauern) und lagen
+dadurch 2 Bilder neben der Rechnung. `export_flug.sh` baut sie jetzt aus einer umgekehrt nummerierten Bildfolge
+(Symlinks) und bricht ab, wenn ein Video nicht genau `n` Bilder hat.
 
 ### Aufgabe 2: Fahrtsteuerung mit Tempo
 
@@ -197,7 +198,7 @@ einem Test am letzten Halt absichern.
     Getter `hier: number | null` (Halt, an dem die Fahrt steht, sonst `null`)
   - `function naechstesTempo(z: { rate: number; schnell: boolean }, a: { k: number; richtung: 1 | -1; zielK: number; vorZielK: number; halteVoraus: number; grund: number }): { rate: number; tempo: number; schnell: boolean }`
 
-- [ ] **Schritt 1: Fehlschlagender Test zum Review-Fund aus PR #27 (zuerst)**
+- [x] **Schritt 1: Fehlschlagender Test zum Review-Fund aus PR #27 (zuerst)**
 
 ```ts
 it("neues Ziel im letzten Bild vor einem Halt: fährt weiter, keine Tafel des falschen Hauses", () => {
@@ -213,17 +214,17 @@ it("neues Ziel im letzten Bild vor einem Halt: fährt weiter, keine Tafel des fa
 });
 ```
 
-- [ ] **Schritt 2: Test laufen lassen, er muss fehlschlagen**
+- [x] **Schritt 2: Test laufen lassen, er muss fehlschlagen**
 
 `npx vitest run src/flug/steuerung.test.ts`, erwartet: FAIL, weil `./steuerung` fehlt.
 
-- [ ] **Schritt 3: `Steuerung` in `src/flug/steuerung.ts`**
+- [x] **Schritt 3: `Steuerung` in `src/flug/steuerung.ts`**
 
-Zustände `steht`, `startet`, `faehrt`, `haelt` (Anhalten bestellt), `blendet`. Ein neues Ziel in `startet`, `haelt`
-oder `blendet` wird nur gemerkt. Danach entscheidet `angehalten`/`geblendet`: Ist das Ziel erreicht, kommt die
+Zustände `steht`, `faehrt`, `haelt` (Anhalten bestellt), `blendet`. Ein neues Ziel in `haelt` oder `blendet` wird
+nur gemerkt. Danach entscheidet `angehalten`/`geblendet`: Ist das Ziel erreicht, kommt die
 Tafel genau des Halts, an dem das Bild steht, sonst geht es weiter.
 
-- [ ] **Schritt 4: Weitere Tests, je erst rot, dann grün**
+- [x] **Schritt 4: Weitere Tests, je erst rot, dann grün**
 
 - `Ziel am aktuellen Halt zeigt nur die Tafel`
 - `Nachbarhalt fährt mit Tempo 0,5 an und meldet die Durchsage gut 1 s vor Ankunft`
@@ -234,17 +235,22 @@ Tafel genau des Halts, an dem das Bild steht, sonst geht es weiter.
 - `Tafel verschwindet beim Losfahren` (`{ art: "tafel", halt: null }` vor `fahren`)
 - `tempo.test.ts`: `bremst vor dem Ziel auf mindestens 0,3`, `wird nie schneller als 4`, `fährt bei 3 und mehr Halten voraus schneller als das Grundtempo`
 
-- [ ] **Schritt 5: Tests laufen lassen, sie müssen bestehen**
+- [x] **Schritt 5: Tests laufen lassen, sie müssen bestehen**
 
 `npx vitest run src/flug/`, erwartet: PASS.
 
-- [ ] **Schritt 6: Prüfen und committen**
+- [x] **Schritt 6: Prüfen und committen**
 
 ```bash
 bash checks.sh
 git add src/flug/steuerung.* src/flug/tempo.*
 git commit -m "Add flight control state machine with tests"
 ```
+
+Erledigt am 2026-12-24. Abweichungen: Ein Zustand `startet` ist nicht nötig, weil `fahren` das Stellen des Videos
+mit enthält und ein Ziel währenddessen wie in `faehrt` behandelt wird. Neu sind `zeitImVideo` und `bildBeiZeit` in
+`steuerung.ts` (Umrechnung Bild ↔ Sekunde je Richtung) und der Test `fährt bis 3 Halte weit, ab 4 Halten wird
+übergeblendet`, weil die Gegenprobe zeigte, dass der Test zum weiten Sprung die Schwelle nicht prüft.
 
 ### Aufgabe 3: Overlay und Bildausschnitt
 
