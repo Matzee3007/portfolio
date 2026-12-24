@@ -42,3 +42,8 @@ der Haltbilder. Im Versuch sprangen so Chromium und WebKit (die Engine von Safar
   Mock hat ebenfalls gewartet, bis beide Videos ganz geladen waren. Die Ladezeit misst Aufgabe 7 des Plans.
 - Die Videos liegen im Arbeitsspeicher des Browsers. Am Handy ist das die größere Last.
 - Kein Server-Code, keine neuen Dienste. Die Seite bleibt statisch.
+
+## Nachtrag 2026-12-24: kleinere Handy-Videos
+
+Die 1280er-Videos sind seit der Messung mit `-crf 24` kodiert, je rund 9,1 MiB statt 14,6 MiB. Am Handy lädt ein
+Besucher damit etwa 18 MiB, „Flug bereit“ kam bei Fast 4G nach 18,6 s (Werte in `docs/tools/Cloudflare Workers.md`).

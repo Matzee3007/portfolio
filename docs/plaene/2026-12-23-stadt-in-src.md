@@ -545,3 +545,14 @@ Erledigt am 2026-12-24. Abweichung: Bei der Abnahme lag das Fun-Fact-Banner am H
 hat entschieden, die Banner am Handy auszublenden (`visibility: hidden` unter 860 px, Test in `seite.test.ts`). Live
 seit 2026-12-24, Version `a9363b8c`: `vor.mp4` antwortet mit `200` und `video/mp4`, die Fahrt läuft auf der Live-Seite.
 Safari auf einem echten iPhone ist nicht geprüft.
+
+Nachtrag nach dem `plan-pruefer` (2026-12-24):
+- Aufgabe 4: Die Kontakt-Leinwand zeigt die E-Mail nur als Text, ohne `mailto:`. Das Overlay nimmt keine Klicks an
+  (ADR 0009), die Links stehen auf der Kontakt-Tafel. Der Test prüft deshalb den Text statt `mailto:`.
+- Aufgabe 1: Der Test der 25-MiB-Grenze steht in `src/flug/dateien.test.ts`, nicht in `daten.test.ts`, weil er
+  Dateien in `public/` liest und nicht `flug.json`.
+- Aufgabe 2: „fährt mit Tempo 0,5 an“ prüft nur „kleiner als 1“. Der erste Befehl liegt bei etwa 0,59, weil wie in
+  `sim.py` sofort ein Regelschritt läuft.
+- Prüf-Schwerpunkt 3 (Laden schlägt fehl): Sichtprüfung statt Test, weil Vitest ohne DOM läuft. Playwright mit
+  404 für alle `*.mp4`: Text „Flug nur als Bilder“, Tafeln von Quiz-Poker, Kontakt und Musik-Bingo erscheinen per
+  Überblendung, keine Fehler auf der Seite.

@@ -38,3 +38,8 @@ freie Lizenz aus, Vereinslogos sind geschützte Marken.
 - Die Ecken fehlen, wo eine Fläche außerhalb des Bildes liegt. Dort blendet das Overlay aus.
 - Auf schmalen Schirmen (390 px) kann ein Banner hinter der Projekttafel liegen. Das ist noch zu prüfen.
 - Werden die Logos beanstandet, lassen sie sich entfernen, ohne das Video anzufassen.
+
+## Nachtrag 2026-12-24: Banner am Handy
+
+Die Prüfung bei 390 px zeigte das Banner hinter der Projekttafel. Der Entwickler hat entschieden, die Fun-Fact-Banner
+unter 860 px Breite auszublenden (`visibility: hidden` in `src/stadt.css`, Test in `src/seite.test.ts`).

@@ -188,14 +188,15 @@ Varianten, hier steht nur, was zu sehen ist.
   selbst formuliert. Dieselben Projekte zeigen beides: Code und KI-Werkzeuge das Bauen, Roadmap, ADRs und Phasen das
   Führen. Die Texte behaupten nur, was die Projekte belegen.
 - **Über mich:** Name, Rolle, 2–3 Sätze und Kontakt. Kein Foto, kein Lebenslauf zum Herunterladen.
-- **Begrüßung:** Beim Start erscheint über der Insel eine Tafel mit Über mich in Kurzform und zwei Wegen: Insel
+- **Begrüßung** (galt für die Insel, entfällt seit 2026-12-24; in der Stadt zeigt die Starttafel Name, Rolle und
+  Leitsatz): Beim Start erschien über der Insel eine Tafel mit Über mich in Kurzform und zwei Wegen: Insel
   erkunden oder Projekte als Liste. Sie lässt sich schließen und wieder öffnen. Gestaltung: Holzschild im Pixel-Stil,
   Variante C aus `docs/mocks/2026-12-06-begruessung-textliste.html`, Pixelschrift nur in Überschriften (gewählt am
   2026-12-06). Pixelify Sans aus dem Mock scheidet aus („fi“ wird „A“, „j“ sieht aus wie „J“). Überschriften in
   Jersey 10 (SIL Open Font License, selbst ausgeliefert), gewählt nach dem Schrifttest
   `docs/mocks/2026-12-06-pixelschriften.png`.
 - **Vorzeigeprojekte:** die vier fertigen Projekte in dieser Reihenfolge: `claude-ecosystem` (die Werkstatt),
-  `tages-dashboard` (enthält KI im Produkt), `quiz-poker`, `musik-app` (geändert am 2026-12-06). Sie stehen in der Begrüßung und oben in der Textliste. „In Arbeit“ wird dezent und fehlt auf
+  `tages-dashboard` (enthält KI im Produkt), `quiz-poker`, `musik-app` (geändert am 2026-12-06). Sie stehen oben in der Textliste (die Begrüßung der Insel entfiel am 2026-12-24). „In Arbeit“ wird dezent und fehlt auf
   den Wegweisern. `claude-ecosystem` bekommt keine Marke „in Arbeit“, obwohl es sich ständig weiterentwickelt: Es ist
   das erste Vorzeigeprojekt und täglich im Einsatz (entschieden am 2026-12-24).
 - **Anzeigenamen:** Jedes Projekt hat einen vorzeigbaren Namen, der Repo-Name steht nur klein beim GitHub-Link.
@@ -236,8 +237,8 @@ Varianten, hier steht nur, was zu sehen ist.
   eigene Grafiken. Die eigenen müssen zu Kachelgröße und Farben des Pakets passen.
 - **Erster echter Deploy:** Das Stack-Rezept für Cloudflare ist im Ecosystem bisher nur als Probelauf
   (`wrangler deploy --dry-run`) gelaufen.
-- **Handy:** Steuerung per Touch und eine Welt, die breiter ist als der Bildschirm. Deshalb zeigt das Handy
-  vorerst die Textliste.
+- **Handy:** Steuerung per Touch und eine Welt, die breiter ist als der Bildschirm. Deshalb zeigte das Handy
+  vorerst die Textliste. Seit 2026-12-24 zeigt es den Flug mit mitgeführtem Bildausschnitt.
 
 ## Offene Fragen
 
