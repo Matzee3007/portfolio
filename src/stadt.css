@@ -892,6 +892,11 @@ html:not(.js) .halte {
 }
 
 @media (max-width: 860px) {
+  /* Die Tafel liegt am Handy unten über dem Bild und würde die Banner verdecken. visibility statt display, damit der
+     Abspieler ihre Größe weiter messen kann. */
+  .ue-banner {
+    visibility: hidden;
+  }
   .leiste {
     gap: 12px;
     padding: 0 0 0 14px;

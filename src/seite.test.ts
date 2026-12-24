@@ -40,3 +40,10 @@ describe("Liste ohne JavaScript", () => {
     expect(fertig).toContain('id="liste-football-sim-27"');
   });
 });
+
+describe("Handy", () => {
+  it("blendet die Fun-Fact-Banner aus, damit sie nicht hinter der Tafel liegen", () => {
+    const handy = css.slice(css.indexOf("@media (max-width: 860px)"));
+    expect(handy).toMatch(/\.ue-banner\s*\{\s*visibility:\s*hidden;?\s*\}/);
+  });
+});
