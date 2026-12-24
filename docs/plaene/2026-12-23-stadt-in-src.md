@@ -325,13 +325,13 @@ steht. Neu: Test `geht nicht über den Bildrand hinaus`, weil kein Halt des Flug
   - `function bannerHtml(p: Projekt): string` und `function leinwandHtml(): string` (Kontakt-Leinwand mit echten Angaben aus `KONTAKT`)
   - `function leisteHtml(halte: readonly Halt[], projekte: readonly Projekt[]): string` (Name, Kapitel je Viertel, Link „Projektliste“, Liniennetz)
 
-- [ ] **Schritt 0: Entscheidung festhalten**
+- [x] **Schritt 0: Entscheidung festhalten**
 
 Entschieden am 2026-12-24: `claude-ecosystem` bekommt keine Marke „in Arbeit“ (`inArbeit: false` bleibt). Es ist
 das erste Vorzeigeprojekt und täglich im Einsatz. In der Projektvision (Abschnitt „Auftritt“, Vorzeigeprojekte)
 festhalten.
 
-- [ ] **Schritt 1: Fehlschlagende Tests schreiben**
+- [x] **Schritt 1: Fehlschlagende Tests schreiben**
 
 ```ts
 it("Tafel zeigt Nummer, Viertel und Marke", () => {
@@ -351,27 +351,33 @@ it("Kontakt-Leinwand und Tafel haben die echte Adresse", () => {
 it("Liniennetz hat einen Punkt je Halt, Kapitel springen zum ersten Haus des Viertels", () => { /* 11 <li>, data-ziel quiz-poker, tages-dashboard, sport-fantasy */ });
 ```
 
-- [ ] **Schritt 2: Tests laufen lassen, sie müssen fehlschlagen**
+- [x] **Schritt 2: Tests laufen lassen, sie müssen fehlschlagen**
 
 `npx vitest run src/flug/stadt-html.test.ts`, erwartet: FAIL, weil `./stadt-html` fehlt.
 
-- [ ] **Schritt 3: `projekte.ts` umstellen, `stadt-html.ts` schreiben**
+- [x] **Schritt 3: `projekte.ts` umstellen, `stadt-html.ts` schreiben**
 
 Fun Facts aus `build_b6.py` (`FUNFACT`) übernehmen, die übrigen vier bleiben `null`, bis der Entwickler sie
 liefert. Aufbau und Klassen der Tafeln wie im Mock.
 
-- [ ] **Schritt 4: Tests laufen lassen, sie müssen bestehen**
+- [x] **Schritt 4: Tests laufen lassen, sie müssen bestehen**
 
 `npm test`, erwartet: PASS. Tests, die noch `insel` nutzen, kommen mit Aufgabe 6 weg, bis dahin auf `viertel`
 umstellen.
 
-- [ ] **Schritt 5: Prüfen und committen**
+- [x] **Schritt 5: Prüfen und committen**
 
 ```bash
 bash checks.sh
 git add src/projekte.* src/flug/stadt-html.* src/welt.ts src/*.test.ts
 git commit -m "Add city boards, banners and fun facts"
 ```
+
+Erledigt am 2026-12-24. Abweichungen: Neu ist `haltText(id, projekte): { name, unter }` für Liniennetz, „Nächster
+Halt“ und Durchsage (im Mock die Tabelle `UXN`). Die Tafeln haben Daten-Attribute `data-stop`, das Liniennetz
+`data-halt`, die Kapitel `data-ziel` mit der Halt-ID statt der Kapitelmarken `ch-*`. Gegenüber dem Mock: Kopf der
+Kontakt-Tafel „Letzter Halt“ statt „Ende der Wasserachse“, Platzhalter „Hier steht bald ein Fun Fact.“, die Zahl der
+Projekte in Ziffern („8 Projekte“). Die Tafeln zeigen die vollen Texte aus `projekte.ts`, nicht die gekürzten des Mocks.
 
 ### Aufgabe 5: Abspieler und Seite
 
