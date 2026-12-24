@@ -217,9 +217,12 @@ Varianten, hier steht nur, was zu sehen ist.
   Fun Facts und Kontakt als HTML-Overlay, Vereinslogos nur dort
   ([[projects/portfolio/docs/adr/0009-text-als-html-overlay|ADR 0009]]), Skripte unter `werkzeuge/`
   ([[projects/portfolio/docs/adr/0010-werkzeuge-ordner|ADR 0010]]). Freigegebener Mock:
-  `docs/mocks/2026-12-21-flug-b6.html`. Offen: Handy-Ansicht, Fun Facts für die übrigen Häuser, Videogröße und
-  Ladezeit, Umsetzung in `src/` (dabei mit Test absichern: Ein neues Ziel im letzten Videobild vor einem
-  Halt darf die Fahrt nicht hängen lassen oder die Tafel eines falschen Hauses zeigen, Review-Fund aus PR #27).
+  `docs/mocks/2026-12-21-flug-b6.html`. Seit 2026-12-24 live (Plan
+  [[projects/portfolio/docs/plaene/2026-12-23-stadt-in-src|Stadt in src]]): Umsetzung in `src/` mit dem Review-Fund aus
+  PR #27 als Test, Handy-Ansicht (Ausschnitt mitgeführt, Fun-Fact-Banner am Handy ausgeblendet), Videogröße und
+  Ladezeit (Videos als Blob, [[projects/portfolio/docs/adr/0011-videos-als-blob-laden|ADR 0011]]; Handy bei Fast 4G
+  18,6 s bis zur Videofahrt, bedienbar ab 1,3 s). Offen: Fun Facts für die übrigen Häuser, Prüfung in Safari auf
+  einem echten iPhone.
 - **Textliste:** eine Portfolio-Seite: oben Über mich, dann die Vorzeigeprojekte als Fallstudien untereinander mit
   großem Bild, dann die übrigen Projekte. Gestaltung: Variante B aus dem Mock oben (gewählt am 2026-12-06). Die Bilder
   brauchen dafür mehr Auflösung als heute (640 × 400): Quiz-Poker und Musik-Bingo werden neu von den Live-Seiten

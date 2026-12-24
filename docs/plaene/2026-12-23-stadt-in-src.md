@@ -1,6 +1,6 @@
 ---
 titel: "Plan: Stadt B6 in src/"
-status: aktiv
+status: abgeschlossen
 erstellt: 2026-12-23
 tags: [plan, grafik, stadt, abspieler]
 ---
@@ -520,18 +520,18 @@ Handy 18,6 s. Am Laptop bleiben es 41 s mit `-crf 20`, bedienbar per Überblendu
 
 ### Aufgabe 8: Abnahme und Livegang
 
-- [ ] **Schritt 1: Abnahme durch den Entwickler auf der Vorschau-Adresse**
+- [x] **Schritt 1: Abnahme durch den Entwickler auf der Vorschau-Adresse**
 
 Laptop und Handy (oder Chrome-Entwicklertools mit 390 px). Prüfpunkte: Flug vor und zurück, Sprung über das
 Liniennetz, Tafeltexte, Fun-Fact-Banner und Kontakt-Leinwand liegen nicht hinter der Tafel, die Projektliste ist
 erreichbar.
 
-- [ ] **Schritt 2: Nach seinem Ja live schalten**
+- [x] **Schritt 2: Nach seinem Ja live schalten**
 
 `npm run deploy`, danach `/usr/bin/curl -sI 'https://portfolio.matzee3007.workers.dev/flug/vor.mp4'`, erwartet:
 `200`, `content-type: video/mp4`.
 
-- [ ] **Schritt 3: Doku**
+- [x] **Schritt 3: Doku**
 
 Projektvision: Offen-Liste unter „Grafik“ abhaken (Handy-Ansicht, Videogröße und Ladezeit, Umsetzung in `src/`,
 Review-Fund). Plan auf `status: abgeschlossen`.
@@ -540,3 +540,8 @@ Review-Fund). Plan auf `status: abgeschlossen`.
 git add docs/Projektvision.md docs/plaene/2026-12-23-stadt-in-src.md
 git commit -m "Mark city implementation done"
 ```
+
+Erledigt am 2026-12-24. Abweichung: Bei der Abnahme lag das Fun-Fact-Banner am Handy hinter der Tafel. Der Entwickler
+hat entschieden, die Banner am Handy auszublenden (`visibility: hidden` unter 860 px, Test in `seite.test.ts`). Live
+seit 2026-12-24, Version `a9363b8c`: `vor.mp4` antwortet mit `200` und `video/mp4`, die Fahrt läuft auf der Live-Seite.
+Safari auf einem echten iPhone ist nicht geprüft.
