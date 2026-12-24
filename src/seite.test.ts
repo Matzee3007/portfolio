@@ -47,3 +47,9 @@ describe("Handy", () => {
     expect(handy).toMatch(/\.ue-banner\s*\{\s*visibility:\s*hidden;?\s*\}/);
   });
 });
+
+describe("Liniennetz", () => {
+  it("nimmt Klicks auf die Punkte an (ADR 0007), obwohl die Leiste selbst durchlässig ist", () => {
+    expect(css).toMatch(/\.linie li\s*\{[^}]*pointer-events:\s*auto/);
+  });
+});

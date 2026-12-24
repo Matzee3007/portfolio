@@ -391,6 +391,14 @@ export function stadtStarten(wurzel: HTMLElement): void {
       }),
     ),
   );
+  // Klick auf einen Punkt des Liniennetzes fährt zu diesem Halt (ADR 0007)
+  for (const p of punkte)
+    p.addEventListener("click", () =>
+      halte[index(p.dataset.halt!)].scrollIntoView({
+        behavior: "instant",
+        block: "start",
+      }),
+    );
   addEventListener("resize", () => {
     letztePos = "";
     zeige(posK);

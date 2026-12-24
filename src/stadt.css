@@ -269,6 +269,14 @@ a {
   display: flex;
   flex-direction: column;
   align-items: center;
+  pointer-events: auto;
+  cursor: pointer;
+}
+/* Größere Klickfläche als der 12-px-Punkt */
+.linie li::before {
+  content: "";
+  position: absolute;
+  inset: 0 -12px;
 }
 .linie li i {
   display: block;
