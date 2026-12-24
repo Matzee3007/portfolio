@@ -389,7 +389,7 @@ Projekte in Ziffern („8 Projekte“). Die Tafeln zeigen die vollen Texte aus `
 - Nutzt: alles aus den Aufgaben 1 bis 4
 - Liefert: `function stadtStarten(wurzel: HTMLElement): void`
 
-- [ ] **Schritt 1: Fehlschlagende Tests schreiben (`seite.test.ts`)**
+- [x] **Schritt 1: Fehlschlagende Tests schreiben (`seite.test.ts`)**
 
 ```ts
 it("lädt nichts von fremden Servern", () => {
@@ -402,11 +402,11 @@ it("hat zwei stumme Videos und die Textliste als Ausweg", () => {
 });
 ```
 
-- [ ] **Schritt 2: Tests laufen lassen, sie müssen fehlschlagen**
+- [x] **Schritt 2: Tests laufen lassen, sie müssen fehlschlagen**
 
 `npx vitest run src/seite.test.ts`, erwartet: FAIL (noch kein `<video>`).
 
-- [ ] **Schritt 3: `abspieler.ts`, `stadt.css`, `main.ts`, `index.html`**
+- [x] **Schritt 3: `abspieler.ts`, `stadt.css`, `main.ts`, `index.html`**
 
 `abspieler.ts` lädt beide Videos per `fetch` mit Fortschritt und spielt sie als Blob ab (ADR 0011). Es übersetzt die Befehle: `fahren` → `stelle` + `play()` + `requestVideoFrameCallback` → `bild(k)`,
 `anhalten` → `pause()` + genaues Stellen → `angehalten(k)`, `blenden` → Haltbild laden, 350 ms überblenden →
@@ -417,18 +417,28 @@ sagt „Flug nur als Bilder“. `main.ts` rendert Leiste, Tafeln und Banner, sta
 Textliste als `<section id="liste">` unter den Flug. Ohne JavaScript (`html:not(.js)`) bleibt nur die Liste sichtbar.
 `index.html` enthält nur noch Grundgerüst und Schriften, das Insel-CSS geht.
 
-- [ ] **Schritt 4: Tests und Sichtprüfung**
+- [x] **Schritt 4: Tests und Sichtprüfung**
 
 `bash checks.sh` grün, dann `npm run dev` und im Browser bei 1440 px und 390 px: Scrollen fährt von Halt zu Halt,
 Klick auf „Sport“ springt, zurückscrollen fährt rückwärts, Fun-Fact-Banner folgen der Perspektive, „Projektliste“
 springt zur Liste. In der Konsole stehen keine Fehler. Bildschirmfotos dem Entwickler zeigen.
 
-- [ ] **Schritt 5: Committen**
+- [x] **Schritt 5: Committen**
 
 ```bash
 git add src/flug/abspieler.ts src/stadt.css src/main.ts index.html src/seite.test.ts
 git commit -m "Play the city flight instead of the island"
 ```
+
+Erledigt am 2026-12-24. Abweichungen: Die Textliste setzt `src/liste-vorab.ts` schon beim Bauen in `index.html` ein
+(neue `vite.config.ts` mit `transformIndexHtml`), sonst wäre sie ohne JavaScript leer. Ohne JavaScript ist die Bühne
+ganz ausgeblendet. `stadt.css` wird per `<link>` in `index.html` geladen, nicht aus `main.ts`, damit die Liste auch
+ohne Skript gestaltet ist. `seite.test.ts` liest `stadt.css` direkt von der Festplatte, weil Vitest CSS-Importe als
+leeren Text liefert (auch mit `?raw`), und prüft dazu die eigenen Schriften und die vorab eingesetzte Liste. Die
+Schriften Geist und Geist Mono liegen als `public/schriften/*.woff2` vor (OFL, Hinweis in `OFL.txt`). `Steuerung` hat
+den Getter `zielHalt` für „Nächster Halt“. `#liste` rastet ein (`scroll-snap-align`), sonst zieht das Einrasten zum
+letzten Halt zurück. Sichtprüfung per Playwright (Chromium) bei 1440 und 390 px, keine Konsolenfehler. Vite 8 warnt,
+dass die Konfiguration Dateien ohne Endung importiert (künftiger Standard `configLoader: 'native'`), der Build läuft.
 
 ### Aufgabe 6: Phaser und Insel entfernen
 
