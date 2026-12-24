@@ -1,7 +1,8 @@
-# Portfolio – Projekt-Insel
+# Portfolio – Projekt-Stadt
 
-Mein Portfolio als begehbare 2D-Pixel-Insel: Jedes Projekt ist ein Haus, eine Figur läuft hin, dann öffnet sich
-die Projektkarte. Gebaut mit Phaser 4, TypeScript und Vite, gehostet bei Cloudflare.
+Mein Portfolio als Stadt im Browser: Jedes Projekt ist ein Haus. Ein vorgerenderter Kameraflug (Blender, Cycles)
+führt per Scroll durch die Stadt und hält an jedem Haus, dort zeigt eine Tafel das Projekt. Darunter steht eine
+Textliste aller Projekte. Gebaut mit TypeScript und Vite, gehostet bei Cloudflare.
 
 Entstanden mit `/projekt-starten` aus dem [claude-ecosystem](https://github.com/Matzee3007/claude-ecosystem)
 am 2026-12-01.

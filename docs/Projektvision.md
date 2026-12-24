@@ -14,7 +14,7 @@ die Stadt und hält an jedem Projekthaus, dort zeigt eine Tafel das Projekt. Ges
 Liniennetz. Stil: Miniatur-Stadt mit Lichtsäulen an den Projekthäusern, eigene Szene in Blender (seit 2026-12-23,
 [[projects/portfolio/docs/adr/0007-vorgerenderter-flug-durch-3d-stadt|ADR 0007]] und
 [[projects/portfolio/docs/adr/0008-stil-b6-miniatur-mit-lichtsaeulen|ADR 0008]]; bis dahin eine begehbare
-2D-Pixel-Insel in Phaser, die bis zur Umsetzung online bleibt).
+2D-Pixel-Insel in Phaser, am 2026-12-24 entfernt).
 
 - **Ergebnis:** Hilft Besuchern, in wenigen Minuten zu sehen, was ich gebaut habe und wie ich mit KI arbeite,
   erkennbar an Rückmeldungen statt Messung: Personalverantwortliche oder Bekannte sprechen ein Projekt von der Insel
@@ -55,7 +55,7 @@ Begründung und Alternativen: [[projects/portfolio/docs/adr/0001-stack|ADR 0001]
 | Aufgabe | Werkzeug |
 |---|---|
 | Sprache | TypeScript |
-| Stadt | vorgerenderte Videos aus Blender 5.3 (Cycles), Abspieler in TypeScript; Phaser 4 bis zur Umsetzung ([[projects/portfolio/docs/adr/0007-vorgerenderter-flug-durch-3d-stadt|ADR 0007]]) |
+| Stadt | vorgerenderte Videos aus Blender 5.3 (Cycles), Abspieler in TypeScript ([[projects/portfolio/docs/adr/0007-vorgerenderter-flug-durch-3d-stadt|ADR 0007]]) |
 | Bauen und lokal starten | Vite |
 | Tests | Vitest |
 | Prüfen und Formatieren | ESLint, Prettier |
@@ -109,7 +109,7 @@ Grafik in Phase 3 (siehe „Auftritt“).
 
 ## Aufbau der Insel
 
-Gilt für die Phaser-Insel, die bis zur Umsetzung der Stadt online bleibt. Inhalte (Häuser, Projekttexte, Kontakt,
+Galt für die Phaser-Insel, die mit der Stadt am 2026-12-24 entfernt wurde. Inhalte (Häuser, Projekttexte, Kontakt,
 Textliste) gelten für die Stadt weiter, Grundriss, Inseln, Spielfigur und Steuerung nicht
 ([[projects/portfolio/docs/adr/0007-vorgerenderter-flug-durch-3d-stadt|ADR 0007]]).
 
@@ -240,15 +240,15 @@ Varianten, hier steht nur, was zu sehen ist.
 
 - Parkplatz: Verkauft Cloudflare Registrar `.de`-Domains, und was kostet die Wunsch-Endung? Wieder aufgreifen,
   wenn Inhalte, Schrift und Grafik stehen.
-- Parkplatz: Das Hausinnere hat Gegenstände, die symbolisch für Tools oder Ähnliches des Projekts stehen. In Phase 2
+- ~~Parkplatz: Das Hausinnere hat Gegenstände, die symbolisch für Tools oder Ähnliches des Projekts stehen. In Phase 2
   bekommen die fünf Stationen nur Deko aus dem Grafikpaket passend zum Hausthema. Wieder aufgreifen, wenn die
-  Nebenaufgabe „eigene Grafiken“ beginnt.
-- Parkplatz: Laternen, gestreifter Rasen, Ball und Funkmast für die Straßenenden der Startinsel (Gestaltung D1).
-  Wieder aufgreifen, wenn die Nebenaufgabe „eigene Grafiken“ beginnt.
+  Nebenaufgabe „eigene Grafiken“ beginnt.~~ Entfällt mit ADR 0007.
+- ~~Parkplatz: Laternen, gestreifter Rasen, Ball und Funkmast für die Straßenenden der Startinsel (Gestaltung D1).
+  Wieder aufgreifen, wenn die Nebenaufgabe „eigene Grafiken“ beginnt.~~ Entfällt mit ADR 0007.
 - Parkplatz: Geräusche: Die Klänge aus Ninja Adventure wurden nicht gewählt. Kommen andere, oder fallen Geräusche
   weg? Wieder aufgreifen, wenn Phase 5 beginnt. Am 2026-12-23 bestätigt: bis dahin geparkt, Entscheidung erst, wenn
   die Stadt online läuft.
-- Parkplatz: Soll man auch am Handy mit der Spielfigur laufen (durch Antippen eines Ziels)? Wieder aufgreifen,
-  wenn Phase 4 abgeschlossen ist.
+- ~~Parkplatz: Soll man auch am Handy mit der Spielfigur laufen (durch Antippen eines Ziels)? Wieder aufgreifen,
+  wenn Phase 4 abgeschlossen ist.~~ Entfällt mit ADR 0007.
 - Parkplatz: Technik des Inselbewohners (KI-Anbieter, Embedding-Modell, Schutz gegen Prompt Injection, Tageslimit,
   Kosten). Wieder aufgreifen, wenn Phase 4 beginnt.

@@ -21,11 +21,16 @@ alle benutzten Befehle, Fehler.
 |---|---|---|
 | [[Git]], [[GitHub und gh]] | 2026-12-01 | Versionen und Repo `portfolio` |
 | [[Claude Code]] | 2026-12-01 | KI-Entwickler im Terminal |
-| Phaser | 2026-12-01 | Game-Engine für die Pixel-Welt im Browser |
 | Vite und TypeScript | 2026-12-01 | baut die Seite und startet sie lokal |
 | Vitest, ESLint und Prettier | 2026-12-01 | Tests, Code prüfen, Code formatieren |
 | [[Cloudflare Workers]] (wrangler) | 2026-12-01 | Hosting der fertigen Seite |
-| [[Tiled]] | 2026-12-02 | Karteneditor für die Insel (Tilemap) |
+
+## Nicht mehr im Einsatz
+
+| Werkzeug | Zeitraum | Wofür in einem Satz |
+|---|---|---|
+| Phaser | 2026-12-01 bis 2026-12-24 | Game-Engine für die Pixel-Insel, abgelöst durch die Stadt (ADR 0007) |
+| [[Tiled]] | 2026-12-02 bis 2026-12-24 | Karteneditor für die Insel (Tilemap), abgelöst durch die Stadt (ADR 0007) |
 
 ## Geplant
 

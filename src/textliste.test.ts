@@ -35,14 +35,8 @@ describe("textlisteHtml", () => {
     );
   });
 
-  it("nennt das Grafikpaket mit Link", () => {
-    const html = textlisteHtml(projekte, PROFIL);
-    expect(html).toContain(
-      "Grafiken: Ninja Adventure von Pixel-Boy und AAA (CC0)",
-    );
-    expect(html).toContain(
-      "https://pixel-boy.itch.io/ninja-adventure-asset-pack",
-    );
+  it("Textliste nennt kein Grafikpaket mehr", () => {
+    expect(textlisteHtml(projekte, PROFIL)).not.toContain("Ninja Adventure");
   });
 
   it("verlinkt kein privates Repo", () => {
@@ -51,12 +45,12 @@ describe("textlisteHtml", () => {
       expect(html).not.toContain(`github.com/Matzee3007/${p.id}`);
   });
 
-  it("Kontakt und Namensnennung stehen am Ende", () => {
+  it("Kontakt steht am Ende", () => {
     const html = textlisteHtml(projekte, PROFIL);
     const kontakt = html.indexOf('id="liste-kontakt"');
     const letztesProjekt = html.indexOf('id="liste-football-sim-27"');
     expect(kontakt).toBeGreaterThan(letztesProjekt);
-    expect(html.indexOf("Grafiken: Ninja Adventure")).toBeGreaterThan(kontakt);
+    expect(html.trimEnd().endsWith("</section>")).toBe(true);
   });
 
   it("beginnt mit dem Profil", () => {
