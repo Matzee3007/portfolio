@@ -14,7 +14,7 @@ die Stadt und hält an jedem Projekthaus, dort zeigt eine Tafel das Projekt. Ges
 Liniennetz. Stil: Miniatur-Stadt mit Lichtsäulen an den Projekthäusern, eigene Szene in Blender (seit 2026-12-23,
 [[projects/portfolio/docs/adr/0007-vorgerenderter-flug-durch-3d-stadt|ADR 0007]] und
 [[projects/portfolio/docs/adr/0008-stil-b6-miniatur-mit-lichtsaeulen|ADR 0008]]; bis dahin eine begehbare
-2D-Pixel-Insel in Phaser, die bis zur Umsetzung online bleibt).
+2D-Pixel-Insel in Phaser, am 2026-12-24 entfernt).
 
 - **Ergebnis:** Hilft Besuchern, in wenigen Minuten zu sehen, was ich gebaut habe und wie ich mit KI arbeite,
   erkennbar an Rückmeldungen statt Messung: Personalverantwortliche oder Bekannte sprechen ein Projekt von der Insel
@@ -55,7 +55,7 @@ Begründung und Alternativen: [[projects/portfolio/docs/adr/0001-stack|ADR 0001]
 | Aufgabe | Werkzeug |
 |---|---|
 | Sprache | TypeScript |
-| Stadt | vorgerenderte Videos aus Blender 5.3 (Cycles), Abspieler in TypeScript; Phaser 4 bis zur Umsetzung ([[projects/portfolio/docs/adr/0007-vorgerenderter-flug-durch-3d-stadt|ADR 0007]]) |
+| Stadt | vorgerenderte Videos aus Blender 5.3 (Cycles), Abspieler in TypeScript ([[projects/portfolio/docs/adr/0007-vorgerenderter-flug-durch-3d-stadt|ADR 0007]]) |
 | Bauen und lokal starten | Vite |
 | Tests | Vitest |
 | Prüfen und Formatieren | ESLint, Prettier |
@@ -109,7 +109,7 @@ Grafik in Phase 3 (siehe „Auftritt“).
 
 ## Aufbau der Insel
 
-Gilt für die Phaser-Insel, die bis zur Umsetzung der Stadt online bleibt. Inhalte (Häuser, Projekttexte, Kontakt,
+Galt für die Phaser-Insel, die mit der Stadt am 2026-12-24 entfernt wurde. Inhalte (Häuser, Projekttexte, Kontakt,
 Textliste) gelten für die Stadt weiter, Grundriss, Inseln, Spielfigur und Steuerung nicht
 ([[projects/portfolio/docs/adr/0007-vorgerenderter-flug-durch-3d-stadt|ADR 0007]]).
 
@@ -188,15 +188,17 @@ Varianten, hier steht nur, was zu sehen ist.
   selbst formuliert. Dieselben Projekte zeigen beides: Code und KI-Werkzeuge das Bauen, Roadmap, ADRs und Phasen das
   Führen. Die Texte behaupten nur, was die Projekte belegen.
 - **Über mich:** Name, Rolle, 2–3 Sätze und Kontakt. Kein Foto, kein Lebenslauf zum Herunterladen.
-- **Begrüßung:** Beim Start erscheint über der Insel eine Tafel mit Über mich in Kurzform und zwei Wegen: Insel
+- **Begrüßung** (galt für die Insel, entfällt seit 2026-12-24; in der Stadt zeigt die Starttafel Name, Rolle und
+  Leitsatz): Beim Start erschien über der Insel eine Tafel mit Über mich in Kurzform und zwei Wegen: Insel
   erkunden oder Projekte als Liste. Sie lässt sich schließen und wieder öffnen. Gestaltung: Holzschild im Pixel-Stil,
   Variante C aus `docs/mocks/2026-12-06-begruessung-textliste.html`, Pixelschrift nur in Überschriften (gewählt am
   2026-12-06). Pixelify Sans aus dem Mock scheidet aus („fi“ wird „A“, „j“ sieht aus wie „J“). Überschriften in
   Jersey 10 (SIL Open Font License, selbst ausgeliefert), gewählt nach dem Schrifttest
   `docs/mocks/2026-12-06-pixelschriften.png`.
 - **Vorzeigeprojekte:** die vier fertigen Projekte in dieser Reihenfolge: `claude-ecosystem` (die Werkstatt),
-  `tages-dashboard` (enthält KI im Produkt), `quiz-poker`, `musik-app` (geändert am 2026-12-06). Sie stehen in der Begrüßung und oben in der Textliste. „In Arbeit“ wird dezent und fehlt auf
-  den Wegweisern.
+  `tages-dashboard` (enthält KI im Produkt), `quiz-poker`, `musik-app` (geändert am 2026-12-06). Sie stehen oben in der Textliste (die Begrüßung der Insel entfiel am 2026-12-24). „In Arbeit“ wird dezent und fehlt auf
+  den Wegweisern. `claude-ecosystem` bekommt keine Marke „in Arbeit“, obwohl es sich ständig weiterentwickelt: Es ist
+  das erste Vorzeigeprojekt und täglich im Einsatz (entschieden am 2026-12-24).
 - **Anzeigenamen:** Jedes Projekt hat einen vorzeigbaren Namen, der Repo-Name steht nur klein beim GitHub-Link.
   Claude schlägt die Namen vor, der Entwickler prüft sie.
 - **Projekttexte:** je Projekt Problem, Lösung und Was ich gelernt habe. Der Teil zur KI sagt je Projekt etwas
@@ -216,9 +218,12 @@ Varianten, hier steht nur, was zu sehen ist.
   Fun Facts und Kontakt als HTML-Overlay, Vereinslogos nur dort
   ([[projects/portfolio/docs/adr/0009-text-als-html-overlay|ADR 0009]]), Skripte unter `werkzeuge/`
   ([[projects/portfolio/docs/adr/0010-werkzeuge-ordner|ADR 0010]]). Freigegebener Mock:
-  `docs/mocks/2026-12-21-flug-b6.html`. Offen: Handy-Ansicht, Fun Facts für die übrigen Häuser, Videogröße und
-  Ladezeit, Umsetzung in `src/` (dabei mit Test absichern: Ein neues Ziel im letzten Videobild vor einem
-  Halt darf die Fahrt nicht hängen lassen oder die Tafel eines falschen Hauses zeigen, Review-Fund aus PR #27).
+  `docs/mocks/2026-12-21-flug-b6.html`. Seit 2026-12-24 live (Plan
+  [[projects/portfolio/docs/plaene/2026-12-23-stadt-in-src|Stadt in src]]): Umsetzung in `src/` mit dem Review-Fund aus
+  PR #27 als Test, Handy-Ansicht (Ausschnitt mitgeführt, Fun-Fact-Banner am Handy ausgeblendet), Videogröße und
+  Ladezeit (Videos als Blob, [[projects/portfolio/docs/adr/0011-videos-als-blob-laden|ADR 0011]]; Handy bei Fast 4G
+  18,6 s bis zur Videofahrt, bedienbar ab 1,3 s). Offen: Fun Facts für die übrigen Häuser, Prüfung in Safari auf
+  einem echten iPhone.
 - **Textliste:** eine Portfolio-Seite: oben Über mich, dann die Vorzeigeprojekte als Fallstudien untereinander mit
   großem Bild, dann die übrigen Projekte. Gestaltung: Variante B aus dem Mock oben (gewählt am 2026-12-06). Die Bilder
   brauchen dafür mehr Auflösung als heute (640 × 400): Quiz-Poker und Musik-Bingo werden neu von den Live-Seiten
@@ -232,22 +237,22 @@ Varianten, hier steht nur, was zu sehen ist.
   eigene Grafiken. Die eigenen müssen zu Kachelgröße und Farben des Pakets passen.
 - **Erster echter Deploy:** Das Stack-Rezept für Cloudflare ist im Ecosystem bisher nur als Probelauf
   (`wrangler deploy --dry-run`) gelaufen.
-- **Handy:** Steuerung per Touch und eine Welt, die breiter ist als der Bildschirm. Deshalb zeigt das Handy
-  vorerst die Textliste.
+- **Handy:** Steuerung per Touch und eine Welt, die breiter ist als der Bildschirm. Deshalb zeigte das Handy
+  vorerst die Textliste. Seit 2026-12-24 zeigt es den Flug mit mitgeführtem Bildausschnitt.
 
 ## Offene Fragen
 
 - Parkplatz: Verkauft Cloudflare Registrar `.de`-Domains, und was kostet die Wunsch-Endung? Wieder aufgreifen,
   wenn Inhalte, Schrift und Grafik stehen.
-- Parkplatz: Das Hausinnere hat Gegenstände, die symbolisch für Tools oder Ähnliches des Projekts stehen. In Phase 2
+- ~~Parkplatz: Das Hausinnere hat Gegenstände, die symbolisch für Tools oder Ähnliches des Projekts stehen. In Phase 2
   bekommen die fünf Stationen nur Deko aus dem Grafikpaket passend zum Hausthema. Wieder aufgreifen, wenn die
-  Nebenaufgabe „eigene Grafiken“ beginnt.
-- Parkplatz: Laternen, gestreifter Rasen, Ball und Funkmast für die Straßenenden der Startinsel (Gestaltung D1).
-  Wieder aufgreifen, wenn die Nebenaufgabe „eigene Grafiken“ beginnt.
+  Nebenaufgabe „eigene Grafiken“ beginnt.~~ Entfällt mit ADR 0007.
+- ~~Parkplatz: Laternen, gestreifter Rasen, Ball und Funkmast für die Straßenenden der Startinsel (Gestaltung D1).
+  Wieder aufgreifen, wenn die Nebenaufgabe „eigene Grafiken“ beginnt.~~ Entfällt mit ADR 0007.
 - Parkplatz: Geräusche: Die Klänge aus Ninja Adventure wurden nicht gewählt. Kommen andere, oder fallen Geräusche
   weg? Wieder aufgreifen, wenn Phase 5 beginnt. Am 2026-12-23 bestätigt: bis dahin geparkt, Entscheidung erst, wenn
   die Stadt online läuft.
-- Parkplatz: Soll man auch am Handy mit der Spielfigur laufen (durch Antippen eines Ziels)? Wieder aufgreifen,
-  wenn Phase 4 abgeschlossen ist.
+- ~~Parkplatz: Soll man auch am Handy mit der Spielfigur laufen (durch Antippen eines Ziels)? Wieder aufgreifen,
+  wenn Phase 4 abgeschlossen ist.~~ Entfällt mit ADR 0007.
 - Parkplatz: Technik des Inselbewohners (KI-Anbieter, Embedding-Modell, Schutz gegen Prompt Injection, Tageslimit,
   Kosten). Wieder aufgreifen, wenn Phase 4 beginnt.

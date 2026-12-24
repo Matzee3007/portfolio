@@ -1,0 +1,1291 @@
+/* Gestaltung der Stadt nach dem Mock B6 (docs/mocks/2026-12-21-flug-b6.html), darunter die Textliste.
+   Schriften liegen im Projekt (kein Abruf bei fremden Servern), Lizenz: public/schriften/OFL.txt */
+@font-face {
+  font-family: "Geist";
+  src: url("/schriften/geist.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Geist Mono";
+  src: url("/schriften/geist-mono.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+:root {
+  --sans:
+    "Geist", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui,
+    sans-serif;
+  --mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --bg: #0a0f12;
+  --flaeche: rgba(11, 17, 21, 0.86);
+  --flaeche-leiste: rgba(9, 14, 17, 0.78);
+  --linie: rgba(214, 232, 240, 0.14);
+  --linie-stark: rgba(214, 232, 240, 0.26);
+  --ink: #edf2f4;
+  --ink2: #c3ced3;
+  --mut: #8b9ba3;
+  --acc: #5cc8dc;
+  --acc-t: #8fdcea;
+  --ok: #6fcf97;
+  --wip: #e2b35c;
+}
+* {
+  box-sizing: border-box;
+}
+html,
+body {
+  margin: 0;
+}
+[hidden] {
+  display: none !important;
+}
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font: 15px/1.55 var(--sans);
+  -webkit-font-smoothing: antialiased;
+  font-feature-settings: "ss01";
+}
+a {
+  color: inherit;
+}
+:focus-visible {
+  outline: 2px solid var(--acc);
+  outline-offset: 3px;
+}
+
+/* Bühne */
+.fahrt {
+  position: relative;
+}
+.buehne {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+  background: #1c252c url(/flug/halt/intro.webp) center/cover no-repeat;
+}
+.buehne video,
+.buehne .blende {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.buehne video {
+  opacity: 0;
+  z-index: 0;
+}
+.buehne.bereit video {
+  opacity: 1;
+}
+.buehne video.oben {
+  z-index: 1;
+}
+.buehne .blende {
+  opacity: 0;
+  z-index: 2;
+  pointer-events: none;
+  transition: opacity 0.35s ease;
+}
+.buehne .blende.an {
+  opacity: 1;
+}
+.buehne .blende:not([src]) {
+  display: none;
+}
+.buehne::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 46%;
+  background: linear-gradient(
+    to top,
+    rgba(6, 10, 12, 0.62),
+    rgba(6, 10, 12, 0)
+  );
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* Kopfleiste */
+.leiste {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 56px;
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  padding: 0 28px;
+  z-index: 6;
+  background: var(--flaeche-leiste);
+  border-bottom: 1px solid var(--linie);
+}
+.leiste .marke {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  white-space: nowrap;
+  text-decoration: none;
+  margin-right: auto;
+}
+.leiste .marke b {
+  font-weight: 600;
+  font-size: 15px;
+  letter-spacing: -0.01em;
+}
+.leiste .marke span {
+  font-size: 13px;
+  color: var(--mut);
+}
+.kapitel-nav {
+  display: flex;
+  gap: 4px;
+  min-width: 0;
+}
+.kapitel-nav button {
+  all: unset;
+  cursor: pointer;
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  padding: 7px 10px;
+  font-size: 13.5px;
+  color: var(--ink2);
+  border-radius: 4px;
+  white-space: nowrap;
+}
+.kapitel-nav button span {
+  font: 500 11.5px var(--mono);
+  color: var(--mut);
+}
+.kapitel-nav button:hover {
+  color: var(--ink);
+  background: rgba(255, 255, 255, 0.05);
+}
+.kapitel-nav button[aria-current] {
+  color: var(--ink);
+  background: rgba(92, 200, 220, 0.1);
+  box-shadow: inset 0 0 0 1px rgba(92, 200, 220, 0.28);
+}
+.kapitel-nav button[aria-current] span {
+  color: var(--acc-t);
+}
+.kapitel-nav button:focus-visible {
+  outline: 2px solid var(--acc);
+  outline-offset: 1px;
+}
+.listenlink {
+  font-size: 13.5px;
+  color: var(--ink);
+  text-decoration: none;
+  padding: 7px 12px;
+  border: 1px solid var(--linie-stark);
+  border-radius: 4px;
+  white-space: nowrap;
+}
+.listenlink:hover {
+  border-color: var(--acc);
+}
+.verlauf {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 1px;
+}
+.verlauf i {
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: 1px;
+  width: 100%;
+  background: var(--acc);
+  transform-origin: left;
+  transform: scaleX(0);
+}
+.verlauf b {
+  position: absolute;
+  top: -2px;
+  width: 1px;
+  height: 5px;
+  background: var(--linie-stark);
+}
+.verlauf b.durch {
+  background: var(--acc);
+}
+
+/* Orientierung: Liniennetz, nächster Halt, Durchsage */
+.linie {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 56px;
+  height: 58px;
+  z-index: 6;
+  background: linear-gradient(
+    to bottom,
+    rgba(9, 14, 17, 0.72),
+    rgba(9, 14, 17, 0)
+  );
+  pointer-events: none;
+}
+.linie ol {
+  list-style: none;
+  margin: 0;
+  padding: 0 44px;
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  height: 100%;
+}
+.linie ol::before {
+  content: "";
+  position: absolute;
+  left: 50px;
+  right: 50px;
+  top: 16px;
+  height: 4px;
+  border-radius: 2px;
+  background: linear-gradient(
+    90deg,
+    #c9ced1 0 calc(var(--k1) * 100%),
+    #e9a23b calc(var(--k1) * 100%) calc(var(--k2) * 100%),
+    #5fb3d9 calc(var(--k2) * 100%) calc(var(--k3) * 100%),
+    #79c27b calc(var(--k3) * 100%) calc(var(--k4) * 100%),
+    #c9ced1 calc(var(--k4) * 100%)
+  );
+}
+.linie li {
+  position: relative;
+  width: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  pointer-events: auto;
+  cursor: pointer;
+}
+/* Größere Klickfläche als der 12-px-Punkt */
+.linie li::before {
+  content: "";
+  position: absolute;
+  inset: 0 -12px;
+}
+.linie li i {
+  display: block;
+  width: 12px;
+  height: 12px;
+  margin-top: 12px;
+  border-radius: 50%;
+  background: #0b1115;
+  border: 2.5px solid #dfe6e9;
+  box-sizing: border-box;
+  transition:
+    transform 0.25s,
+    background 0.25s;
+}
+.linie li span {
+  position: absolute;
+  top: 30px;
+  white-space: nowrap;
+  font-size: 11.5px;
+  color: #c3ced3;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.8);
+}
+.linie li.an i {
+  background: #fff;
+  transform: scale(1.45);
+  border-color: #fff;
+}
+.linie li.an span {
+  color: #fff;
+  font-weight: 600;
+}
+.linie li.ziel i {
+  border-color: #fff;
+  background: #fff;
+}
+.linie .zug {
+  position: absolute;
+  top: 13px;
+  width: 10px;
+  height: 10px;
+  margin-left: -5px;
+  border-radius: 2px;
+  background: #fff;
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.28);
+  left: 50px;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.linie.faehrt .zug {
+  opacity: 1;
+}
+.naechst {
+  position: absolute;
+  left: 28px;
+  top: 128px;
+  z-index: 6;
+  padding: 12px 16px 13px;
+  min-width: 240px;
+  background: rgba(11, 17, 21, 0.84);
+  border: 1px solid var(--linie);
+  border-left: 3px solid var(--kf, #e9a23b);
+  border-radius: 4px;
+  opacity: 0;
+  transform: translateY(-6px);
+  transition:
+    opacity 0.25s,
+    transform 0.25s;
+  pointer-events: none;
+}
+.naechst.an {
+  opacity: 1;
+  transform: none;
+}
+.naechst small {
+  display: block;
+  font: 500 11.5px var(--mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--mut);
+  margin-bottom: 3px;
+}
+.naechst b {
+  display: block;
+  font-size: 24px;
+  line-height: 1.15;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+.naechst span {
+  display: block;
+  font-size: 13.5px;
+  color: var(--ink2);
+  margin-top: 3px;
+}
+.durchsage {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 44%;
+  z-index: 5;
+  text-align: center;
+  pointer-events: none;
+  opacity: 0;
+  transform: scale(0.97);
+  transition:
+    opacity 0.3s,
+    transform 0.45s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.durchsage.an {
+  opacity: 1;
+  transform: none;
+}
+.durchsage::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(900px, 120%);
+  height: 260px;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(
+    closest-side,
+    rgba(5, 8, 10, 0.55),
+    rgba(5, 8, 10, 0)
+  );
+  z-index: -1;
+}
+.durchsage small {
+  display: block;
+  font: 500 13px var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #e6ecee;
+  text-shadow: 0 1px 12px rgba(0, 0, 0, 0.6);
+  margin-bottom: 6px;
+}
+.durchsage b {
+  display: block;
+  font-size: clamp(44px, 7vw, 92px);
+  line-height: 1;
+  font-weight: 650;
+  letter-spacing: -0.035em;
+  color: #fff;
+  text-shadow:
+    0 2px 30px rgba(0, 0, 0, 0.55),
+    0 1px 3px rgba(0, 0, 0, 0.5);
+}
+
+/* Text-Weg A: Text als HTML ueber den leeren Flaechen im Video */
+.ueber {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  overflow: hidden;
+  transition: opacity 0.2s;
+}
+.ueber.aus {
+  opacity: 0;
+}
+.ue-flaeche {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+  opacity: 0;
+  box-sizing: border-box;
+  color: #eef2f4;
+  font-family: inherit;
+  will-change: transform, opacity;
+}
+.ue-banner {
+  width: 200px;
+  height: 400px;
+  padding: 22px 18px;
+}
+.ue-banner small {
+  display: block;
+  font: 600 15px var(--mono, ui-monospace, monospace);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #e9a23b;
+  margin-bottom: 14px;
+}
+.ue-banner p {
+  margin: 0;
+  font-size: 25px;
+  line-height: 1.22;
+  font-weight: 550;
+  letter-spacing: -0.01em;
+}
+.ue-banner p.platzhalter {
+  color: #9fb0b8;
+  font-weight: 450;
+}
+.ue-banner .vf {
+  position: absolute;
+  left: 18px;
+  right: 18px;
+  bottom: 22px;
+  height: 24px;
+  display: flex;
+}
+.ue-banner .vf i {
+  flex: 1;
+}
+.ue-kontakt {
+  width: 920px;
+  height: 520px;
+  padding: 60px 70px;
+}
+.ue-kontakt small {
+  display: block;
+  font: 600 26px var(--mono, ui-monospace, monospace);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #e9a23b;
+}
+.ue-kontakt b {
+  display: block;
+  font-size: 110px;
+  line-height: 1.05;
+  font-weight: 650;
+  letter-spacing: -0.035em;
+  margin: 10px 0 18px;
+}
+.ue-kontakt p {
+  margin: 0 0 26px;
+  font-size: 36px;
+  color: #c9d3d8;
+}
+.ue-kontakt ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-size: 40px;
+  line-height: 1.5;
+}
+.ue-kontakt li::before {
+  content: "";
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border-radius: 2px;
+  background: #e9a23b;
+  margin: 0 20px 6px 0;
+}
+/* Ladeanzeige */
+.laden {
+  position: absolute;
+  left: 28px;
+  top: 128px;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font: 12px/1 var(--mono);
+  color: var(--ink2);
+  background: var(--flaeche);
+  border: 1px solid var(--linie);
+  border-radius: 4px;
+  padding: 8px 12px;
+  transition: opacity 0.4s;
+}
+.laden .balken {
+  width: 96px;
+  height: 2px;
+  background: var(--linie);
+}
+.laden .balken i {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: var(--acc);
+}
+.laden.weg {
+  opacity: 0;
+}
+
+/* Tafeln */
+.spalte {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 4;
+}
+.tafel {
+  position: absolute;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  color: var(--ink);
+  transition:
+    opacity 0.2s ease,
+    transform 0.2s ease,
+    visibility 0s linear 0.2s;
+}
+.tafel.an {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition:
+    opacity 0.3s ease,
+    transform 0.3s cubic-bezier(0.2, 0.7, 0.2, 1),
+    visibility 0s;
+}
+.karte {
+  background: var(--flaeche);
+  border: 1px solid var(--linie);
+  border-radius: 6px;
+  box-shadow: 0 24px 60px -20px rgba(0, 0, 0, 0.55);
+}
+
+.tafel.projekt,
+.tafel.kontakt {
+  right: 32px;
+  top: calc(50% + 28px);
+  width: min(34vw, 440px);
+  max-height: calc(100% - 120px);
+  overflow: auto;
+  padding: 24px 28px 22px;
+  transform: translate(14px, -50%);
+}
+.tafel.projekt.an,
+.tafel.kontakt.an {
+  transform: translate(0, -50%);
+}
+.t-kopf {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 14px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--linie);
+  font-size: 13px;
+  color: var(--mut);
+}
+.t-kopf .nr {
+  font: 500 13px var(--mono);
+  color: var(--acc-t);
+  letter-spacing: 0.02em;
+}
+.t-kopf .nr i {
+  font-style: normal;
+  color: var(--mut);
+}
+.t-kopf .st {
+  margin-left: auto;
+}
+.st {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12.5px;
+  color: var(--ink2);
+  white-space: nowrap;
+}
+.st::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+}
+.st.ok::before {
+  background: var(--ok);
+}
+.st.wip::before {
+  border: 1.5px solid var(--wip);
+  width: 5px;
+  height: 5px;
+  background: linear-gradient(90deg, var(--wip) 50%, transparent 50%);
+}
+.tafel h2 {
+  font-size: 32px;
+  line-height: 1.08;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  margin: 0 0 10px;
+}
+.tafel .kurz {
+  font-size: 16.5px;
+  line-height: 1.5;
+  color: var(--ink);
+  margin: 0 0 18px;
+}
+.fakten {
+  margin: 0;
+  display: grid;
+  gap: 14px;
+}
+.fakten dt {
+  font-size: 12.5px;
+  color: var(--mut);
+  margin: 0 0 3px;
+}
+.fakten dd {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--ink2);
+}
+.fakten .stack {
+  font: 12.5px/1.7 var(--mono);
+  color: var(--ink2);
+}
+.tafel .links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  margin: 18px 0 0;
+  padding-top: 16px;
+  border-top: 1px solid var(--linie);
+  font-size: 14px;
+}
+.tafel .links a {
+  text-decoration: none;
+  color: var(--ink);
+}
+.tafel .links a.primaer {
+  background: var(--ink);
+  color: #0a0f12;
+  padding: 7px 13px;
+  border-radius: 4px;
+  font-weight: 550;
+}
+.tafel .links a.primaer:hover {
+  background: #fff;
+}
+.tafel .links a.zweit {
+  padding: 7px 0;
+  border-bottom: 1px solid var(--linie-stark);
+}
+.tafel .links a.zweit:hover {
+  border-color: var(--acc);
+}
+.tafel .links small {
+  font-size: 12.5px;
+  color: var(--mut);
+  flex-basis: 100%;
+}
+.tafel .links small:only-child {
+  flex-basis: auto;
+}
+
+/* Startbild */
+.tafel.intro {
+  left: 56px;
+  bottom: 64px;
+  max-width: 760px;
+  transform: translateY(12px);
+}
+.tafel.intro.an {
+  transform: none;
+}
+.tafel.intro h1 {
+  font-size: clamp(52px, 7.2vw, 104px);
+  line-height: 0.95;
+  font-weight: 600;
+  letter-spacing: -0.045em;
+  margin: 0 0 18px;
+  text-shadow: 0 2px 30px rgba(0, 0, 0, 0.25);
+}
+.tafel.intro .rolle {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  font-size: 17px;
+  color: var(--ink);
+  margin: 0 0 14px;
+}
+.tafel.intro .rolle i {
+  width: 1px;
+  height: 16px;
+  background: var(--linie-stark);
+}
+.tafel.intro .leitsatz {
+  font-size: 21px;
+  line-height: 1.45;
+  color: var(--ink);
+  max-width: 620px;
+  margin: 0 0 30px;
+  text-shadow: 0 1px 18px rgba(0, 0, 0, 0.35);
+}
+.weiter {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  font-size: 14px;
+  color: var(--ink2);
+}
+.scrollhinweis {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+}
+.scrollhinweis svg {
+  width: 18px;
+  height: 28px;
+  stroke: var(--ink);
+  fill: none;
+  stroke-width: 1.4;
+}
+.weiter a {
+  color: var(--ink);
+  text-decoration: none;
+  border-bottom: 1px solid var(--linie-stark);
+  padding-bottom: 2px;
+}
+.weiter a:hover {
+  border-color: var(--acc);
+}
+
+/* Kapitel und Totale */
+.tafel.kapitel {
+  left: 40px;
+  bottom: 48px;
+  width: min(520px, calc(100% - 80px));
+  padding: 22px 26px 20px;
+  transform: translateY(12px);
+}
+.tafel.kapitel.an {
+  transform: none;
+}
+.tafel.kapitel .zaehler {
+  font: 500 12.5px var(--mono);
+  color: var(--acc-t);
+  margin: 0 0 8px;
+}
+.tafel.kapitel h2 {
+  font-size: 40px;
+  margin-bottom: 8px;
+}
+.tafel.kapitel p {
+  font-size: 15.5px;
+  line-height: 1.55;
+  color: var(--ink2);
+  margin: 0 0 16px;
+}
+.tafel.kapitel ol {
+  list-style: none;
+  margin: 0;
+  padding: 12px 0 0;
+  border-top: 1px solid var(--linie);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px 20px;
+  font-size: 14.5px;
+}
+.tafel.kapitel li {
+  display: flex;
+  align-items: baseline;
+  gap: 9px;
+}
+.tafel.kapitel li span {
+  font: 500 12px var(--mono);
+  color: var(--mut);
+}
+.tafel.kapitel li em {
+  font-style: normal;
+  font-size: 12px;
+  color: var(--wip);
+  margin-left: auto;
+}
+
+.tafel.kontakt dl {
+  display: grid;
+  grid-template-columns: 72px 1fr;
+  gap: 10px 16px;
+  margin: 0;
+  font-size: 15px;
+  padding-top: 4px;
+}
+.tafel.kontakt dt {
+  font-size: 12.5px;
+  color: var(--mut);
+  padding-top: 2px;
+}
+.tafel.kontakt dd {
+  margin: 0;
+}
+.tafel.kontakt dd a {
+  text-decoration: none;
+  border-bottom: 1px solid var(--acc);
+  padding-bottom: 1px;
+}
+
+/* Ein Abschnitt je Halt, Einrasten mit scroll-snap */
+/* Einrasten erst, wenn der Abspieler die Halte eingesetzt hat: Sonst ist #liste der einzige Einrastpunkt, und die
+   Seite springt beim Laden dorthin. */
+html.rastet {
+  scroll-snap-type: y mandatory;
+}
+body {
+  position: relative;
+}
+.halte {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  pointer-events: none;
+}
+html.js .fahrt {
+  height: calc(var(--n) * 100vh - var(--kopf, 0px));
+  height: calc(var(--n) * 100svh - var(--kopf, 0px));
+}
+.halt {
+  height: 100vh;
+  height: 100svh;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+/* Die Liste rastet ebenfalls ein, sonst zieht das Einrasten zurück zum letzten Halt */
+#liste {
+  scroll-snap-align: start;
+}
+
+/* Ohne JavaScript bleibt nur die Liste (Tafeln und Leiste setzt erst das Skript ein) */
+html:not(.js) .fahrt,
+html:not(.js) .halte {
+  display: none;
+}
+
+@media (max-width: 860px) {
+  /* Die Tafel liegt am Handy unten über dem Bild und würde die Banner verdecken. visibility statt display, damit der
+     Abspieler ihre Größe weiter messen kann. */
+  .ue-banner {
+    visibility: hidden;
+  }
+  .leiste {
+    gap: 12px;
+    padding: 0 0 0 14px;
+    height: 50px;
+  }
+  .leiste .marke {
+    display: none;
+  }
+  .kapitel-nav {
+    flex: 1;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-mask-image: linear-gradient(
+      90deg,
+      #000 calc(100% - 28px),
+      transparent
+    );
+    mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent);
+    padding-right: 24px;
+  }
+  .kapitel-nav::-webkit-scrollbar {
+    display: none;
+  }
+  .kapitel-nav button {
+    padding: 7px 9px;
+    font-size: 13px;
+  }
+  .kapitel-nav button span {
+    display: none;
+  }
+  .listenlink {
+    margin-right: 10px;
+    padding: 6px 10px;
+    font-size: 13px;
+  }
+  .laden {
+    left: 12px;
+    top: 108px;
+  }
+  .linie {
+    top: 50px;
+    height: 52px;
+  }
+  .linie ol {
+    padding: 0 16px;
+  }
+  .linie ol::before {
+    left: 20px;
+    right: 20px;
+  }
+  .linie li span {
+    display: none;
+  }
+  .linie li.an span {
+    display: block;
+    font-size: 12.5px;
+  }
+  .linie li:first-child span {
+    left: 0;
+  }
+  .linie li:last-child span {
+    right: 0;
+  }
+  .linie .zug {
+    left: 20px;
+  }
+  .naechst {
+    left: 10px;
+    right: 10px;
+    top: 104px;
+    min-width: 0;
+    padding: 10px 14px 11px;
+  }
+  .naechst b {
+    font-size: 21px;
+  }
+  .durchsage {
+    top: 34%;
+  }
+  .durchsage b {
+    font-size: 44px;
+    padding: 0 12px;
+  }
+  .buehne::after {
+    height: 62%;
+  }
+  .tafel.projekt,
+  .tafel.kontakt {
+    left: 10px;
+    right: 10px;
+    width: auto;
+    top: auto;
+    bottom: 10px;
+    max-height: 56%;
+    padding: 16px 18px 14px;
+    transform: translateY(12px);
+  }
+  .tafel.projekt.an,
+  .tafel.kontakt.an {
+    transform: none;
+  }
+  .t-kopf {
+    margin-bottom: 10px;
+    padding-bottom: 9px;
+  }
+  .tafel h2 {
+    font-size: 25px;
+    margin-bottom: 6px;
+  }
+  .tafel .kurz {
+    font-size: 15px;
+    margin-bottom: 12px;
+  }
+  .fakten .lang {
+    display: none;
+  }
+  .tafel .links {
+    margin-top: 12px;
+    padding-top: 12px;
+    font-size: 13.5px;
+  }
+  .tafel .links a.primaer {
+    padding: 6px 11px;
+  }
+  .tafel.intro {
+    left: 20px;
+    right: 20px;
+    bottom: 36px;
+  }
+  .tafel.intro .rolle {
+    font-size: 15px;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+  }
+  .tafel.intro .leitsatz {
+    font-size: 17px;
+    margin-bottom: 22px;
+  }
+  .tafel.kapitel {
+    left: 10px;
+    right: 10px;
+    bottom: 10px;
+    width: auto;
+    padding: 18px 18px 16px;
+  }
+  .tafel.kapitel h2 {
+    font-size: 30px;
+  }
+  .tafel.kapitel p {
+    font-size: 14.5px;
+    margin-bottom: 12px;
+  }
+  .tafel.kapitel ol {
+    grid-template-columns: 1fr;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tafel,
+  .tafel.an,
+  .laden {
+    transition: none !important;
+  }
+}
+
+/* Textliste unter dem Flug: Portfolio-Seite mit Fallstudien nach Mock B (docs/mocks/2026-12-06-begruessung-textliste.html) */
+#liste {
+  background: #fdf6e3;
+}
+#textliste {
+  box-sizing: border-box;
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 1rem 1.5rem 3rem;
+  color: #2b2118;
+  font:
+    1rem/1.55 system-ui,
+    sans-serif;
+}
+@font-face {
+  font-family: "Fraunces";
+  src: url("/schriften/fraunces.woff") format("woff");
+  font-weight: 600;
+  font-display: swap;
+}
+#textliste h1,
+#textliste h2,
+#textliste .fall h3,
+#textliste .leitsatz {
+  font-family: "Fraunces", Georgia, serif;
+  font-weight: 600;
+}
+#textliste .held {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 2.5rem 0 2rem;
+  text-align: center;
+}
+#textliste h1 {
+  margin: 0;
+  font-size: 3rem;
+  line-height: 1.1;
+}
+#textliste .rolle {
+  margin: 0.5rem 0 1rem;
+  color: #8a5a2b;
+  font-size: 1.1rem;
+  font-weight: 500;
+}
+#textliste .leitsatz {
+  margin: 0 0 1rem;
+  font-size: 1.35rem;
+  line-height: 1.4;
+}
+#textliste .ueber-mich {
+  text-align: left;
+}
+#textliste .sprung {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.4rem 1.1rem;
+  font-size: 0.9rem;
+}
+#textliste .fall {
+  padding: 2.5rem 0;
+  border-top: 1px solid #d9c9a3;
+}
+#textliste .nummer {
+  margin: 0;
+  color: #8a5a2b;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+}
+#textliste .fall h3 {
+  margin: 0.1rem 0 0.25rem;
+  font-size: 2rem;
+  line-height: 1.15;
+}
+#textliste .fall .satz {
+  max-width: 760px;
+  margin: 0 0 1.1rem;
+  font-size: 1.1rem;
+}
+#textliste .fall img,
+#textliste .fall .bild-folgt {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  object-position: top;
+  border: 1px solid #d9c9a3;
+  border-radius: 10px;
+}
+#textliste .fall .bild-folgt {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 16 / 6;
+  background: #3b2a1e;
+  color: #f0c98a;
+  font-family: "Fraunces", Georgia, serif;
+  font-size: 1.4rem;
+}
+#textliste .zweispaltig {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2rem;
+  margin-top: 0.5rem;
+}
+#textliste h4 {
+  margin: 1rem 0 0.2rem;
+  color: #8a5a2b;
+  font-size: 0.8rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+#textliste h4 + p {
+  margin-top: 0;
+}
+#textliste .fuss {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 1.25rem;
+  padding-top: 0.9rem;
+  border-top: 1px dashed #d9c9a3;
+}
+#textliste .stack {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin: 0.5rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+#textliste .stack li {
+  padding: 1px 8px;
+  border: 1px solid #d9c9a3;
+  border-radius: 4px;
+  background: #fffaf0;
+  color: #5e4b3a;
+  font-size: 0.8rem;
+}
+#textliste .links {
+  margin: 0.5rem 0 0;
+  font-size: 0.9rem;
+}
+#textliste .weitere,
+#textliste .kontakt-block {
+  padding: 2.25rem 0 0.5rem;
+  border-top: 2px solid #d9c9a3;
+}
+#textliste .weitere h2,
+#textliste .kontakt-block h2 {
+  margin: 0 0 0.5rem;
+  font-size: 1.6rem;
+}
+#textliste .weitere > section {
+  padding: 1.1rem 0;
+  border-top: 1px solid #d9c9a3;
+}
+#textliste .weitere h3 {
+  margin: 0;
+  font-size: 1.15rem;
+}
+#textliste .weitere .satz {
+  margin: 0.1rem 0 0;
+  font-weight: 500;
+}
+#textliste .marke {
+  padding: 0.05rem 0.4rem;
+  border-radius: 0.3rem;
+  background: #f0b45a;
+  color: #2b2118;
+  font-size: 0.75rem;
+  font-weight: 600;
+  vertical-align: middle;
+}
+#textliste .marke {
+  background: #e9dfca;
+  color: #5e4b3a;
+}
+@media (max-width: 700px) {
+  #textliste {
+    padding: 0.75rem 1rem 2rem;
+  }
+  #textliste h1 {
+    font-size: 2.1rem;
+  }
+  #textliste .leitsatz {
+    font-size: 1.15rem;
+  }
+  #textliste .fall h3 {
+    font-size: 1.6rem;
+  }
+  #textliste .zweispaltig {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+}
+#textliste .kontakt {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.25rem 1rem;
+}
+#textliste .kontakt dt {
+  font-weight: 600;
+}
+#textliste .kontakt dd {
+  margin: 0;
+}
+#textliste a {
+  color: #8a3b12;
+}
+/* Niedrige Schirme (Handy quer): Fakten weg, damit die Links der Tafel sichtbar bleiben. Alles steht in der Liste. */
+@media (max-height: 500px) {
+  .tafel .fakten {
+    display: none;
+  }
+}

@@ -40,3 +40,8 @@ Dazu bringt das Paket Spielfiguren mit Laufanimation in 4 Richtungen und Wasserk
 ## Nachtrag 2026-12-23: Stadt statt Inseln
 
 Das Grafikpaket entfällt mit der Stadt aus [[projects/portfolio/docs/adr/0007-vorgerenderter-flug-durch-3d-stadt|ADR 0007]]. Bis zur Umsetzung bleibt es auf den Inseln online, samt Namensnennung.
+
+## Nachtrag 2026-12-24: nicht mehr im Einsatz
+
+Mit der Stadt in `src/` sind Insel, Karten und alle Grafiken des Pakets aus dem Repo entfernt. Die Namensnennung in
+der Textliste entfällt damit.

@@ -1,11 +1,13 @@
 ---
 titel: Tiled
-status: aktiv
+status: veraltet
 erstellt: 2026-12-02
 tags: [tools, karte, tilemap]
 ---
 
 # Tiled
+
+Seit 2026-12-24 nicht mehr im Einsatz: Die Insel ist mit der Stadt (ADR 0007) entfernt.
 
 Gehört zu [[Tools Übersicht]]. Plan: [[projects/portfolio/docs/plaene/2026-12-02-insel-begehbar|Plan Insel begehbar]].
 

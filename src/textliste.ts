@@ -93,9 +93,5 @@ ${weitere.map(kompakt).join("\n")}
 <h2>Kontakt</h2>
 ${kontaktHtml()}
 </section>`;
-  const namensnennung = `<footer><p>Grafiken: Ninja Adventure von Pixel-Boy und AAA (CC0), ${link(
-    "https://pixel-boy.itch.io/ninja-adventure-asset-pack",
-    "zum Grafikpaket",
-  )}</p></footer>`;
-  return `${kopf}\n${fallstudien}\n${rest}\n${kontakt}\n${namensnennung}`;
+  return `${kopf}\n${fallstudien}\n${rest}\n${kontakt}`;
 }
