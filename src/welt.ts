@@ -23,7 +23,7 @@ export function projekteAuf(
   insel: InselId,
   alle: readonly Projekt[],
 ): Projekt[] {
-  return alle.filter((p) => p.insel === insel);
+  return alle.filter((p) => p.viertel === insel);
 }
 
 /** Marke hinter dem Namen eines Projekts, das noch in Arbeit ist, sonst leer. */

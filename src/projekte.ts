@@ -1,4 +1,11 @@
-import type { ThemenInsel } from "./welt";
+/** Die Viertel der Stadt, in denen die Projekthäuser stehen. */
+export type Viertel = "spieleabend" | "ki-news" | "sport";
+
+export const VIERTEL_NAME: Record<Viertel, string> = {
+  spieleabend: "Spieleabend",
+  "ki-news": "KI & News",
+  sport: "Sport",
+};
 
 /** Angaben zu einem Projekt. Insel und Textliste lesen beide aus dieser einen Quelle. */
 export type Projekt = {
@@ -14,8 +21,8 @@ export type Projekt = {
   /** Anzeigename für Besucher. Der Repo-Name steht nur klein beim GitHub-Link. */
   name: string;
   hausthema: string;
-  /** Die Themeninsel, auf der das Haus steht. */
-  insel: ThemenInsel;
+  /** Das Viertel der Stadt, in dem das Haus steht. */
+  viertel: Viertel;
   /** Noch nicht fertig: Schild, Wegweiser, Buch und Textliste zeigen „in Arbeit“. */
   inArbeit: boolean;
   /** Ein Satz für das ausgeklappte Schild. */
@@ -35,13 +42,18 @@ export type Projekt = {
   liveHinweis: string;
   /** Gibt es ein Bild unter `public/haus/bilder/<id>.jpg`? */
   bild: boolean;
+  /**
+   * Fun Fact auf dem Banner am Haus (ADR 0009), `null`, solange der Entwickler keinen geliefert hat. `farben` zeigt
+   * Vereinsfarben als Streifen, keine Logos.
+   */
+  funFact: { text: string; farben: string[] } | null;
 };
 
 export const projekte: readonly Projekt[] = [
   {
     id: "quiz-poker",
     name: "Quiz-Poker",
-    insel: "spieleabend",
+    viertel: "spieleabend",
     inArbeit: false,
     hausthema: "Spielsalon",
     kurzinfo:
@@ -67,11 +79,12 @@ export const projekte: readonly Projekt[] = [
     live: "https://quiz-poker.matzee3007.workers.dev",
     liveHinweis: "Beispiel-Quiz ohne Anmeldung",
     bild: true,
+    funFact: { text: "Darts-WM ist bei mir Pflichtprogramm.", farben: [] },
   },
   {
     id: "musik-app",
     name: "Musik-Bingo",
-    insel: "spieleabend",
+    viertel: "spieleabend",
     inArbeit: false,
     hausthema: "Musikhaus",
     kurzinfo:
@@ -98,11 +111,12 @@ export const projekte: readonly Projekt[] = [
     live: "https://musik-bingo.vercel.app",
     liveHinweis: "„Demo starten“ ohne Spotify-Konto",
     bild: true,
+    funFact: null,
   },
   {
     id: "karten-app",
     name: "Sammelkartenspiel",
-    insel: "spieleabend",
+    viertel: "spieleabend",
     inArbeit: true,
     hausthema: "Kartenstube",
     kurzinfo:
@@ -117,11 +131,12 @@ export const projekte: readonly Projekt[] = [
     live: null,
     liveHinweis: "Noch nicht veröffentlicht",
     bild: false,
+    funFact: null,
   },
   {
     id: "launcher",
     name: "Spiele-Launcher",
-    insel: "spieleabend",
+    viertel: "spieleabend",
     inArbeit: true,
     hausthema: "Startrampe",
     kurzinfo:
@@ -136,11 +151,12 @@ export const projekte: readonly Projekt[] = [
     live: null,
     liveHinweis: "Läuft bisher nur auf meinem Mac",
     bild: false,
+    funFact: null,
   },
   {
     id: "sport-fantasy",
     name: "Sport-Fantasy",
-    insel: "sport",
+    viertel: "sport",
     inArbeit: true,
     hausthema: "Stadionkiosk",
     kurzinfo:
@@ -165,11 +181,15 @@ export const projekte: readonly Projekt[] = [
     live: null,
     liveHinweis: "Noch nicht online",
     bild: false,
+    funFact: {
+      text: "Mein Herz schlägt für den FC Arsenal und den FC Bayern München.",
+      farben: ["#cc080a", "#f2f2f2", "#cc080a", "#f2f2f2", "#0d4099"],
+    },
   },
   {
     id: "football-sim-27",
     name: "Football Sim 27",
-    insel: "sport",
+    viertel: "sport",
     inArbeit: true,
     hausthema: "Vereinsheim",
     kurzinfo:
@@ -184,11 +204,15 @@ export const projekte: readonly Projekt[] = [
     live: null,
     liveHinweis: "Noch nicht veröffentlicht, Ziel ist Steam",
     bild: false,
+    funFact: {
+      text: "In der NFL bin ich Fan der Seattle Seahawks.",
+      farben: ["#02122b", "#61bf26", "#80858c"],
+    },
   },
   {
     id: "tages-dashboard",
     name: "Tages-Dashboard",
-    insel: "ki-news",
+    viertel: "ki-news",
     inArbeit: false,
     hausthema: "Nachrichtenzentrum",
     kurzinfo:
@@ -214,11 +238,12 @@ export const projekte: readonly Projekt[] = [
     live: null,
     liveHinweis: "Live-Seite privat (mit Anmeldung)",
     bild: true,
+    funFact: { text: "Sonntags läuft bei mir Formel 1.", farben: [] },
   },
   {
     id: "claude-ecosystem",
     name: "KI-Werkstatt",
-    insel: "ki-news",
+    viertel: "ki-news",
     inArbeit: false,
     hausthema: "Werkstatt",
     kurzinfo:
@@ -241,6 +266,7 @@ export const projekte: readonly Projekt[] = [
     live: null,
     liveHinweis: "Ein öffentlicher Auszug ist in Arbeit",
     bild: false,
+    funFact: null,
   },
 ];
 

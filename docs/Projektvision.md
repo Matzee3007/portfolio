@@ -196,7 +196,8 @@ Varianten, hier steht nur, was zu sehen ist.
   `docs/mocks/2026-12-06-pixelschriften.png`.
 - **Vorzeigeprojekte:** die vier fertigen Projekte in dieser Reihenfolge: `claude-ecosystem` (die Werkstatt),
   `tages-dashboard` (enthält KI im Produkt), `quiz-poker`, `musik-app` (geändert am 2026-12-06). Sie stehen in der Begrüßung und oben in der Textliste. „In Arbeit“ wird dezent und fehlt auf
-  den Wegweisern.
+  den Wegweisern. `claude-ecosystem` bekommt keine Marke „in Arbeit“, obwohl es sich ständig weiterentwickelt: Es ist
+  das erste Vorzeigeprojekt und täglich im Einsatz (entschieden am 2026-12-24).
 - **Anzeigenamen:** Jedes Projekt hat einen vorzeigbaren Namen, der Repo-Name steht nur klein beim GitHub-Link.
   Claude schlägt die Namen vor, der Entwickler prüft sie.
 - **Projekttexte:** je Projekt Problem, Lösung und Was ich gelernt habe. Der Teil zur KI sagt je Projekt etwas
