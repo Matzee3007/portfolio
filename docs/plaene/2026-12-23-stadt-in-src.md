@@ -33,7 +33,11 @@ Dann prüfen:
    Browser nicht springen, Safari spielt dann gar nicht ab.
 3. Was sagen die Nutzungsbedingungen von Cloudflare zum Ausliefern von Videos über Workers?
 
-Ergebnis: _noch offen_
+Ergebnis (2026-12-24): **trägt mit Blob, nicht direkt.** Die Grenze ist 25 MiB je Datei, die Videos haben 21,4 und
+14,6 MiB. Range-Anfragen beantwortet Static Assets mit `200` und der ganzen Datei, Chromium springt deshalb in
+`<video src>` nicht. Ganz per `fetch` geladen und als Blob abgespielt, springen Chromium und WebKit genau. Die
+Bedingungen der Developer Platform erlauben das Hosten. Entscheidung des Entwicklers: Blob im Browser
+([[projects/portfolio/docs/adr/0011-videos-als-blob-laden|ADR 0011]]).
 
 ## Feste Vorgaben
 
@@ -49,6 +53,8 @@ Ergebnis: _noch offen_
   `werkzeuge/abspieler/sim.py`.
 - Gestaltung (Farben, Leiste, Tafeln, Liniennetz, Durchsage, Ladeanzeige) aus dem CSS des Mocks, ohne Mock-Kopf,
   ohne `?mess`, `?shot`, `?tempo`, `?strecke` und `?v`.
+- Videos ganz per `fetch` laden und als Blob abspielen (`URL.createObjectURL`), nicht direkt als `<video src>`
+  (ADR 0011).
 - Videos gehören nicht ins Repo (`.gitignore`: `public/flug/*.mp4`). Sie entstehen mit
   `werkzeuge/abspieler/export_flug.sh`. `npm run deploy` läuft nur auf diesem Rechner.
 - Prüfbefehl vor jedem Commit: `bash checks.sh`.
@@ -76,7 +82,7 @@ Ergebnis: _noch offen_
 
 | Dienst | Timeout | Bei Ausfall | Grenze des Tarifs | Wiederholung | Bedingungen |
 |---|---|---|---|---|---|
-| Cloudflare Workers Static Assets | – | Seite nicht erreichbar | Annahme: 25 MiB je Datei, wird im Versuch geprüft. Darüber scheitert der Upload | Deploy lässt sich gefahrlos wiederholen | fraglich: Ausliefern von Videos, wird im Versuch geprüft |
+| Cloudflare Workers Static Assets | – | Seite nicht erreichbar, bei Abbruch eines Video-Downloads bleibt die Überblendung | 25 MiB je Datei, 20.000 Dateien. Darüber scheitert der Upload. Keine Range-Anfragen (ADR 0011) | Deploy lässt sich gefahrlos wiederholen. Ein abgebrochener Download startet beim nächsten Laden neu | erlaubt: Die Developer Platform darf Inhalte hosten |
 
 ## Dateien
 
@@ -303,11 +309,11 @@ git commit -m "Add overlay matrix and narrow-screen framing"
   - `function bannerHtml(p: Projekt): string` und `function leinwandHtml(): string` (Kontakt-Leinwand mit echten Angaben aus `KONTAKT`)
   - `function leisteHtml(halte: readonly Halt[], projekte: readonly Projekt[]): string` (Name, Kapitel je Viertel, Link „Projektliste“, Liniennetz)
 
-- [ ] **Schritt 0: Entscheidung des Entwicklers einholen**
+- [ ] **Schritt 0: Entscheidung festhalten**
 
-Bekommt `claude-ecosystem` die Marke „in Arbeit“? Heute steht `inArbeit: false`. Empfehlung: nein. Es ist das erste
-Vorzeigeprojekt und täglich im Einsatz, und die Marke würde es schwächer wirken lassen, als es ist. Das Ergebnis
-kommt in `projekte.ts` und in die Projektvision (Abschnitt „Auftritt“, Vorzeigeprojekte).
+Entschieden am 2026-12-24: `claude-ecosystem` bekommt keine Marke „in Arbeit“ (`inArbeit: false` bleibt). Es ist
+das erste Vorzeigeprojekt und täglich im Einsatz. In der Projektvision (Abschnitt „Auftritt“, Vorzeigeprojekte)
+festhalten.
 
 - [ ] **Schritt 1: Fehlschlagende Tests schreiben**
 
@@ -380,11 +386,11 @@ it("hat zwei stumme Videos und die Textliste als Ausweg", () => {
 
 - [ ] **Schritt 3: `abspieler.ts`, `stadt.css`, `main.ts`, `index.html`**
 
-`abspieler.ts` übersetzt die Befehle: `fahren` → `stelle` + `play()` + `requestVideoFrameCallback` → `bild(k)`,
+`abspieler.ts` lädt beide Videos per `fetch` mit Fortschritt und spielt sie als Blob ab (ADR 0011). Es übersetzt die Befehle: `fahren` → `stelle` + `play()` + `requestVideoFrameCallback` → `bild(k)`,
 `anhalten` → `pause()` + genaues Stellen → `angehalten(k)`, `blenden` → Haltbild laden, 350 ms überblenden →
 `geblendet()`. Wie im Mock: ein `IntersectionObserver` auf den Abschnitten `.halt` ruft `ziel(i)` auf, Klicks im
 Liniennetz scrollen zum Abschnitt, `resize` stellt Ausschnitt und Overlay neu. Ladeanzeige, bis beide Videos
-`readyState 4` haben, dann `videosBereit()`. Bei `error` eines Videos bleibt die Überblendung, und die Ladeanzeige
+`readyState 4` haben, dann `videosBereit()`. Schlägt `fetch` fehl oder meldet ein Video `error`, bleibt die Überblendung, und die Ladeanzeige
 sagt „Flug nur als Bilder“. `main.ts` rendert Leiste, Tafeln und Banner, startet `stadtStarten` und hängt die
 Textliste als `<section id="liste">` unter den Flug. Ohne JavaScript (`html:not(.js)`) bleibt nur die Liste sichtbar.
 `index.html` enthält nur noch Grundgerüst und Schriften, das Insel-CSS geht.
@@ -408,7 +414,9 @@ git commit -m "Play the city flight instead of the island"
 - Entfernen: siehe Tabelle „Dateien“
 - Ändern: `package.json`, `package-lock.json` (`npm uninstall phaser`), `src/textliste.ts` und Test
   (Namensnennung des Grafikpakets weg), `CLAUDE.md` (Stack, Repo-Struktur), `docs/Projektvision.md` (Phaser gilt
-  nicht mehr „bis zur Umsetzung“), `docs/adr/0004-grafikpaket-ninja-adventure.md` (Nachtrag: nicht mehr im Einsatz)
+  nicht mehr „bis zur Umsetzung“), `docs/adr/0004-grafikpaket-ninja-adventure.md` (Nachtrag: nicht mehr im Einsatz). In der Projektvision die
+  Parkplatz-Einträge „Laternen, gestreifter Rasen …“, „Am Handy mit der Spielfigur laufen“ und „Gegenstände im
+  Hausinneren“ mit „entfällt mit ADR 0007“ streichen (entschieden am 2026-12-24)
 
 - [ ] **Schritt 1: Fehlschlagender Test**
 
