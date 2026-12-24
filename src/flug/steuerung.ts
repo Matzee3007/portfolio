@@ -19,6 +19,20 @@ export type Befehl =
 const WEIT = 4;
 const FPS = 60;
 
+/**
+ * Sekunde im Video der Richtung, an der Bild `k` (ab 0, im Vorwärts-Video gezählt) steht, auf die Bildmitte gezielt.
+ * Das Rückwärts-Video enthält dieselben `n` Bilder in umgekehrter Folge.
+ */
+export function zeitImVideo(richtung: 1 | -1, k: number, n: number): number {
+  return ((richtung > 0 ? k : n - 1 - k) + 0.5) / FPS;
+}
+
+/** Bild (ab 0, im Vorwärts-Video gezählt), das das Video der Richtung zur Sekunde `t` zeigt. */
+export function bildBeiZeit(richtung: 1 | -1, t: number, n: number): number {
+  const j = Math.floor(t * FPS + 1e-3);
+  return richtung > 0 ? j : n - 1 - j;
+}
+
 type Zustand = "steht" | "faehrt" | "haelt" | "blendet";
 
 /**
