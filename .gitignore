@@ -26,3 +26,6 @@ docs/mocks/*.mp4
 
 # Python-Zwischendateien der Werkzeuge
 __pycache__/
+
+# Videos des Flugs: entstehen mit werkzeuge/abspieler/export_flug.sh (ADR 0011)
+public/flug/*.mp4
