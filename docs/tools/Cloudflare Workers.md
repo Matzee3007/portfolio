@@ -42,12 +42,41 @@ eine eigene Domain dazu.
 2. `npm run deploy`: baut nach `dist/` und lädt nur neue oder geänderte Dateien hoch
 3. Seite von außen prüfen (siehe Befehle)
 
+## Grenzen für die Videos der Stadt
+
+- **Eine Datei darf höchstens 25 MiB groß sein** (Static Assets). Die Videos liegen darunter: `vor.mp4` und
+  `rueck.mp4` je rund 21 MiB, die 1280er-Fassungen je rund 15 MiB. `src/flug/dateien.test.ts` prüft die Grenze.
+- **Keine Range-Anfragen:** Static Assets antwortet auf `Range: bytes=…` mit `200` und der ganzen Datei statt `206`.
+  Chromium kann dann im `<video>` nicht springen. Deshalb lädt der Abspieler die Videos ganz per `fetch` und spielt
+  sie als Blob ab ([[projects/portfolio/docs/adr/0011-videos-als-blob-laden|ADR 0011]]).
+- **Vorschau ohne Livegang:** `npx wrangler versions upload` lädt eine Version mit eigener Adresse
+  `https://<id>-portfolio.matzee3007.workers.dev` hoch. Die Live-Seite ändert sich erst mit `wrangler versions deploy`
+  oder `npm run deploy`.
+
+### Ladezeit der Stadt (gemessen am 2026-12-24)
+
+Vorschau `51cb610f`, Playwright mit Chromium, Netz gedrosselt per CDP auf „Fast 4G“ (Annahme nach der Voreinstellung
+von Chrome: 9 Mbit/s herunter, 1,5 Mbit/s hoch, 165 ms Latenz), Zwischenspeicher des Browsers aus.
+
+| Ansicht | Haltbild da | Starttafel da | Sprung per Überblendung | „Flug bereit“ | übertragen |
+|---|---|---|---|---|---|
+| Handy 390 px (1280er-Videos) | 1,7 s | 1,7 s | 0,7 s | 29,4 s | 29,5 MB |
+| Laptop 1440 px | 1,1 s | 1,1 s | 0,7 s | 41,2 s | 43,1 MB |
+
+Das erste Haltbild steht wie geplant in unter 2 s, und die Seite ist sofort per Überblendung bedienbar. Bis die Fahrt
+als Video läuft, dauert es am Handy aber länger als die 20 s aus dem Plan. Ungedrosselt läuft die Fahrt auf der
+Vorschau vorwärts, rückwärts und beim weiten Sprung.
+
+Messskript (nicht versioniert): Playwright öffnet eine CDP-Sitzung, setzt `Network.emulateNetworkConditions` und
+summiert `encodedDataLength` aus `Network.loadingFinished`.
+
 ## Befehle
 
 ```bash
 npx wrangler whoami                 # Wer ist angemeldet, welche Rechte?
 npx wrangler deployments list       # Bisherige Deploys des Workers
 npm run deploy                      # Bauen und hochladen
+npx wrangler versions upload        # Vorschau-Version mit eigener Adresse, Live-Seite bleibt
 /usr/bin/curl -s -o /dev/null -w '%{http_code}\n' 'https://portfolio.matzee3007.workers.dev/'   # Status, erwartet 200
 ```
 
