@@ -13,7 +13,9 @@ export type Befehl =
   /** Tafel des Halts zeigen, `null` blendet alle aus. */
   | { art: "tafel"; halt: number | null }
   /** Durchsage „Nächster Halt“ gut eine Sekunde vor Ankunft. */
-  | { art: "durchsage"; halt: number };
+  | { art: "durchsage"; halt: number }
+  /** Die laufende Fahrt hat ein neues Ziel: Anzeige „Nächster Halt“ auf diesen Halt stellen. */
+  | { art: "ziel"; halt: number };
 
 /** Ab so vielen Halten Abstand wird übergeblendet statt gefahren (beim Start, während einer Fahrt einer mehr). */
 const WEIT = 4;
@@ -161,7 +163,8 @@ export class Steuerung {
     const hinten = (this.halte[this.zielI].k - this.pos) * f.richtung <= 0;
     if (hinten || this.halteVoraus(this.pos, f.richtung) > WEIT)
       return this.anhalten(this.pos);
-    return [];
+    f.durchsage = false;
+    return [{ art: "ziel", halt: this.zielI }];
   }
 
   private anhalten(k: number): Befehl[] {

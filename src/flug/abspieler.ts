@@ -365,6 +365,7 @@ export function stadtStarten(wurzel: HTMLElement): void {
       else if (b.art === "tempo") aktiv.playbackRate = b.tempo;
       else if (b.art === "anhalten") anhalten(b.k);
       else if (b.art === "blenden") blendeZu(b.halt);
+      else if (b.art === "ziel") fahrtAnzeigen(b.halt);
       else durchsageZeigen(b.halt);
     }
   }

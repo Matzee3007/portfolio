@@ -40,6 +40,19 @@ describe("Steuerung", () => {
     expect(s.hier).toBe(2);
   });
 
+  it("neues Ziel weiter vorn während der Fahrt: meldet das Ziel, Durchsage für den neuen Halt", () => {
+    const s = bereit();
+    s.ziel(1);
+    const vorher = fahre(s, 0, H[1].k - 10);
+    expect(vorher).toContainEqual({ art: "durchsage", halt: 1 });
+    expect(s.ziel(2)).toEqual([{ art: "ziel", halt: 2 }]);
+    const danach = fahre(s, H[1].k - 9, H[2].k - 1);
+    expect(danach).not.toContainEqual(
+      expect.objectContaining({ art: "anhalten", k: H[1].k }),
+    );
+    expect(danach).toContainEqual({ art: "durchsage", halt: 2 });
+  });
+
   it("Ziel am aktuellen Halt zeigt nur die Tafel", () => {
     expect(bereit().ziel(0)).toEqual([{ art: "tafel", halt: 0 }]);
   });
