@@ -120,7 +120,7 @@ Bedingungen der Developer Platform erlauben das Hosten. Entscheidung des Entwick
   - `const FLUG: { n: number; vm: number; halte: Halt[]; fokus: number[]; flaechen: Record<string, Flaeche> }`
   - Videos `public/flug/{vor,rueck,vor-1280,rueck-1280}.mp4`, Haltbilder `public/flug/halt/<id>.webp`
 
-- [ ] **Schritt 1: Fehlschlagende Tests schreiben**
+- [x] **Schritt 1: Fehlschlagende Tests schreiben**
 
 ```ts
 it("hält am Tor, an allen Projekten in Flugreihenfolge, am Kontakt und an der Totale", () => {
@@ -146,11 +146,11 @@ it("hat eine Fläche je Projekt und die Kontakt-Leinwand", () => {
 it("keine Datei in public/flug über 25 MiB", () => { /* fs.statSync je Datei, Ordner darf fehlen */ });
 ```
 
-- [ ] **Schritt 2: Tests laufen lassen, sie müssen fehlschlagen**
+- [x] **Schritt 2: Tests laufen lassen, sie müssen fehlschlagen**
 
 `npx vitest run src/flug/daten.test.ts`, erwartet: FAIL, weil `./daten` fehlt.
 
-- [ ] **Schritt 3: `export_flug.py`, `export_flug.sh` und `daten.ts`**
+- [x] **Schritt 3: `export_flug.py`, `export_flug.sh` und `daten.ts`**
 
 `export_flug.py` übernimmt die Berechnung von `halte` (`k = (frame - 1) · vm`), `fokus` und `flaechen`
 (Fenster 200 Bilder, Kontakt 260) aus `build_b6.py`. Die Grenze des Versuchs geht in den Test ein.
@@ -158,18 +158,22 @@ it("keine Datei in public/flug über 25 MiB", () => { /* fs.statSync je Datei, O
 kopiert die Haltbilder aus `docs/mocks/2026-12-21-flug-b6/` unter dem Namen des Halts (`f_0029.webp` →
 `halt/quiz-poker.webp`, Zuordnung über `frame` in `fahrt.json`).
 
-- [ ] **Schritt 4: Export laufen lassen, Tests müssen bestehen**
+- [x] **Schritt 4: Export laufen lassen, Tests müssen bestehen**
 
 `zsh werkzeuge/abspieler/export_flug.sh && npx vitest run src/flug/daten.test.ts`, erwartet: PASS, vier Videos und
 11 Haltbilder in `public/flug/`.
 
-- [ ] **Schritt 5: Prüfen und committen**
+- [x] **Schritt 5: Prüfen und committen**
 
 ```bash
 bash checks.sh
 git add .gitignore werkzeuge/abspieler/export_flug.* src/flug/flug.json src/flug/daten.ts src/flug/daten.test.ts public/flug/halt
 git commit -m "Export flight data for the city"
 ```
+
+Erledigt am 2026-12-24. `flug.json` hat 88 KB (gzip 34 KB). Beobachtung für Aufgabe 2: Die Rückwärts-Videos
+haben 1995 statt 1993 Bilder (wie im Mock, ffmpeg `concat`). Die Umrechnung `k ↔ Zeit` im Rückwärts-Video mit
+einem Test am letzten Halt absichern.
 
 ### Aufgabe 2: Fahrtsteuerung mit Tempo
 
