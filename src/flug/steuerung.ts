@@ -67,6 +67,11 @@ export class Steuerung {
     return this.hierI;
   }
 
+  /** Halt, zu dem die Fahrt gerade geht oder an dem sie steht. */
+  get zielHalt(): number {
+    return this.zielI;
+  }
+
   /** Beide Videos sind geladen: Ab jetzt wird gefahren statt nur übergeblendet. */
   videosBereit(): void {
     this.bereit = true;

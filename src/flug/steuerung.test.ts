@@ -29,6 +29,7 @@ describe("Steuerung", () => {
       k: H[1].k,
     });
     expect(s.ziel(2)).toEqual([]);
+    expect(s.zielHalt).toBe(2);
     const b = s.angehalten(H[1].k);
     expect(b).not.toContainEqual({ art: "tafel", halt: 2 });
     expect(b).toContainEqual(
