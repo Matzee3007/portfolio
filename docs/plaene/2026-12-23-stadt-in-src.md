@@ -450,7 +450,7 @@ dass die Konfiguration Dateien ohne Endung importiert (künftiger Standard `conf
   Parkplatz-Einträge „Laternen, gestreifter Rasen …“, „Am Handy mit der Spielfigur laufen“ und „Gegenstände im
   Hausinneren“ mit „entfällt mit ADR 0007“ streichen (entschieden am 2026-12-24)
 
-- [ ] **Schritt 1: Fehlschlagender Test**
+- [x] **Schritt 1: Fehlschlagender Test**
 
 ```ts
 it("Textliste nennt kein Grafikpaket mehr", () => {
@@ -458,24 +458,31 @@ it("Textliste nennt kein Grafikpaket mehr", () => {
 });
 ```
 
-- [ ] **Schritt 2: Test laufen lassen, er muss fehlschlagen**
+- [x] **Schritt 2: Test laufen lassen, er muss fehlschlagen**
 
 `npx vitest run src/textliste.test.ts`, erwartet: FAIL.
 
-- [ ] **Schritt 3: Entfernen und Namensnennung streichen**
+- [x] **Schritt 3: Entfernen und Namensnennung streichen**
 
 `git rm` der Dateien aus der Tabelle, `npm uninstall phaser`.
 
-- [ ] **Schritt 4: Prüfen**
+- [x] **Schritt 4: Prüfen**
 
 `bash checks.sh` grün. `grep -rn 'phaser\|Phaser' src index.html package.json` findet nichts.
 
-- [ ] **Schritt 5: Committen**
+- [x] **Schritt 5: Committen**
 
 ```bash
 git add -A src public package.json package-lock.json CLAUDE.md docs/Projektvision.md docs/adr/0004-grafikpaket-ninja-adventure.md
 git commit -m "Remove Phaser island and tile assets"
 ```
+
+Erledigt am 2026-12-24. Abweichungen: Der alte Test „nennt das Grafikpaket mit Link“ ist durch den neuen ersetzt, der
+Reihenfolge-Test prüft nur noch den Kontakt am Ende. Die unbenutzte Regel `#textliste footer` ist mit entfernt.
+Zusätzlich angepasst, weil sie Insel, Phaser oder Jersey als aktuell führten: `README.md`, `docs/Grafiken und
+Lizenzen.md` (Geist und Geist Mono ergänzt), `docs/tools/Tools Übersicht.md` (Phaser und Tiled unter „Nicht mehr im
+Einsatz“), `docs/tools/Tiled.md` (`status: veraltet`), `public/schriften/OFL.txt` (Abschnitt Jersey 10 weg). Schon
+vorher unbenutzt und deshalb nur erwähnt: das Feld `hausthema` in `src/projekte.ts`.
 
 ### Aufgabe 7: Ladezeit messen
 
