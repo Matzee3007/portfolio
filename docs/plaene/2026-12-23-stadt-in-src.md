@@ -266,7 +266,7 @@ mit enthält und ein Ziel währenddessen wie in `faehrt` behandelt wird. Neu sin
   - `type Bildlage = { versatzX: number; versatzY: number; massstab: number }`
   - `function bildlage(schirmB: number, schirmH: number, fokus: readonly number[], vm: number, k: number): { objectPosition: string; lage: Bildlage }`
 
-- [ ] **Schritt 1: Fehlschlagende Tests schreiben**
+- [x] **Schritt 1: Fehlschlagende Tests schreiben**
 
 ```ts
 it("Rechteck auf sich selbst ergibt die Einheitsmatrix", () => {
@@ -283,25 +283,31 @@ it("Handy 390 × 844: Fokus des Halts liegt in der Bildschirmmitte", () => {
 });
 ```
 
-- [ ] **Schritt 2: Tests laufen lassen, sie müssen fehlschlagen**
+- [x] **Schritt 2: Tests laufen lassen, sie müssen fehlschlagen**
 
 `npx vitest run src/flug/overlay.test.ts src/flug/ausschnitt.test.ts`, erwartet: FAIL, weil die Module fehlen.
 
-- [ ] **Schritt 3: `quadMatrix`, `flaecheZeigen`, `bildlage`**
+- [x] **Schritt 3: `quadMatrix`, `flaecheZeigen`, `bildlage`**
 
 Rechnung wie `quadMatrix`, `ueberZeige` und `setzePos` im Mock. Deckkraft `clamp(1 - (|k - halt| - 0,35·w) / (0,6·w), 0, 1)`.
 
-- [ ] **Schritt 4: Tests laufen lassen, sie müssen bestehen**
+- [x] **Schritt 4: Tests laufen lassen, sie müssen bestehen**
 
 `npx vitest run src/flug/`, erwartet: PASS.
 
-- [ ] **Schritt 5: Prüfen und committen**
+- [x] **Schritt 5: Prüfen und committen**
 
 ```bash
 bash checks.sh
 git add src/flug/overlay.* src/flug/ausschnitt.*
 git commit -m "Add overlay matrix and narrow-screen framing"
 ```
+
+Erledigt am 2026-12-24. Abweichungen: `flaecheZeigen(f, k, groesse, bild)` braucht zusätzlich die Größe des
+HTML-Elements (`{ w, h }`) für die Matrix. `Bildlage` steht in `overlay.ts`, `ausschnitt.ts` nutzt sie. `quadMatrix`
+rundet auf 9 statt 6 Stellen (wie im Mock), weil die Perspektivwerte sonst eine Ecke 0,08 px verschieben. Der
+Prozentwert des Ausschnitts hat 2 statt 1 Nachkommastelle, damit das Haus am Handy auf 0,5 px genau in der Mitte
+steht. Neu: Test `geht nicht über den Bildrand hinaus`, weil kein Halt des Flugs am Rand liegt.
 
 ### Aufgabe 4: Projektdaten und HTML der Stadt
 
