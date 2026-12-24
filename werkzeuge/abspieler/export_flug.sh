@@ -21,12 +21,16 @@ echo "Haltbilder: $(ls $Z/halt | wc -l | tr -d ' ')"
 
 N=$(ls $F | grep -c '^f_.*png$')
 X=(-c:v libx264 -profile:v high -crf 20 -preset slow -g 60 -keyint_min 60 -sc_threshold 0 -pix_fmt yuv420p -movflags +faststart -an)
-L=$F/_rueck.txt; : > $L
-for i in $(seq $N -1 1); do printf "file 'f_%05d.png'\nduration 0.0166667\n" $i >> $L; done
+# Rueckwaerts: Bildfolge per Symlink umgekehrt nummerieren. Der fruehere Weg ueber concat mit gerundeten Dauern
+# ergab 1995 statt 1993 Bilder (zwei doppelte am Anfang), das Video lag dann 2 Bilder neben der Rechnung.
+R=$F/_rueck; rm -rf $R; mkdir $R
+for i in $(seq 1 $N); do ln -s $F/f_$(printf '%05d' $((N + 1 - i))).png $R/f_$(printf '%05d' $i).png; done
 ffmpeg -y -loglevel error -framerate 60 -i $F/f_%05d.png $X $Z/vor.mp4
 ffmpeg -y -loglevel error -framerate 60 -i $F/f_%05d.png -vf scale=1280:720:flags=lanczos $X $Z/vor-1280.mp4
-ffmpeg -y -loglevel error -f concat -safe 0 -i $L -r 60 -fps_mode cfr $X $Z/rueck.mp4
-ffmpeg -y -loglevel error -f concat -safe 0 -i $L -r 60 -fps_mode cfr -vf scale=1280:720:flags=lanczos $X $Z/rueck-1280.mp4
+ffmpeg -y -loglevel error -framerate 60 -i $R/f_%05d.png $X $Z/rueck.mp4
+ffmpeg -y -loglevel error -framerate 60 -i $R/f_%05d.png -vf scale=1280:720:flags=lanczos $X $Z/rueck-1280.mp4
 for v in vor vor-1280 rueck rueck-1280; do
-  echo "$v: $(ffprobe -v error -count_frames -select_streams v -show_entries stream=nb_read_frames -of csv=p=0 $Z/$v.mp4) Bilder, $(du -h $Z/$v.mp4 | cut -f1)"
+  B=$(ffprobe -v error -count_frames -select_streams v -show_entries stream=nb_read_frames -of csv=p=0 $Z/$v.mp4)
+  echo "$v: $B Bilder, $(du -h $Z/$v.mp4 | cut -f1)"
+  [ "$B" -eq "$N" ] || { echo "FEHLER: $v hat $B statt $N Bilder"; exit 1; }
 done
