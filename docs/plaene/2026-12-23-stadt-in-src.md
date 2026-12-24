@@ -556,3 +556,18 @@ Nachtrag nach dem `plan-pruefer` (2026-12-24):
 - Prüf-Schwerpunkt 3 (Laden schlägt fehl): Sichtprüfung statt Test, weil Vitest ohne DOM läuft. Playwright mit
   404 für alle `*.mp4`: Text „Flug nur als Bilder“, Tafeln von Quiz-Poker, Kontakt und Musik-Bingo erscheinen per
   Überblendung, keine Fehler auf der Seite.
+
+Nachtrag nach `/code-review low 32` (2026-12-24), alle fünf Funde behoben:
+- `play()` abgelehnt (iPhone im Stromsparmodus): `Steuerung.videosAus()` schaltet auf Überblendung (Test), der
+  Abspieler fängt `NotAllowedError` ab.
+- Ohne `requestVideoFrameCallback` (ältere Firefox, Safari): Videos werden nicht geladen, nur Überblendung.
+- Gleichzeitigkeit beim Laden: Die Steuerung fährt erst, wenn das Video am aktuellen Bild steht, und `fahren` macht
+  das Video selbst sichtbar.
+- Handy quer: `min-height: 520px` der Bühne entfernt, unter 500 px Höhe ist der Stack der Tafeln ausgeblendet, damit
+  die Links sichtbar bleiben.
+- Neues Ziel weiter vorn während der Fahrt: Befehl `ziel` stellt „Nächster Halt“ um, die Durchsage kommt für den neuen
+  Halt (Test).
+Dabei gefunden: Die Seite sprang beim Laden am Laptop zur Liste (auch live), weil `#liste` beim ersten Aufbau der
+einzige Einrastpunkt war. Das Einrasten gilt jetzt erst mit der Klasse `rastet`, die der Abspieler nach dem Einsetzen
+der Halte setzt (Test). Die Funde 1, 2, 3 und 5 sind per Playwright nachgestellt (abgelehntes `play()`, fehlende
+Funktion, Scrollen genau bei „Flug bereit“, 844 × 390 und 667 × 375).
