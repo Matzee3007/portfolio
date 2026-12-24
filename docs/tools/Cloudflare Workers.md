@@ -45,7 +45,7 @@ eine eigene Domain dazu.
 ## Grenzen für die Videos der Stadt
 
 - **Eine Datei darf höchstens 25 MiB groß sein** (Static Assets). Die Videos liegen darunter: `vor.mp4` und
-  `rueck.mp4` je rund 21 MiB, die 1280er-Fassungen je rund 15 MiB. `src/flug/dateien.test.ts` prüft die Grenze.
+  `rueck.mp4` je rund 21 MiB, die 1280er-Fassungen je rund 10 MiB. `src/flug/dateien.test.ts` prüft die Grenze.
 - **Keine Range-Anfragen:** Static Assets antwortet auf `Range: bytes=…` mit `200` und der ganzen Datei statt `206`.
   Chromium kann dann im `<video>` nicht springen. Deshalb lädt der Abspieler die Videos ganz per `fetch` und spielt
   sie als Blob ab ([[projects/portfolio/docs/adr/0011-videos-als-blob-laden|ADR 0011]]).
@@ -62,9 +62,12 @@ von Chrome: 9 Mbit/s herunter, 1,5 Mbit/s hoch, 165 ms Latenz), Zwischenspeicher
 |---|---|---|---|---|---|
 | Handy 390 px (1280er-Videos) | 1,7 s | 1,7 s | 0,7 s | 29,4 s | 29,5 MB |
 | Laptop 1440 px | 1,1 s | 1,1 s | 0,7 s | 41,2 s | 43,1 MB |
+| Handy 390 px, 1280er mit `-crf 24` (Vorschau `f1944cef`) | 1,3 s | 1,3 s | 0,6 s | 18,6 s | 18,5 MB |
 
 Das erste Haltbild steht wie geplant in unter 2 s, und die Seite ist sofort per Überblendung bedienbar. Bis die Fahrt
-als Video läuft, dauert es am Handy aber länger als die 20 s aus dem Plan. Ungedrosselt läuft die Fahrt auf der
+als Video lief, dauerte es am Handy zuerst 29 s, länger als die 20 s aus dem Plan. Deshalb kodiert
+`werkzeuge/abspieler/export_flug.sh` die 1280er-Videos seit 2026-12-24 mit `-crf 24` statt 20 (vom Entwickler gewählt,
+im Standbild kaum ein Unterschied). Danach 18,6 s. Ungedrosselt läuft die Fahrt auf der
 Vorschau vorwärts, rückwärts und beim weiten Sprung.
 
 Messskript (nicht versioniert): Playwright öffnet eine CDP-Sitzung, setzt `Network.emulateNetworkConditions` und

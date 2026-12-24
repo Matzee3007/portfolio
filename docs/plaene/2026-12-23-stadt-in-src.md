@@ -492,18 +492,18 @@ vorher unbenutzt und deshalb nur erwähnt: das Feld `hausthema` in `src/projekte
 **Schnittstellen:**
 - Nutzt: Build aus Aufgabe 6
 
-- [ ] **Schritt 1: Vorschau hochladen**
+- [x] **Schritt 1: Vorschau hochladen**
 
 `npm run build && npx wrangler versions upload`, erwartet: eine Vorschau-Adresse, die Live-Seite bleibt
 unverändert.
 
-- [ ] **Schritt 2: Messen**
+- [x] **Schritt 2: Messen**
 
 In Chrome mit Netzwerk-Drosselung „Fast 4G“, Breite 390 und 1440: Zeit bis zum ersten Haltbild, Zeit bis „Flug
 bereit“, übertragene MB. Erwartet: Das erste Haltbild steht in unter 2 s, die Seite ist sofort per Überblendung
 bedienbar.
 
-- [ ] **Schritt 3: Festhalten und committen**
+- [x] **Schritt 3: Festhalten und committen**
 
 Messwerte in die Tool-Notiz. Dauert „Flug bereit“ am Handy länger als 20 s, dem Entwickler vorschlagen, das
 1280er-Video mit höherem `-crf` zu verkleinern, und nichts ohne seine Wahl ändern.
@@ -512,6 +512,11 @@ Messwerte in die Tool-Notiz. Dauert „Flug bereit“ am Handy länger als 20 s,
 git add "docs/tools/Cloudflare Workers.md"
 git commit -m "Document video limits and load time"
 ```
+
+Erledigt am 2026-12-24. Gemessen mit Playwright und Drosselung per CDP statt in Chrome von Hand, Werte in
+`docs/tools/Cloudflare Workers.md`. Das Haltbild stand in 1,1 bis 1,7 s. „Flug bereit“ dauerte am Handy 29 s, deshalb
+hat der Entwickler `-crf 24` für die 1280er-Videos gewählt (Ausschnitt mit 20, 23, 24 und 26 verglichen). Danach am
+Handy 18,6 s. Am Laptop bleiben es 41 s mit `-crf 20`, bedienbar per Überblendung ab 1,1 s.
 
 ### Aufgabe 8: Abnahme und Livegang
 
