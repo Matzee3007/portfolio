@@ -91,6 +91,7 @@ export function stadtStarten(wurzel: HTMLElement): void {
   ).join("");
   for (const el of [fahrtEl, halteEl])
     el.style.setProperty("--n", String(H.length));
+  document.documentElement.classList.add("rastet");
 
   const tafeln = [...spalte.querySelectorAll<HTMLElement>("[data-stop]")];
   const halte = [...halteEl.querySelectorAll<HTMLElement>(".halt")];
@@ -275,6 +276,9 @@ export function stadtStarten(wurzel: HTMLElement): void {
     stelle(v, b.ab, () => {
       if (nr !== fahrtNr) return;
       oben(v);
+      // Nach einer Überblendung ohne Videos (Laden lief noch) das Video sichtbar machen
+      buehne.classList.add("bereit");
+      blende.classList.remove("an");
       v.k = null;
       v.playbackRate = b.tempo;
       const schritt: VideoFrameRequestCallback = (_jetzt, meta) => {
@@ -285,7 +289,15 @@ export function stadtStarten(wurzel: HTMLElement): void {
         if (nr === fahrtNr) v.requestVideoFrameCallback(schritt);
       };
       v.requestVideoFrameCallback(schritt);
-      void v.play();
+      // Lehnt der Browser das Abspielen ab (z. B. iPhone im Stromsparmodus), bleibt es bei Überblendungen
+      v.play().catch((e: unknown) => {
+        if (nr !== fahrtNr) return;
+        if (e instanceof DOMException && e.name === "AbortError") return;
+        ++fahrtNr;
+        bereit = false;
+        v.pause();
+        ausfuehren(steuerung.videosAus());
+      });
     });
   }
 
@@ -407,7 +419,11 @@ export function stadtStarten(wurzel: HTMLElement): void {
   ausfuehren(steuerung.ziel(0));
 
   // ---------- Videos laden ----------
-  if (reduziert) {
+  // Ohne requestVideoFrameCallback (Firefox vor 132, Safari vor 15.4) lässt sich das Videobild nicht verfolgen
+  if (
+    reduziert ||
+    !("requestVideoFrameCallback" in HTMLVideoElement.prototype)
+  ) {
     laden.hidden = true;
     return;
   }
@@ -432,17 +448,27 @@ export function stadtStarten(wurzel: HTMLElement): void {
     ),
   ).then(
     () => {
-      bereit = true;
-      steuerung.videosBereit();
       ladenText.textContent = "Flug bereit";
       ladenBalken.style.width = "100%";
       setTimeout(() => laden.classList.add("weg"), 600);
-      if (steuerung.hier === null) return; // eine laufende Überblendung übernimmt
+      // Erst fahren, wenn das Video am aktuellen Bild steht. Kommt in der Zwischenzeit eine Überblendung, übernimmt sie.
+      const nr = fahrtNr;
+      const fertig = () => {
+        bereit = true;
+        steuerung.videosBereit();
+      };
+      if (steuerung.hier === null) {
+        fertig();
+        return;
+      }
       stelle(vor, posK, () => {
-        buehne.classList.add("bereit");
-        oben(vor);
-        stelle(rueck, posK);
-        blende.classList.remove("an");
+        if (nr === fahrtNr) {
+          buehne.classList.add("bereit");
+          oben(vor);
+          stelle(rueck, posK);
+          blende.classList.remove("an");
+        }
+        fertig();
       });
     },
     () => {

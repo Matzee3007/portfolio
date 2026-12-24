@@ -53,6 +53,18 @@ describe("Steuerung", () => {
     expect(danach).toContainEqual({ art: "durchsage", halt: 2 });
   });
 
+  it("Videos lassen sich nicht abspielen: laufende Fahrt blendet zum Ziel, danach nur noch Überblendung", () => {
+    const s = bereit();
+    s.ziel(2);
+    fahre(s, 0, 100);
+    expect(s.videosAus()).toEqual([
+      { art: "tafel", halt: null },
+      { art: "blenden", halt: 2 },
+    ]);
+    expect(s.geblendet()).toEqual([{ art: "tafel", halt: 2 }]);
+    expect(s.ziel(3)).toContainEqual({ art: "blenden", halt: 3 });
+  });
+
   it("Ziel am aktuellen Halt zeigt nur die Tafel", () => {
     expect(bereit().ziel(0)).toEqual([{ art: "tafel", halt: 0 }]);
   });

@@ -53,3 +53,12 @@ describe("Liniennetz", () => {
     expect(css).toMatch(/\.linie li\s*\{[^}]*pointer-events:\s*auto/);
   });
 });
+
+describe("Einrasten", () => {
+  it("beginnt erst, wenn die Halte eingesetzt sind, sonst rastet die Seite beim Laden an der Liste ein", () => {
+    expect(css).not.toMatch(/html\.js\s*\{[^}]*scroll-snap-type/);
+    expect(css).toMatch(
+      /html\.rastet\s*\{[^}]*scroll-snap-type:\s*y mandatory/,
+    );
+  });
+});

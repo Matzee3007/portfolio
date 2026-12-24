@@ -79,6 +79,14 @@ export class Steuerung {
     this.bereit = true;
   }
 
+  /** Der Browser spielt die Videos nicht ab: ab jetzt nur Überblendung, eine laufende Fahrt blendet zum Ziel. */
+  videosAus(): Befehl[] {
+    this.bereit = false;
+    if (this.zustand !== "faehrt") return [];
+    this.fahrt = null;
+    return this.blende(this.zielI);
+  }
+
   /** Neues Ziel aus Scrollen, Tasten oder Liniennetz. */
   ziel(i: number): Befehl[] {
     if (i === this.zielI && this.zustand !== "steht") return [];

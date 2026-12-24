@@ -64,7 +64,6 @@ a {
   top: 0;
   height: 100vh;
   height: 100svh;
-  min-height: 520px;
   overflow: hidden;
   background: #1c252c url(/flug/halt/intro.webp) center/cover no-repeat;
 }
@@ -865,7 +864,9 @@ a {
 }
 
 /* Ein Abschnitt je Halt, Einrasten mit scroll-snap */
-html.js {
+/* Einrasten erst, wenn der Abspieler die Halte eingesetzt hat: Sonst ist #liste der einzige Einrastpunkt, und die
+   Seite springt beim Laden dorthin. */
+html.rastet {
   scroll-snap-type: y mandatory;
 }
 body {
@@ -1281,4 +1282,10 @@ html:not(.js) .halte {
 }
 #textliste a {
   color: #8a3b12;
+}
+/* Niedrige Schirme (Handy quer): Fakten weg, damit die Links der Tafel sichtbar bleiben. Alles steht in der Liste. */
+@media (max-height: 500px) {
+  .tafel .fakten {
+    display: none;
+  }
 }
