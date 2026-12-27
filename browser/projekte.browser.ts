@@ -1,4 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
+import { projekte } from "../src/projekte";
 
 const fenster = (page: Page, name: string) =>
   page.getByRole("dialog", { name });
@@ -69,4 +70,17 @@ test("Reiter wechseln mit Klick und Pfeiltasten", async ({ page }) => {
   await page.keyboard.press("ArrowLeft");
   await expect(reiter("Lernweg")).toBeFocused();
   await expect(f.getByRole("tabpanel", { name: "Lernweg" })).toBeVisible();
+});
+
+test("jedes Projekt liegt auf dem Desktop und öffnet mit einem Klick", async ({
+  page,
+}) => {
+  if (!amHandy(page)) await page.keyboard.press("Escape"); // „Willkommen“ schließen
+  for (const p of projekte) {
+    await page.locator(`#symbole [data-id="${p.id}"]`).click();
+    const f = fenster(page, p.name);
+    await expect(f.getByRole("tab", { name: "Überblick" })).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(f).toHaveCount(0);
+  }
 });

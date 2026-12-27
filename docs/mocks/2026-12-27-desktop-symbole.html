@@ -1,0 +1,376 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mock: Symbole auf dem Desktop</title>
+<style>
+@font-face{font-family:Geist;src:url("../../public/schriften/geist.woff2") format("woff2");font-weight:100 900}
+*{box-sizing:border-box}
+:root{color-scheme:dark;--ink:#e8edef;--mut:#adbabf;--blatt:#242d32;--neben:#2b353b;--linie:rgba(225,240,248,.1);--rahmen:rgba(225,240,248,.22);--akz:#62b9c7;--akz-t:#08191d;--fokus:#7ccbd7;--leiste:rgba(27,36,41,.93);--hebe:rgba(225,242,250,.08);--tief-1:0 2px 5px rgba(0,0,0,.3),0 12px 30px rgba(0,0,0,.4);--tief-2:0 2px 6px rgba(0,0,0,.34),0 18px 40px rgba(0,0,0,.4),0 44px 90px rgba(0,0,0,.42);--licht:inset 0 1px 0 rgba(255,255,255,.11)}
+body{margin:0;background:#151c20;color:var(--ink);font:15px/1.5 Geist,sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,h3,p{margin:0}
+button{padding:0;border:0;background:none;color:inherit;font:inherit;cursor:pointer}
+svg{display:block}
+:focus-visible{outline:2px solid var(--fokus);outline-offset:2px}
+
+/* Leiste des Mocks, gehört nicht zum Desktop */
+.wahl{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:18px;height:56px;padding:0 16px;background:#151c20;border-bottom:1px solid var(--rahmen)}
+.wahl div{display:flex;gap:2px;padding:3px;border-radius:9px;background:var(--neben)}
+.wahl button{min-height:36px;padding:0 14px;border-radius:7px;font-weight:550;white-space:nowrap}
+.wahl button:hover{background:var(--hebe)}
+.wahl button[aria-pressed=true]{background:var(--akz);color:var(--akz-t)}
+.wahl p{color:var(--mut);font-size:14px;line-height:1.35}
+
+/* PC */
+.pc{position:relative;width:100%;max-width:1280px;height:720px;margin:0 auto;overflow:hidden;background:#2b3a40 url("../../public/desktop/bergkette.jpg") 50%/cover}
+.pc::before{content:"";position:absolute;inset:0 0 0 auto;width:460px;background:linear-gradient(to left,rgba(9,24,31,.66),rgba(9,24,31,.54) 45%,transparent)}
+.menuezeile{position:absolute;inset:0 0 auto;z-index:3;display:flex;align-items:center;gap:20px;height:28px;padding:0 18px;border-bottom:1px solid var(--linie);background:var(--leiste);font-size:13px}
+.menuezeile svg{width:21px;height:13px}
+.menuezeile b{font-weight:620}
+.menuezeile .r{margin-left:auto}
+.symbol{display:flex;flex-direction:column;align-items:center;gap:5px;font-size:13px;line-height:1.25;font-weight:500;text-align:center;color:var(--ink);border-radius:12px;text-shadow:0 1px 2px rgba(2,14,20,.85),0 0 9px rgba(2,14,20,.65)}
+.symbol .b{width:58px;height:58px;transition:transform .2s cubic-bezier(.16,1,.3,1)}
+.b svg{width:100%;height:100%;overflow:visible}
+.pc .symbol{position:absolute;width:120px;height:92px;padding-top:7px}
+.pc .symbol:is(:hover,:focus-visible){background:rgba(228,242,248,.17);box-shadow:inset 0 0 0 1px rgba(228,242,248,.26)}
+.pc .symbol:is(:hover,:focus-visible) .b{transform:translateY(-2px) scale(1.05)}
+.symbol:active .b{transform:scale(.95)!important}
+.symbol:focus-visible{outline-offset:-1px}
+.dock{position:absolute;z-index:4;left:50%;bottom:10px;transform:translateX(-50%);display:flex;align-items:center;gap:4px;padding:5px 7px 7px;border-radius:16px;background:var(--leiste);border:1px solid var(--rahmen);box-shadow:var(--licht),var(--tief-1)}
+.dock button{position:relative;width:46px;height:46px;padding:2px;border-radius:12px}
+.dock svg{width:42px;height:42px;overflow:visible;transition:transform .15s ease-out}
+.dock button:is(:hover,:focus-visible) svg{transform:translateY(-3px)}
+.dock i{width:1px;height:32px;margin:0 5px;background:var(--rahmen)}
+.dock .an::after{content:"";position:absolute;left:50%;bottom:-4px;width:12px;height:4px;margin-left:-6px;border-radius:2px;background:var(--akz)}
+.dock span{position:absolute;left:50%;bottom:calc(100% + 13px);transform:translateX(-50%);padding:4px 10px 5px;border-radius:7px;font-size:13px;font-weight:500;white-space:nowrap;background:var(--blatt);border:1px solid var(--rahmen);visibility:hidden}
+.dock button:is(:hover,:focus-visible) span{visibility:visible}
+
+/* Fenster, nur angedeutet */
+.fenster{position:absolute;z-index:2;background:var(--blatt)}
+.fenster:focus{outline:0}
+.pc .fenster{left:96px;top:74px;width:760px;height:530px;display:flex;flex-direction:column;border-radius:11px;box-shadow:0 0 0 1px var(--rahmen),var(--tief-2)}
+.titel{flex:none;display:flex;align-items:center;gap:9px;height:42px;padding:0 7px 0 14px;border-bottom:1px solid var(--linie);font-size:13.5px;font-weight:580}
+.titel svg{width:20px;height:20px}
+.titel button{margin-left:auto;width:32px;height:28px;display:grid;place-items:center;border-radius:6px;color:var(--mut)}
+.titel button:hover{background:var(--hebe);color:var(--ink)}
+.titel button svg{width:13px;height:13px;stroke:currentColor;stroke-width:1.4;fill:none}
+.inhalt{flex:1;padding:28px 32px;overflow:auto}
+.kopf{display:flex;align-items:center;gap:18px}
+.kopf>svg{flex:none;width:72px;height:72px;overflow:visible}
+.kopf h3{font-size:25px;line-height:1.2;font-weight:640;letter-spacing:-.02em}
+.kopf p{margin-top:4px;color:var(--mut)}
+.inhalt>p{max-width:62ch;margin-top:22px;font-size:16px}
+.inhalt>p+p{margin-top:12px;color:var(--mut);font-size:14.5px}
+.liste{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:2px 16px;margin-top:22px}
+.liste button{display:flex;align-items:center;gap:13px;padding:8px;border-radius:9px;text-align:left;font-weight:560}
+.liste button:hover{background:var(--hebe)}
+.liste svg{flex:none;width:40px;height:40px;overflow:visible}
+
+/* Handy und Größenprobe */
+.unten{display:grid;grid-template-columns:390px minmax(0,1fr);gap:48px;max-width:1280px;margin:0 auto;padding:40px 32px 56px}
+.handy{position:relative;width:390px;max-width:100%;height:844px;overflow:hidden;border-radius:34px;box-shadow:0 0 0 1px var(--rahmen),0 0 0 8px #0c1113;background:linear-gradient(rgba(6,18,23,.5),rgba(6,18,23,.5)),url("../../public/desktop/bergkette-hoch.jpg") 50%/cover}
+.hk{padding:34px 24px 0;text-shadow:0 1px 2px rgba(2,14,20,.75),0 0 9px rgba(2,14,20,.55)}
+.hk h2{font-size:27px;line-height:1.15;font-weight:640;letter-spacing:-.022em}
+.hk p{margin-top:4px;font-size:15.5px}
+.vorn{display:flex;align-items:center;gap:13px;width:calc(100% - 32px);margin:18px 16px 4px;padding:12px;border-radius:18px;background:var(--leiste);border:1px solid var(--rahmen);text-align:left;font-size:14px;line-height:1.4}
+.vorn img{flex:none;width:124px;border-radius:8px}
+.vorn b{display:block;font-size:16px}
+.raster{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 0;padding:18px 10px 0}
+.handy .symbol{min-width:0;min-height:88px;padding:2px 0;hyphens:manual}
+.hl{position:absolute;left:12px;right:12px;bottom:12px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:12px 6px 9px;border:1px solid var(--rahmen);border-radius:24px;background:var(--leiste);box-shadow:var(--licht),var(--tief-1)}
+.hl .symbol{min-height:0;text-shadow:none}
+.hl .b{width:54px;height:54px}
+.handy .fenster{inset:0;z-index:5;display:flex;flex-direction:column}
+.handy .titel{height:58px;font-size:16.5px}
+.handy .titel button{width:44px;height:44px}
+.handy .inhalt{padding:24px 20px}
+.handy .liste{grid-template-columns:1fr}
+.probe h2,.alle h2{font-size:21px;line-height:1.25;font-weight:640;letter-spacing:-.015em}
+.probe>p,.alle>p{margin:5px 0 18px;color:var(--mut);max-width:66ch}
+.probe ul{display:grid;grid-template-columns:repeat(auto-fill,minmax(236px,1fr));gap:0 22px;margin:0;padding:0;list-style:none}
+.probe li{padding:12px 0 14px;border-top:1px solid var(--linie);font-size:14px;font-weight:550}
+.probe li div{display:flex;align-items:center;gap:15px;margin-top:8px}
+.probe li svg,.alle svg{overflow:visible}
+.hellfeld{padding:9px;border-radius:7px;background:#f6f8f8}
+.alle{max-width:1280px;margin:0 auto;padding:0 32px 64px}
+.reihe{display:grid;grid-template-columns:124px repeat(16,minmax(40px,1fr));align-items:center;gap:8px;padding:13px 0;border-top:1px solid var(--linie);font-weight:560}
+.schmalhinweis{display:none}
+@media (max-width:899px){
+  .pc{display:none}
+  .wahl{gap:0;padding:0 8px}.wahl p{display:none}.wahl div{width:100%}.wahl button{flex:1;min-height:42px;padding:0 4px}
+  .unten{grid-template-columns:minmax(0,1fr);gap:32px;padding:0 0 32px}
+  .handy{margin:0 auto;border-radius:0;box-shadow:none}
+  .probe,.alle{padding:0 16px}
+  .alle{padding-bottom:48px}
+  .reihe{grid-template-columns:repeat(8,1fr);gap:8px 0}.reihe b{grid-column:1/-1}
+  .schmalhinweis{display:block;padding:0 16px;color:var(--mut)}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wahl"><div role="group" aria-label="Fassung der Symbole"></div><p aria-live="polite"></p></div>
+<section class="pc" aria-label="Desktop am PC">
+  <div class="menuezeile"><svg viewBox="0 0 50 30" fill="none" stroke="currentColor" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 27V3l10.500 13L25 3v24M25 3h4q17 0 17 12T29 27h-4"/></svg><b>Desktop</b><span>Ablage</span><span>Ansicht</span><span>Hilfe</span><span class="r">E-Mail</span><span>GitHub</span><span>So 27. Dez. &nbsp;14:20</span></div>
+  <nav class="flaeche" aria-label="Symbole auf dem Desktop"></nav>
+  <nav class="dock" aria-label="App-Leiste"></nav>
+</section>
+<div class="unten">
+  <section class="handy" aria-label="Startbildschirm am Handy">
+    <div class="hk"><h2>Matthias Dornheim</h2><p>AI Engineer · Project Manager</p></div>
+    <button class="vorn" data-id="quiz-poker"><img src="../../public/haus/bilder/quiz-poker.jpg" alt=""><span><b>Quiz-Poker</b>Quiz für Spieleabende mit Pokerchips</span></button>
+    <nav class="raster" aria-label="Apps"></nav><nav class="hl" aria-label="Untere Leiste"></nav>
+  </section>
+  <section class="probe"><h2></h2><p>Je Symbol 64, 40 und 20 Pixel, rechts 20 Pixel auf hellem Fenster. Die kleinste Größe steht in Titelleisten und Listen.</p><ul></ul></section>
+</div>
+<section class="alle"><h2>Alle Fassungen im Vergleich</h2><p>Dieselben 16 Symbole in 40 Pixeln.</p><div></div></section>
+<p class="schmalhinweis">Die Ansicht am PC erscheint ab 900 Pixel Breite.</p>
+
+<script>
+/* ---------- Zeichenhilfen: alles auf einem 64er-Feld ---------- */
+const DEFS = [];
+let nr = 0;
+const merk = {};
+const V = (a, b, x = 0, y = 1) => { // Verlauf von a nach b, Licht oben links
+  const k = [a, b, x, y].join();
+  if (!merk[k]) { merk[k] = "v" + nr++; DEFS.push(`<linearGradient id="${merk[k]}" x2="${x}" y2="${y}"><stop stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`); }
+  return `url(#${merk[k]})`;
+};
+const K = (a, b) => { // Kugel oder Scheibe, Glanz oben links
+  const k = "k" + a + b;
+  if (!merk[k]) { merk[k] = "v" + nr++; DEFS.push(`<radialGradient id="${merk[k]}" cx=".34" cy=".26" r=".85"><stop stop-color="${a}"/><stop offset="1" stop-color="${b}"/></radialGradient>`); }
+  return `url(#${merk[k]})`;
+};
+const p = (d, f, x = "") => `<path d="${d}" fill="${f}" ${x}/>`;
+const s = (d, f, w = 3, x = "") => `<path d="${d}" fill="none" stroke="${f}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${x}/>`;
+const c = (x, y, r, f, z = "") => `<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" ${z}/>`;
+const e = (x, y, a, b, f, z = "") => `<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="${f}" ${z}/>`;
+const r = (x, y, w, h, q, f, z = "") => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${q}" fill="${f}" ${z}/>`;
+const g = (t, i) => `<g transform="${t}">${i}</g>`;
+const ecken = (x, y, R, n, d = -90) => Array.from({ length: n }, (_, i) => { const w = (i * 360 / n + d) * Math.PI / 180; return [x + R * Math.cos(w), y + R * Math.sin(w)]; });
+const pfad = (l) => "M" + l.map((q) => q.map((z) => z.toFixed(1)).join(" ")).join("L") + "z";
+const stern = (x, y, R, f, i = .46) => { const a = ecken(x, y, R, 5), b = ecken(x, y, R * i, 5, -54); return p(pfad(a.flatMap((q, n) => [q, b[n]])), f, `stroke="${f}" stroke-width="1.2" stroke-linejoin="round"`); };
+const ball = (x, y, R, weiss, tinte) => {
+  const at = (rad, i, d = 0) => { const w = (i * 72 - 90 + d) * Math.PI / 180; return `${(x + rad * R * Math.cos(w)).toFixed(1)} ${(y + rad * R * Math.sin(w)).toFixed(1)}`; };
+  const n = [0, 1, 2, 3, 4];
+  return c(x, y, R, weiss) + p("M" + n.map((i) => at(.4, i)).join("L") + "z", tinte) +
+    n.map((i) => p(`M${at(1, i, -17)}L${at(.76, i, -13)}L${at(.7, i, 13)}L${at(1, i, 17)}A${R} ${R} 0 0 0 ${at(1, i, -17)}z`, tinte) + s(`M${at(.4, i)}L${at(.74, i)}`, tinte, R * .09)).join("");
+};
+const frage = (f, w = 4.6, y = 0) => g(`translate(0 ${y})`, s("M26.400 27.200a5.800 5.800 0 1 1 8.600 5q-3 1.700-3 4.300", f, w) + c(32, 42.6, w * .58, f));
+const SCHL = "M28.500 10.200A9.500 9.500 0 0 0 28.500 27.800V48.500a3.500 3.500 0 0 0 7 0V27.800A9.500 9.500 0 0 0 35.500 10.200V19h-7z";
+
+/* ---------- Heute: unverändert aus src/desktop/symbole.ts ---------- */
+const HF = { petrol: ["#069eaa", "#018994"], blau: ["#348ee0", "#1a7acb"], indigo: ["#707ae5", "#5f66d0"], violett: ["#a36ad1", "#9057bd"], pink: ["#d65997", "#c14685"], rot: ["#de5753", "#c84341"], orange: ["#de7024", "#c85d02"], gelb: ["#c38f03", "#ac7d00"], limette: ["#7b9f24", "#698b01"], gruen: ["#2ea364", "#099052"], grau: ["#7f8c93", "#69767d"], dunkelgrau: ["#4d5960", "#3a454b"] };
+const W = "#fff", D = "rgba(255,255,255,.62)";
+const HEUTE = {
+  ich: ["indigo", p("M17 47q0-12 15-12t15 12q0 1.500-1.500 1.500h-27q-1.500 0-1.500-1.500z", D) + c(32, 24, 8, W)],
+  projekte: ["orange", p("M15 21.500q0-3.500 3.500-3.500h8l4 4h15q3.500 0 3.500 3.500V34H15z", D) + r(15, 27, 34, 20, 3.5, W)],
+  lernweg: ["pink", s("M20 45.500h17a6.700 6.700 0 0 0 0-13.500H27a6.700 6.700 0 0 1 0-13.500h17", D, 3.6) + c(20, 45.5, 5, W) + c(44, 18.5, 5, W)],
+  terminal: ["dunkelgrau", s("M19 23l9 9-9 9", W, 3.6) + s("M33 42h12", D, 3.6)],
+  kontakt: ["gruen", r(14, 19, 36, 26, 4, D) + s("M16 22.500L32 35l16-12.500", W, 3.4)],
+  ueber: ["petrol", s("M15 42V22l8.500 10.500L32 22v20M32 22h3q14 0 14 10T35 42h-3", W, 4.4)],
+  papierkorb: ["grau", p("M19 25h26l-1.800 19.500q-.3 3.500-3.700 3.500h-15q-3.400 0-3.700-3.500z", D) + s("M16 21.500h32M27 21v-2.500q0-1.500 1.500-1.500h7q1.500 0 1.500 1.500V21", W, 3.2) + s("M28 31v10M36 31v10", W, 2.8)],
+  portfolio: ["petrol", r(14, 17, 36, 24, 4, D) + r(20, 22, 17, 12, 2, W) + s("M25 47.500h14", W, 3.6)],
+  "claude-ecosystem": ["blau", p(SCHL, W, 'transform="rotate(45 32 32)"')],
+  "tages-dashboard": ["orange", r(15, 16, 20, 14, 3, W) + r(38, 16, 11, 14, 3, D) + r(15, 33, 11, 15, 3, D) + r(29, 33, 20, 15, 3, W)],
+  "quiz-poker": ["gruen", c(32, 32, 15.5, "none", `stroke="${D}" stroke-width="5.500"`) + c(32, 32, 15.5, "none", `stroke="#fff" stroke-width="5.500" pathLength="60" stroke-dasharray="4 6" stroke-dashoffset="2"`) + s("M28.300 29a3.800 3.800 0 1 1 5.600 3.300q-1.900 1-1.900 2.400", W, 2.8) + c(32, 38.6, 1.7, W)],
+  "musik-app": ["violett", s("M26 42V21.500l18-4V38", D, 3.6) + e(21.8, 42.5, 5.8, 4.8, W) + e(39.8, 38.5, 5.8, 4.8, W)],
+  "karten-app": ["rot", r(18, 16, 20, 29, 3, D, 'transform="rotate(-12 28 31)"') + g("rotate(8 37 33)", r(27, 18, 21, 30, 3, W) + p("M37.500 26l5 7-5 7-5-7z", HF.rot[1]))],
+  launcher: ["pink", g("rotate(42 32 32)", p("M24.500 31l-7 8.500V46l7-3zM39.500 31l7 8.500V46l-7-3zM28 45h8l-4 8z", D) + p("M32 11q8 8 8 20v11H24V31q0-12 8-20z", W) + c(32, 27, 3.5, HF.pink[1]))],
+  "sport-fantasy": ["gelb", s("M22 20h-6q0 10 8 11M42 20h6q0 10-8 11", D, 3.2) + p("M22 16h20v10a10 10 0 0 1-20 0zM30 35h4v8h-4z", W) + r(23, 43, 18, 4.5, 2, W)],
+  "football-sim-27": ["limette", (() => { const q = (R, i, d = 0) => { const w = (i * 72 - 90 + d) * Math.PI / 180; return `${(32 + R * Math.cos(w)).toFixed(1)} ${(32 + R * Math.sin(w)).toFixed(1)}`; }, n = [0, 1, 2, 3, 4], f = HF.limette[1]; return c(32, 32, 17, W) + p("M" + n.map((i) => q(6.5, i)).join("L") + "z", f) + s(n.map((i) => `M${q(6.5, i)}L${q(12, i)}M${q(17, i, -22)}L${q(12, i)}L${q(17, i, 22)}`).join(""), f, 2, 'style="stroke-linecap:butt"'); })()],
+};
+
+/* ---------- Gegenstände: Licht von oben links. C zeigt sie frei, A setzt einen Teil davon auf Kacheln ---------- */
+const chip = (x, y, R, rand = "#8f1f23", hell = "#f2645c", dunkel = "#c4302f", zeichen = true) => g(`translate(${x} ${y}) scale(${R / 28}) translate(-32 -32)`,
+  c(32, 36.5, 28, rand) +
+  c(32, 32, 28, K(hell, dunkel)) +
+  c(32, 32, 23.4, "none", 'stroke="#fff6ea" stroke-width="9.200" pathLength="60" stroke-dasharray="4.400 5.600" stroke-dashoffset="2.200"') +
+  c(32, 32, 27.3, "none", 'stroke="#fff" stroke-opacity=".3" stroke-width="1.400"') +
+  c(32, 33, 18.2, rand) + c(32, 32, 18, K("#ffffff", "#e9dfd2")) + (zeichen ? frage("#a32528", 5, -2.2) : ""));
+const rakete = g("rotate(40 32 32)",
+  p("M26 48q6 18 6 18t6-18z", V("#ffd84d", "#f0641e")) + p("M29 48q3 9.500 3 9.500t3-9.500z", "#fff3bd") +
+  p("M22 30L11 42v11l11-5z", V("#ff6f74", "#b8293c")) + p("M42 30l11 12v11l-11-5z", V("#e2444f", "#94182c")) +
+  p("M32 1q12 11 12 28v19H20V29Q20 12 32 1z", V("#ffffff", "#b9c8d1", 1, 0)) +
+  p("M32 1q7.500 7 10.400 16H21.600Q24.500 8 32 1z", V("#ff7a7d", "#c02f43", 1, 0)) +
+  r(20, 43, 24, 5, 0, V("#5a6b76", "#2f3c45", 1, 0)) +
+  c(32, 29.5, 8, "#4e6370") + c(32, 29.5, 6.2, K("#7fdcf0", "#176c93")) + p("M30 26v7l5.800-3.500z", "#fff", 'transform="rotate(-40 32 29.500)"'));
+const pokal = s("M18 12H7.500q0 17 14 19M46 12h10.500q0 17-14 19", V("#ffd763", "#b97a0b"), 4.6) +
+  p("M28.500 38h7l2 11h-11z", V("#f5b92c", "#a96a05", 1, 0)) +
+  p("M15.500 6h33v15a16.500 18 0 0 1-33 0z", V("#ffe27a", "#d18c0c", 1, .6)) + p("M19.500 9h5v13q0 8 4 13-9-3-9-14z", "#fff", 'opacity=".45"') +
+  e(32, 6.4, 16.5, 2.8, "#a96f0a") + r(17, 48, 30, 11, 3, V("#4a5963", "#212c33")) + r(17.5, 48.5, 29, 1.6, .8, "#fff", 'opacity=".28"') + stern(33, 21.5, 8, "#fffbe8");
+const karten = g("rotate(-20 32 60)", r(13, 9, 30, 43, 4, V("#3c4f86", "#1d2850")) + r(16, 12, 24, 37, 2, "none", 'stroke="#d9b45c" stroke-width="1.600"')) +
+  g("rotate(-4 32 60)", r(15, 8, 30, 43, 4, V("#4c63a5", "#27356a")) + r(18, 11, 24, 37, 2, "none", 'stroke="#d9b45c" stroke-width="1.600"')) +
+  g("rotate(13 32 60)", r(18, 8, 32, 46, 4, V("#fffaf0", "#e2d6c0")) + r(21.500, 11.500, 25, 28, 2, V("#1f3f58", "#0f2233")) +
+    p("M34 13.500l8 9-8 14.500-8-14.500z", V("#7df0dc", "#159a93")) + p("M34 13.500l8 9H26z", "#d6fff6", 'opacity=".75"') + p("M34 22.500l0 14.500 8-14.500z", "#0c7672", 'opacity=".45"') +
+    r(21.500, 43, 25, 2.6, 1.3, "#a08d6c") + r(21.500, 47.5, 16, 2.6, 1.3, "#c4b392"));
+const note = (f, rand) => { const d = "M31 53V27.500l23-5.500v25"; return s(d, rand, 10.5) + e(25, 53, 8.6, 7.2, rand) + e(48, 47.5, 8.6, 7.2, rand) + p("M28.500 25.500l28-6.700v8.700l-28 6.700z", f) + r(28.5, 26, 5, 27, 0, f) + r(51.500, 21, 5, 26.5, 0, f) + e(26, 53, 7.2, 5.8, f) + e(49, 47.5, 7.2, 5.8, f); };
+const bingo = g("rotate(-7 28 30)", r(5, 5, 44, 50, 5, V("#ffffff", "#dcd6ea")) + p("M5 16V10q0-5 5-5h34q5 0 5 5v6z", V("#a674e0", "#7440b4")) +
+  [0, 1, 2].flatMap((y) => [0, 1, 2].map((x) => c(14 + x * 13, 24 + y * 11.5, 4.7, [0, 1, 4, 5].includes(y * 3 + x) ? K("#ffd166", "#eda31a") : "#bdb3d3"))).join("")) + note(V("#8a4fd0", "#4c2488"), "#fff");
+const platine = [20, 32, 44].map((i) => r(i - 2.6, 4, 5.2, 56, 2, V("#ffe08a", "#c98d1c")) + r(4, i - 2.6, 56, 5.2, 2, V("#ffd774", "#c98d1c"))).join("") +
+  r(10, 10, 44, 44, 7, V("#3f5a70", "#182935")) + r(10.700, 10.7, 42.6, 42.6, 6.4, "none", 'stroke="#fff" stroke-opacity=".25" stroke-width="1.400"') + r(17, 17, 30, 30, 4, V("#14222c", "#22394a")) +
+  g("rotate(45 32 32) translate(32 32) scale(1.22) translate(-32 -30.500)", p(SCHL, "#0d1a22", 'stroke="#0d1a22" stroke-width="3.400" stroke-linejoin="round" opacity=".75"') + p(SCHL, V("#ffffff", "#9db4c2", 1, 0)));
+const tafel = r(3, 7, 58, 50, 7, V("#4c5c66", "#1f2b32")) + r(3.700, 7.7, 56.6, 48.6, 6.3, "none", 'stroke="#fff" stroke-opacity=".28" stroke-width="1.400"') +
+  r(8, 12, 27, 23, 3.5, V("#ffcf70", "#f0863a")) + p("M12.500 31a9 9 0 0 1 18 0z", "#fffbe6") + s("M21.500 18.500v-2M13.500 22l-1.500-1.500M29.500 22l1.500-1.500", "#fffbe6", 2.4) + r(8, 31, 27, 4, 0, "#c95a20") +
+  r(38, 12, 18, 23, 3.5, V("#3bb8c4", "#157885")) + [[41, 24, 8], [45.4, 20, 12], [49.8, 16, 16]].map(([x, y, h]) => r(x, y, 3.2, h, 1, "#fff")).join("") +
+  r(8, 38, 48, 14, 3.5, V("#ffffff", "#d3dde2")) + r(12, 41.5, 29, 3, 1.5, "#45606d") + r(12, 46.3, 20, 3, 1.5, "#9db0ba") + c(49, 45, 4, K("#ff8a7e", "#cc3a35"));
+const schirm = p("M25 46h14l2 9H23z", V("#8fa0a9", "#4d5d66")) + r(16, 54, 32, 5, 2.5, V("#c3d0d6", "#6f818b")) +
+  r(3, 6, 58, 42, 6, V("#5a6b75", "#1f2b32")) + r(3.700, 6.7, 56.6, 40.6, 5.3, "none", 'stroke="#fff" stroke-opacity=".3" stroke-width="1.400"') +
+  r(7, 10, 50, 34, 2.5, V("#f6b877", "#3e8d9a")) + c(17, 20, 4.5, "#fff2cf") + p("M7 35l11-9 9 6 13-14 17 15v8.500q0 2.500-2.500 2.500h-45Q7 44 7 41.500z", V("#2a7180", "#12404c")) + p("M7 41l15-7 12 5 11-7 12 6v3.500q0 2.500-2.500 2.500h-45Q7 44 7 41.500z", "#0b2c35") +
+  r(29, 14, 23, 17, 2.5, "#f7fbfc") + p("M29 19v-2.500q0-2.500 2.500-2.500h18q2.500 0 2.500 2.500V19z", "#14a0ad") + r(32, 22, 13, 2.4, 1.2, "#6f8a95") + r(32, 26, 9, 2.4, 1.2, "#b3c3ca") + r(21, 38.5, 22, 3.6, 1.8, "#fff", 'opacity=".9"');
+const rasen = p("M3 41l29-14 29 14v7L32 62 3 48z", V("#7a5636", "#3f2915")) + p("M3 41l29 14v7L3 48z", "#8a6340") + p("M32 27l29 14-29 14L3 41z", V("#8fd04a", "#4a9427")) + p("M17.500 34l29 14-7.300 3.500-29-14zM32 27l29 14-7.300 3.500-29-14z", "#fff", 'opacity=".13"') +
+  s("M8.500 41L32 29.700 55.500 41 32 52.300z", "#fff", 1.7) + s("M20.200 35.300l23.500 11.400", "#fff", 1.7);
+const mappe = p("M4 15q0-4 4-4h15l6 6h27q4 0 4 4v12H4z", V("#e07a22", "#ad4e08")) + r(11, 15, 40, 28, 2.5, V("#5cc3cf", "#2b8a99"), 'transform="rotate(-4 31 29)"') + r(12, 19, 42, 28, 2.5, V("#ffffff", "#dbe3e6")) + r(17, 23, 22, 2.6, 1.3, "#8ba0aa") +
+  p("M3.200 32q-.3-4 3.800-4h50q4.100 0 3.800 4l-1.700 20q-.3 4-4.300 4H9.200q-4 0-4.300-4z", V("#ffab52", "#dd6a16")) + s("M7 29.500h50", "#fff", 1.4, 'opacity=".5"');
+const brief = r(10, 5, 44, 34, 3, V("#ffffff", "#dfe7ea")) + r(16, 11, 26, 2.8, 1.4, "#8aa39a") + r(16, 17, 18, 2.8, 1.4, "#b5c6bf") + p("M4 25L32 45l28-20v28q0 5-5 5H9q-5 0-5-5z", V("#5fd296", "#1f8f58")) + p("M5.500 56.500L28 37.500q4-3 8 0l22.500 19Q57 58 55 58H9q-2 0-3.500-1.500z", V("#8be6b4", "#38b073")) + s("M5.500 56.500L28 37.500q4-3 8 0l22.500 19", "#fff", 1.3, 'opacity=".55"');
+const eimer = p("M16 18l1-9 6-5 8 2 3 7-2 6z", "#eef3f5") + p("M17 9l6-5 2 7zM25 11l9 2-2 6-8-1z", "#c5d0d6") + p("M29 18l1-11 7-5 9 2 4 8-3 7z", "#ffe08a") + p("M30 7l7-5 2 8zM39 10l11 2-3 7-9-1z", "#dfae3c") +
+  p("M10 19h44l-4.300 37q-.5 5-5.500 5H19.800q-5 0-5.500-5z", V("#c2ced5", "#687983", 1, .3)) + s("M21 26l2.500 28M32 26v28M43 26l-2.500 28", "#46565f", 3.2) + s("M22.300 26l2.500 28M33.300 26v28", "#fff", 1, 'opacity=".5"') + r(7, 15, 50, 7, 3.5, V("#eaf0f3", "#8a9aa4"));
+const scheibe = c(32, 35.5, 27, "#06515c") + c(32, 31, 27, K("#4fd0dc", "#087886")) + c(32, 31, 26.2, "none", 'stroke="#fff" stroke-opacity=".4" stroke-width="1.600"') + c(32, 18.5, 4.8, "#fff") + p("M25 27h10.500v15H40v5.500H24V42h4.500v-9.500H25z", "#fff");
+const schild = e(32, 58, 17, 4.5, V("#6fae49", "#3c7327")) + r(28.5, 4, 7, 54, 2.5, V("#c08a55", "#734520", 1, 0)) +
+  p("M12 9h36l11 8.500L48 26H12q-3 0-3-3V12q0-3 3-3z", V("#f583b5", "#c23c7c")) + s("M12.500 10.500h35", "#fff", 1.4, 'opacity=".5"') + p("M52 30H18L6 38.500 18 47h34q3 0 3-3V33q0-3-3-3z", V("#fff6e6", "#d9c6a4")) + s("M18.500 31.500H51", "#fff", 1.4, 'opacity=".8"') + r(17, 15.8, 23, 3.6, 1.8, "#fff") + r(22, 36.7, 23, 3.6, 1.8, "#a07a4c");
+const buesteA = p("M8 60q0-20 24-20t24 20z", V("#3fb0bf", "#176473")) + p("M25 40q7 8 14 0l-1.500-8h-11z", "#d9996f") + c(32, 23, 13, K("#ffdcbd", "#e5a77c")) + p("M17.500 24Q15 6 33 6.500 49 7 46.500 24q-3-1-4-6-11 1-17-3-2 7-8 9z", V("#6b4630", "#38210f"));
+const ausweis = p("M20 0h8l8 16h-8z", "#178493") + p("M44 0h-8l-8 16h8z", V("#4fc3d0", "#1c8797")) + r(26, 13, 12, 7, 2.5, V("#dbe4e8", "#82929b")) + r(9, 17, 46, 44, 5, V("#ffffff", "#d5dee2")) + r(14, 23, 22, 32, 3, V("#aab6ef", "#6671c8")) +
+  g("translate(25 0) scale(.42) translate(-32 72)", buesteA) + r(40, 27, 11, 3.6, 1.8, "#3f5563") + r(40, 34, 11, 3.6, 1.8, "#9fb0b9") + r(40, 41, 7, 3.6, 1.8, "#9fb0b9");
+const konsole = r(5, 5, 54, 42, 7, V("#eef2ee", "#a6b1ab")) + r(10.500, 10.5, 43, 29, 5, "#5b6964") + r(11.500, 11.5, 41, 27, 4.5, K("#1f4a40", "#08201b")) + s("M19 18.500l7 6.500-7 6.500", "#7df5bd", 4) + s("M31 31.500h11", "#ffd166", 4) + c(51, 43.3, 1.6, "#2ea364") +
+  p("M9 50h46l5 9q0 2-2.500 2h-51Q4 61 4 59z", V("#f5f8f5", "#97a39c")) + s("M13 53.300h38M11 57.200h42", "#5f6d67", 2, 'stroke-dasharray="1.500 4"');
+
+/* ---------- A: Kachel als kleine Bühne, Motiv mit Licht und Schatten ---------- */
+const kachelA = (o, u, m, k = .84, dy = 0) => r(3, 3, 58, 58, 14, V(o, u)) + p("M3 17Q3 3 17 3h30q14 0 14 14v5Q32 34 3 25z", "#fff", 'opacity=".1"') +
+  r(3.600, 3.6, 56.8, 56.8, 13.4, "none", `stroke="${V("rgba(255,255,255,.55)", "rgba(0,0,0,.22)")}" stroke-width="1.200"`) + `<g filter="url(#wurf)">${g(`translate(32 ${32 + dy}) scale(${k}) translate(-32 -32)`, m)}</g>`;
+const A = {
+  portfolio: kachelA("#4cc0c9", "#0a7480", schirm, .82, .5),
+  "claude-ecosystem": kachelA("#6fb9f2", "#1f6fb8", platine, .82),
+  "tages-dashboard": kachelA("#ffa65c", "#cf5a12", tafel, .82),
+  "quiz-poker": kachelA("#3fae74", "#0d5f39", chip(44, 19, 18, "#12222b", "#4c6472", "#22353f", false) + chip(28, 36, 25), .86),
+  "musik-app": kachelA("#b98ae6", "#6a37a8", bingo, .82, .5),
+  "karten-app": kachelA("#ef7b6f", "#a92f33", g("translate(3 0)", karten), .78, 1),
+  launcher: kachelA("#4b5f9c", "#1d2750", rakete, .86, 1),
+  "sport-fantasy": kachelA("#a4506e", "#5a1f3c", pokal, .8),
+  "football-sim-27": kachelA("#a9dcee", "#4798ba", rasen + e(32, 42, 11, 4, "#1d4a12", 'opacity=".45"') + ball(32, 24, 18, K("#ffffff", "#bcc8ce"), "#1e2a31"), .86, 0),
+  ich: r(3, 3, 58, 58, 14, V("#a9b5f0", "#5a64be")) + `<g filter="url(#wurf)">${g("translate(4.500 6.100) scale(.86)", buesteA)}</g>` + r(3.600, 3.6, 56.8, 56.8, 13.4, "none", 'stroke="#fff" stroke-opacity=".3" stroke-width="1.200"'),
+  projekte: kachelA("#5f7480", "#2c3c45", mappe, .82),
+  lernweg: r(3, 3, 58, 58, 14, V("#f9b3d0", "#c2497f")) + `<g clip-path="url(#ausschnitt)">${p("M0 48q10-14 27-14 18 0 37 16v14H0z", V("#86cc60", "#317a2c"))}${p("M14 62q0-10 12-12 12-3 8-14h5q7 14-6 18-8 3-7 9z", V("#fffaf0", "#ecd6a8"))}</g><g filter="url(#wurf)">${s("M37 35V11.500", "#f7fafb", 3.6)}${p("M38.500 10.500q7-3 15 1.500-4 4.500 0 10-8-4-15-1z", V("#ffe07a", "#ee9b1c"))}</g>` + r(3.600, 3.6, 56.8, 56.8, 13.4, "none", 'stroke="#fff" stroke-opacity=".3" stroke-width="1.200"'),
+  terminal: kachelA("#4a5a63", "#161f24", r(4, 8, 56, 48, 6, V("#0c1518", "#1b2b30")) + r(4, 8, 56, 48, 6, "none", 'stroke="#7f939c" stroke-width="1.600"') + s("M16 22l12 10.500L16 43", V("#a6ffd6", "#36c98c"), 6.5) + s("M35 43.500l13 .01", "#ffcf5c", 6.5), .84),
+  kontakt: kachelA("#7d93f0".replace("#7d93f0", "#f2d28b"), "#c9902f", brief, .8),
+  papierkorb: kachelA("#8395a0", "#465761", eimer, .78, 0),
+  ueber: kachelA("#37b7c5", "#05616d", c(33, 15, 7.5, K("#ffffff", "#cfe3e6")) + p("M20 27h19v23h8v10H18V50h8V37h-6z", V("#ffffff", "#c4dbdf")), .74),
+};
+
+/* ---------- B: flächige Ausschnitte, die über den Rand der Kachel laufen ---------- */
+const T = "#16282f", H = "#fff4df", GE = "#ffc93c", KO = "#ff6b57", MI = "#7fe0c3";
+const kachelB = (f, m) => `<g clip-path="url(#ausschnitt)">${r(3, 3, 58, 58, 0, f)}${m}</g>`;
+const B = {
+  portfolio: kachelB("#8ed6dc", c(18, 20, 7, GE) + p("M3 44l14-13 10 8 15-18 19 17v23H3z", "#128391") + p("M3 53l20-9 14 7 11-8 13 6v12H3z", T) + r(27, 13, 40, 25, 3, H) + r(27, 13, 40, 8, 3, KO) + r(32, 26, 20, 3.6, 0, T) + r(32, 32, 13, 3.6, 0, "#7f9aa3") + r(17, 52, 30, 6, 3, H)),
+  "claude-ecosystem": kachelB("#2b86d9", [22, 32, 42].map((i) => r(i - 2.5, 8, 5, 48, 0, GE) + r(8, i - 2.5, 48, 5, 0, GE)).join("") + r(14, 14, 36, 36, 4, T) + g("rotate(45 32 32) translate(32 32) scale(1.340) translate(-32 -30.500)", p(SCHL, T, `stroke="${T}" stroke-width="4"`) + p(SCHL, H))),
+  "tages-dashboard": kachelB(T, r(3, 3, 32, 31, 0, "#ff9a3d") + p("M8 34a11.500 11.500 0 0 1 23 0z", H) + s("M19.500 17v-5M9.500 21.500L6.500 18M29.500 21.500l3-3.500", H, 3) + r(37, 3, 24, 31, 0, "#19a0ad") + r(41, 21, 4.5, 13, 0, H) + r(47, 15, 4.5, 19, 0, H) + r(53, 9, 4.5, 25, 0, GE) + r(3, 36, 58, 25, 0, H) + r(10, 42, 28, 4.5, 0, T) + r(10, 50, 18, 4.5, 0, "#8fa4ab") + c(49, 47.5, 6, KO)),
+  "quiz-poker": kachelB("#15945a", c(36, 38, 30, KO) + c(36, 38, 25, "none", `stroke="${H}" stroke-width="10" pathLength="60" stroke-dasharray="4.200 5.800" stroke-dashoffset="2.100"`) + c(36, 38, 18.5, T) + g("translate(36 38) scale(1.120) translate(-32 -34.500)", frage(H, 5))),
+  "musik-app": kachelB("#7a45c4", [0, 1, 2].flatMap((y) => [0, 1, 2].map((x) => c(13 + x * 19, 13 + y * 19, 7, [0, 1, 3].includes(y * 3 + x) ? GE : "#9a6bdc"))).join("") + g("translate(9 11) scale(.82)", note(H, "#7a45c4"))),
+  "karten-app": kachelB("#d8413f", g("rotate(-16 20 60)", r(6, 13, 34, 56, 4, T) + r(10, 17, 26, 48, 2, "none", `stroke="${GE}" stroke-width="2.400"`)) + g("rotate(10 40 60)", r(22, 10, 38, 60, 4, H) + p("M41 16l12 13.500L41 50 29 29.500z", "#12a08f") + p("M41 16l12 13.500H29z", MI) + r(28, 53, 26, 4, 0, T))),
+  launcher: kachelB("#e8518c", c(9, 62, 20, "#a3265e") + c(50, 12, 2.2, H) + c(15, 14, 2.2, H) + c(54, 46, 2.2, H) + g("translate(3 -2) rotate(40 32 32) translate(0 3)", p("M25 46h14l-7 19z", GE) + p("M22 29L10 42v11l12-6zM42 29l12 13v11l-12-6z", T) + p("M32 1q12 11 12 27v19H20V28Q20 12 32 1z", H) + p("M32 1q7 7 10 15H22Q25 8 32 1z", "#ffb02e") + c(32, 29, 7.4, T) + p("M29.500 25v8l7-4z", MI, 'transform="rotate(-40 32 29)"'))),
+  "sport-fantasy": kachelB("#ffc22e", p("M3 3h13L3 24zM48 3h13v21zM26 3h12l-3 14h-6z", "#ffd869") + s("M18 17H9q0 14 13 16M46 17h9q0 14-13 16", T, 5) + p("M16 11h32v15a16 16 0 0 1-32 0zM28 38h8v10h-8z", T) + p("M14 47h36v14H14z", KO) + stern(32, 24.5, 9, H)),
+  "football-sim-27": kachelB("#5da52d", r(3, 3, 14.5, 58, 0, "#74bd3d") + r(32, 3, 14.5, 58, 0, "#74bd3d") + s("M3 15h58M18 15v11h28V15", H, 3, 'style="stroke-linecap:butt"') + ball(32, 41, 18, H, T)),
+  ich: kachelB("#a9b8ff", p("M6 63q0-20 26-20t26 20z", "#128391") + p("M25 34h14v9q-7 8-14 0z", "#e79b72") + c(32, 27, 12.5, "#ffc9a3") + p("M17 29Q14 9 33 9.500 50 10 47 29q-4-2-5-8-11 1-17-3-2 9-8 11z", T)),
+  projekte: kachelB("#ff9a3d", p("M3 3h58v25H3z", T) + g("rotate(-5 24 30)", r(9, 10, 32, 30, 0, "#25b3c0")) + g("rotate(4 40 30)", r(22, 13, 32, 30, 0, H) + r(27, 18, 18, 3.6, 0, T)) + p("M3 26h20l6 6h32v29H3z", "#ff9a3d") + r(24, 47, 16, 5, 2.5, T)),
+  lernweg: kachelB("#ff9fc4", p("M3 40q15-16 34-9 15 3 24-3v33H3z", "#128391") + p("M3 61q4-14 20-16 16-2 14-13h5q4 14-13 19-9 3-8 10z", H) + s("M39.500 33V11", T, 4) + p("M41 10h15l-5 6.500 5 6.500H41z", GE)),
+  terminal: kachelB(T, r(3, 3, 58, 10, 0, "#3b555f") + s("M13 23l13 11-13 11", MI, 7, 'style="stroke-linejoin:miter;stroke-linecap:butt"') + r(32, 43, 19, 6.5, 0, GE)),
+  kontakt: kachelB("#15945a", r(3, 17, 58, 44, 0, H) + p("M3 61l22-22h14l22 22z", "#ead9b8") + p("M3 17h58L36 40q-4 3.500-8 0z", MI) + s("M3 17l25 23q4 3.500 8 0l25-23", T, 3) + c(32, 40, 7.5, KO)),
+  papierkorb: kachelB("#9fb1ba", p("M16 20l2-10 7-4 9 5v9z", H) + p("M30 20l1-11 8-4 9 4 1 11z", GE) + p("M31 9l8-4 1 8z", "#d99a12") + p("M13 24h38l-4 40H17z", T) + s("M24 31l1.500 30M32 31v30M40 31l-1.500 30", "#9fb1ba", 3.4, 'style="stroke-linecap:butt"') + r(8, 18, 48, 8, 2, "#3b555f")),
+  ueber: kachelB("#0b8a97", c(33, 17, 6.5, GE) + p("M22 28h16v20h8v9H20v-9h8V37h-6z", H)),
+};
+
+/* ---------- C: Gegenstände frei auf dem Hintergrund ---------- */
+const frei = (m, k = 1, dy = 0) => `<g filter="url(#wurf)">${g(`translate(32 ${32 + dy}) scale(${k}) translate(-32 -32)`, m)}</g>`;
+const C = {
+  portfolio: frei(schirm), "claude-ecosystem": frei(platine), "tages-dashboard": frei(tafel), "quiz-poker": frei(chip(32, 30, 28)), "musik-app": frei(bingo, 1), "karten-app": frei(g("translate(3 1)", karten), .94), launcher: frei(rakete, 1), "sport-fantasy": frei(pokal),
+  "football-sim-27": frei(rasen + e(33, 42, 12, 4.500, "#1d4a12", 'opacity=".45"') + ball(32, 22, 18.5, K("#ffffff", "#b4c1c8"), "#1e2a31")),
+  ich: frei(ausweis), projekte: frei(mappe), lernweg: frei(schild), terminal: frei(konsole), kontakt: frei(brief), papierkorb: frei(eimer, .98), ueber: frei(scheibe),
+};
+
+/* ---------- Seite ---------- */
+const NAME = { portfolio: "Dieses Portfolio", "claude-ecosystem": "KI-Werkstatt", "tages-dashboard": "Tages-Dashboard", "quiz-poker": "Quiz-Poker", "musik-app": "Musik-Bingo", "karten-app": "Sammelkartenspiel", launcher: "Spiele-Launcher", "sport-fantasy": "Sport-Fantasy", "football-sim-27": "Football Sim 27", ich: "Über mich", projekte: "Projekte", lernweg: "Lernweg", terminal: "Terminal", kontakt: "Kontakt", papierkorb: "Papierkorb", ueber: "Info" };
+const TEXT = {
+  portfolio: ["Meine Projekte als Desktop zum Durchklicken, samt den Wegen, die dorthin geführt haben.", "TypeScript, Vite, Vitest, Cloudflare Workers"],
+  "claude-ecosystem": ["Mein Betriebssystem für die Arbeit mit KI-Agents: Regeln, Abläufe und Prüfungen, die jedes meiner Projekte nutzt.", "Claude Code, Skills, Agents, Hooks, Obsidian, Bash, Python"],
+  "tages-dashboard": ["Mein Live-Dashboard für KI-News und Sport, mit Zusammenfassungen von einem lokalen Sprachmodell.", "Next.js, TypeScript, Tailwind CSS, Supabase, Tauri"],
+  "quiz-poker": ["Quiz für Spieleabende: Alle setzen Pokerchips auf ihr Wissen, bevor die Frage kommt.", "Svelte 5, TypeScript, Cloudflare Workers, WebSockets"],
+  "musik-app": ["Musik-Bingo für Spieleabende: Ein Rad wählt die Kategorie, ein Song läuft, wer richtig liegt, hakt ein Feld ab.", "Next.js, React, Supabase Realtime, Spotify Web API"],
+  "karten-app": ["Ein Sammelkartenspiel für den Desktop mit eigenen Karten und eigenem Regelwerk.", "Godot 4, GDScript, GdUnit4"],
+  launcher: ["Eine Mac-App, die meine Spiele auf einer Startfläche zeigt und per Klick startet.", "Tauri 2, Rust, Svelte 5, TypeScript"],
+  "sport-fantasy": ["Fantasy-Sport für Bundesliga, Premier League, NFL und Formel 1: eigene Teams aufstellen, Punkte aus echten Spielen sammeln.", "Python, FastAPI, Supabase, Postgres"],
+  "football-sim-27": ["Ein 3D-Aufbau- und Managementspiel: einen erfundenen Fußballclub aufbauen und zu Titeln führen.", "Godot 4, GDScript, GdUnit4"],
+};
+const PROJ = Object.keys(TEXT), ALLE = Object.keys(NAME);
+const DESKTOP = ["ich", "projekte", "lernweg", ...PROJ], LEISTE = ["ich", "projekte", "lernweg", "terminal", "kontakt", "papierkorb"];
+const FASSUNG = {
+  heute: ["Heute", "Heute", "Farbige Kacheln mit weißem Motiv, zum Vergleich."],
+  a: ["A Plastisch", "A", "Farbige Gegenstände mit Licht und Schatten auf einer Kachel."],
+  b: ["B Flach", "B", "Kräftige Flächen, angeschnitten wie auf einem Plakat, je Projekt eine eigene Farbwelt."],
+  c: ["C Gegenstände", "C", "Freistehende Dinge ohne Kachel, das Licht kommt immer von oben links."],
+};
+const Z = { heute: Object.fromEntries(Object.entries(HEUTE).map(([id, [f, m]]) => [id, r(3, 3, 58, 58, 14, V(...HF[f])) + r(3.5, 3.5, 57, 57, 13.5, "none", `stroke="${V("rgba(255,255,255,.26)", "rgba(255,255,255,.08)")}"`) + m])), a: A, b: B, c: C };
+const symbole = Object.entries(Z).map(([v, l]) => ALLE.map((id) => `<symbol id="${v}-${id}" viewBox="0 0 64 64" overflow="visible">${l[id]}</symbol>`).join("")).join("");
+document.body.insertAdjacentHTML("afterbegin", `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>${DEFS.join("")}<clipPath id="ausschnitt"><rect x="3" y="3" width="58" height="58" rx="14"/></clipPath><filter id="wurf" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx=".8" dy="1.800" stdDeviation="1.300" flood-color="#04141a" flood-opacity=".48"/></filter></defs>${symbole}</svg>`);
+
+const $ = (q) => document.querySelector(q);
+let v = "a", offen = null, ort = null, ausloeser = null;
+const bild = (id, w = "", vv) => `<svg viewBox="0 0 64 64" ${w && `width="${w}" height="${w}"`} aria-hidden="true"><use ${vv ? "" : `data-s="${id}"`} href="#${vv || v}-${id}"/></svg>`;
+const knopf = (id) => `<button class="symbol" data-id="${id}"><span class="b">${bild(id)}</span><span>${NAME[id].replace("Sammelkarten", "Sammel&shy;karten&shy;")}</span></button>`;
+
+$(".wahl div").innerHTML = Object.entries(FASSUNG).map(([k, f]) => `<button data-v="${k}"><span>${f[0]}</span></button>`).join("");
+$(".flaeche").innerHTML = DESKTOP.map(knopf).join("");
+$(".raster").innerHTML = [...PROJ, "terminal", "papierkorb", "ueber"].map(knopf).join("");
+$(".hl").innerHTML = ["projekte", "lernweg", "ich", "kontakt"].map(knopf).join("");
+$(".probe ul").innerHTML = ALLE.map((id) => `<li>${NAME[id]}<div>${bild(id, 64)}${bild(id, 40)}${bild(id, 20)}<span class="hellfeld">${bild(id, 20)}</span></div></li>`).join("");
+$(".alle div").innerHTML = Object.entries(FASSUNG).map(([k, f]) => `<div class="reihe"><b>${f[0]}</b>${ALLE.map((id) => bild(id, 40, k)).join("")}</div>`).join("");
+
+/* Anordnung: von rechts nach links in Spalten zu sechs, bei weniger Höhe in mehr Spalten */
+function ordne() {
+  const h = $(".pc").clientHeight, w = $(".pc").clientWidth, zeilen = Math.max(1, Math.floor((h - 28 - 84) / 98));
+  document.querySelectorAll(".flaeche .symbol").forEach((el, i) => { el.style.left = w - 134 - Math.floor(i / zeilen) * 124 + "px"; el.style.top = 40 + (i % zeilen) * 98 + "px"; });
+}
+function dock() {
+  const mehr = offen && ort === "pc" && !LEISTE.includes(offen) ? [offen] : [];
+  const b = (id) => `<button data-id="${id}" aria-label="${NAME[id]}" class="${offen === id && ort === "pc" ? "an" : ""}">${bild(id)}<span>${NAME[id]}</span></button>`;
+  $(".dock").innerHTML = LEISTE.map(b).join("") + (mehr.length ? "<i></i>" + mehr.map(b).join("") : "");
+}
+function schliesse() {
+  document.querySelectorAll(".fenster").forEach((f) => f.remove());
+  const id = offen; offen = null; dock();
+  if (id) (ausloeser?.isConnected ? ausloeser : document.querySelector(`.${ort} [data-id="${id}"]`))?.focus({ preventScroll: true });
+}
+function oeffne(id, wo, von) {
+  document.querySelectorAll(".fenster").forEach((f) => f.remove());
+  offen = id; ort = wo; if (von && !von.closest(".fenster")) ausloeser = von;
+  const t = TEXT[id];
+  const inhalt = id === "projekte" ? `<div class="kopf">${bild(id)}<div><h3>Projekte</h3><p>Neun Projekte</p></div></div><div class="liste">${PROJ.map((q) => `<button data-id="${q}">${bild(q)}${NAME[q]}</button>`).join("")}</div>`
+    : `<div class="kopf">${bild(id)}<div><h3>${NAME[id]}</h3></div></div>` + (t ? `<p>${t[0]}</p><p>${t[1]}</p>` : `<p>Hier steht im echten Desktop der Inhalt von „${NAME[id]}“.</p>`);
+  $("." + wo).insertAdjacentHTML("beforeend", `<div class="fenster" role="dialog" aria-label="${NAME[id]}" tabindex="-1"><div class="titel">${bild(id)}<span>${NAME[id]}</span><button data-zu aria-label="Schließen"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 3l8 8M11 3l-8 8"/></svg></button></div><div class="inhalt">${inhalt}</div></div>`);
+  dock(); $(".fenster").focus({ preventScroll: true });
+}
+function zeige(neu) {
+  v = neu;
+  document.querySelectorAll("[data-s]").forEach((u) => u.setAttribute("href", `#${v}-${u.dataset.s}`));
+  document.querySelectorAll("[data-v]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.v === v));
+  $(".wahl p").textContent = FASSUNG[v][2];
+  $(".probe h2").textContent = "Größenprobe: " + FASSUNG[v][0];
+}
+/* #a, #b, #c, #heute; mit #b/quiz-poker geht gleich ein Fenster auf */
+function ausHash() {
+  const [k, id] = location.hash.slice(1).split("/");
+  zeige(FASSUNG[k] ? k : "a");
+  if (NAME[id]) oeffne(id, innerWidth < 900 ? "handy" : "pc");
+}
+document.addEventListener("click", (ev) => {
+  const b = ev.target.closest("button"); if (!b) return;
+  if (b.dataset.v) { history.replaceState(null, "", "#" + b.dataset.v); zeige(b.dataset.v); }
+  else if ("zu" in b.dataset) schliesse();
+  else if (b.dataset.id) oeffne(b.dataset.id, b.closest(".handy") ? "handy" : "pc", b);
+});
+addEventListener("keydown", (ev) => { if (ev.key === "Escape" && offen) schliesse(); });
+addEventListener("hashchange", ausHash);
+addEventListener("resize", ordne);
+dock(); ordne(); ausHash();
+</script>
+</body>
+</html>

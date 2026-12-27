@@ -53,7 +53,7 @@ describe("Programme", () => {
   });
 
   it("zeigt das Symbol des Projekts mit einem Startzeichen", () => {
-    expect(symbol(g.id)).toContain('href="#i-quiz-poker"');
+    expect(symbol(g.id)).toContain('href="/desktop/symbole/quiz-poker.webp"');
     expect(symbol(g.id)).not.toBe(symbol("quiz-poker"));
   });
 });

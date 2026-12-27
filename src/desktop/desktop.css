@@ -147,11 +147,11 @@ body[data-wand="stadt"] {
 /* rechts, wo die Symbole stehen, ruhiger und dunkler */
 .pc .wand::before {
   inset: 0 0 0 auto;
-  width: 420px;
+  width: 640px;
   background: linear-gradient(
     to left,
-    rgba(9, 24, 31, 0.62),
-    rgba(9, 24, 31, 0.52) 32%,
+    rgba(9, 24, 31, 0.64),
+    rgba(9, 24, 31, 0.6) 58%,
     transparent
   );
 }
@@ -503,7 +503,7 @@ html.js .menue p {
 #symbole .bildchen > svg,
 .handyleiste .bildchen > svg,
 .dock button > svg {
-  filter: drop-shadow(0 1px 2px rgba(10, 30, 38, 0.13));
+  filter: drop-shadow(0 2px 3px rgba(6, 18, 24, 0.35));
 }
 .symbol .n {
   padding: 1px 7px 2px;
@@ -523,6 +523,14 @@ html.js .menue p {
 }
 .pc #symbole .symbol {
   position: absolute;
+  width: 120px;
+  min-height: 94px;
+  padding-inline: 0;
+}
+/* Der Abstand der Reihen lässt nur Platz für eine Zeile */
+.pc #symbole .symbol .n {
+  padding-inline: 3px;
+  white-space: nowrap;
 }
 :is(.dunkel, [data-wand="stadt"])
   :is(#symbole .symbol, .sperr-zeit, .wer > div:last-child) {

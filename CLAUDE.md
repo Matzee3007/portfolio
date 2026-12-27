@@ -21,7 +21,7 @@ einbetten, dazu Hosting bei Cloudflare und eine eigene Domain.
 ## Stack
 
 - **Sprache:** TypeScript 6 (nicht 7: `typescript-eslint` unterstützt nur `<6.1`)
-- **Desktop:** HTML, CSS und TypeScript ohne Framework, Hintergrundbild aus Blender 5.3
+- **Desktop:** HTML, CSS und TypeScript ohne Framework, Hintergrundbild und Symbole aus Blender 5.3
 - **Bauen und lokal starten:** Vite 8
 - **Tests:** Vitest für die Logik, Playwright für die Bedienung in Chromium und WebKit (Safari)
 - **Prüfen und Formatieren:** ESLint, Prettier
@@ -59,7 +59,8 @@ src/**/*.test.ts         Tests der Logik, neben der Datei
 browser/                 Prüfungen im echten Browser (Playwright)
 public/                  statische Dateien (Favicon, Schriften, Hintergründe, Bilder)
 docs/                    Projektvision, ADRs, Pläne, Journale, Mocks
-werkzeuge/               Blender-Skripte und Abspieler der früheren Stadt, von der Seite nicht mehr benutzt
+werkzeuge/symbole/       Blender-Skript für die Symbole in public/desktop/symbole/ (ADR 0013)
+werkzeuge/stadt, abspieler  frühere Stadt, von der Seite nicht mehr benutzt
 wrangler.jsonc           Cloudflare-Hosting: lädt dist/ hoch
 checks.sh                alle Prüfungen
 ```

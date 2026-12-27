@@ -91,9 +91,9 @@ test("mehrere Symbole mit dem Lasso wählen und zusammen öffnen", async ({
   page,
 }) => {
   nurPc(page);
-  await page.mouse.move(1090, 40);
+  await page.mouse.move(1274, 30);
   await page.mouse.down();
-  await page.mouse.move(1270, 260, { steps: 6 });
+  await page.mouse.move(1160, 200, { steps: 6 });
   await expect(page.locator("#lasso")).toBeVisible();
   await page.mouse.up();
   await expect(page.locator("#lasso")).toHaveCount(0);

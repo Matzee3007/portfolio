@@ -51,7 +51,7 @@ import { menuesStarten } from "./menueleiste";
 import type { Eintrag, Hintergrund, Lagebild } from "./menues";
 import { programm } from "./programme";
 import { programmStarten } from "./programm-fenster";
-import { KNOPF, symbol, symbolVorrat } from "./symbole";
+import { KNOPF, symbol } from "./symbole";
 import { gleicheAb, legeAuf } from "./verlauf";
 
 /** Wann die Handy-Ansicht gilt. Dieselbe Grenze steht im Vorab-Skript in index.html. */
@@ -464,10 +464,10 @@ function fensterStarten(
   /** Stellt die Symbole rechts oben untereinander, bei wenig Höhe in mehreren Spalten. */
   function ordne(): void {
     const { w, h } = mass();
-    const zeilen = Math.max(1, Math.floor((h - 112) / 112));
+    const zeilen = Math.max(1, Math.floor((h - 92) / 98));
     symbole.querySelectorAll<HTMLElement>(".symbol").forEach((s, i) => {
-      s.style.left = `${w - 122 - Math.floor(i / zeilen) * 112}px`;
-      s.style.top = `${20 + (i % zeilen) * 112}px`;
+      s.style.left = `${w - 134 - Math.floor(i / zeilen) * 124}px`;
+      s.style.top = `${20 + (i % zeilen) * 98}px`;
     });
   }
 
@@ -943,7 +943,6 @@ export function desktopStarten(wurzel: HTMLElement): void {
     finde<HTMLElement>(sperre, ".rein").focus();
   };
 
-  wurzel.insertAdjacentHTML("afterbegin", symbolVorrat());
   uhrStarten(wurzel);
   const { aufAnfang, zeichne } = fensterStarten(wurzel, abmelden);
   if (!gesperrt()) {

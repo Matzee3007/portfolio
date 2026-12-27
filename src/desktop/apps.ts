@@ -42,12 +42,18 @@ export function app(id: AppId): App {
     : SYSTEM[id as SystemApp];
 }
 
-/** Symbole auf dem Desktop, von oben nach unten. */
+/** Alle Projekte, fertige zuerst. */
+const PROJEKTE: readonly AppId[] = [
+  ...vorzeigeprojekte(projekte),
+  ...weitereProjekte(projekte),
+].map((p) => p.id);
+
+/** Symbole auf dem Desktop, von oben nach unten, dann in der nächsten Spalte links davon. */
 export const DESKTOP: readonly AppId[] = [
   "ich",
   "projekte",
   "lernweg",
-  "portfolio",
+  ...PROJEKTE,
 ];
 
 /** Feste Plätze in der App-Leiste. */
@@ -70,8 +76,7 @@ export const HANDY_LEISTE: readonly AppId[] = [
 
 /** Symbole auf dem Startbildschirm am Handy. */
 export const HANDY_RASTER: readonly AppId[] = [
-  ...vorzeigeprojekte(projekte).map((p) => p.id),
-  ...weitereProjekte(projekte).map((p) => p.id),
+  ...PROJEKTE,
   "terminal",
   "papierkorb",
   "ueber",
