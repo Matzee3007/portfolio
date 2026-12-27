@@ -14,7 +14,8 @@ import { bildAdresse, lernwegHtml, lernwegListe } from "./lernweg-html";
 import { type Bild, LERNWEGE } from "./lernwege";
 import { zeigerHtml } from "./mauszeiger";
 import { HINTERGRUENDE } from "./menues";
-import { farbton, FILTERZEICHEN, symbol } from "./symbole";
+import { programm, programmHtml, programmVon } from "./programme";
+import { farbton, FILTERZEICHEN, STARTZEICHEN, symbol } from "./symbole";
 
 export type Filter = "alle" | "fertig" | "arbeit";
 export type Reiter = "ueberblick" | "lernweg";
@@ -67,13 +68,17 @@ function kontakt(): string {
 ${rolle(`<div class="mailtext"><p>Hallo,</p><p>schreib mir gern an <a href="mailto:${mail}">${mail}</a>. „Antworten“ öffnet dein Mailprogramm.</p><p>Meinen Code findest du unter ${link(KONTAKT.github, "github.com/Matzee3007")}.</p><p>Viele Grüße<br>${name}</p></div>`)}`;
 }
 
-/** Ein Projekt als Karte. Ohne Bildschirmfoto steht sein Symbol auf einer Fläche in seiner Farbe. */
+/** Ein Projekt als Karte, auf dem Bild der Startknopf, wenn es im Desktop läuft. Ohne Bildschirmfoto steht sein Symbol auf einer Fläche in seiner Farbe. */
 function karte(p: Projekt): string {
   const bild = p.bild
     ? `<span class="vorschaubild"><img src="${bildPfad(p)}" alt="" draggable="false"></span>`
     : `<span class="vorschaubild leer" style="--f:${farbton(p.id)}">${symbol(p.id)}</span>`;
   const stand = p.inArbeit ? "<small>in Arbeit</small>" : "";
-  return `<button type="button" class="projekt${p.bild ? "" : " ohne"}" data-auf="${p.id}">${bild}<span class="angaben"><span class="kopfzeile">${p.bild ? symbol(p.id) : ""}<b>${maskiert(p.name)}</b>${stand}</span><span class="satz">${maskiert(p.kurzinfo)}</span></span></button>`;
+  const g = programmVon(p.id);
+  const start = g
+    ? `<span class="startplatz"><button type="button" class="startknopf" data-auf="${g.id}" aria-label="${maskiert(p.name)}: ${g.knopf}">${STARTZEICHEN}<span>${g.knopf}</span></button></span>`
+    : "";
+  return `<div class="karte"><button type="button" class="projekt${p.bild ? "" : " ohne"}" data-auf="${p.id}">${bild}<span class="angaben"><span class="kopfzeile">${p.bild ? symbol(p.id) : ""}<b>${maskiert(p.name)}</b>${stand}</span><span class="satz">${maskiert(p.kurzinfo)}</span></span></button>${start}</div>`;
 }
 
 /** Die wichtigsten Projekte und der Weg zu allen, für „Willkommen“ und den Startbildschirm am Handy. */
@@ -111,15 +116,19 @@ function ueberblick(p: Projekt): string {
   const bild = p.bild
     ? `<img class="foto" src="${bildPfad(p)}" alt="Bildschirmfoto von ${maskiert(p.name)}">`
     : `<div class="ohnebild" style="--f:${farbton(p.id)}">${symbol(p.id)}${p.id === "portfolio" ? "<span>Den Weg hierher zeigt der Reiter Lernweg.</span>" : ""}</div>`;
+  const g = programmVon(p.id);
+  const start = g
+    ? `<button type="button" class="haupt" data-auf="${g.id}">${STARTZEICHEN}${g.knopf}</button>`
+    : "";
   const live = p.live
-    ? `<a class="haupt" href="${maskiert(p.live)}" target="_blank" rel="noopener">Live ausprobieren</a>`
+    ? `<a class="${g ? "zweit" : "haupt"}" href="${maskiert(p.live)}" target="_blank" rel="noopener">${g ? "In neuem Tab öffnen" : "Live ausprobieren"}</a>`
     : "";
   const code = p.repo
     ? link(p.repo, "Code auf GitHub")
     : `<span class="mut">${maskiert(p.codeHinweis)}</span>`;
   return `<h3 class="gross">${maskiert(p.name)}</h3>
 <p class="vor">${maskiert(p.kurzinfo)}</p>
-<div class="wege">${live}${code}<span class="mut">${maskiert(p.liveHinweis)}</span></div>
+<div class="wege">${start}${live}${code}<span class="mut">${maskiert(p.liveHinweis)}</span></div>
 ${bild}
 <div class="zwei"><div><h3 class="m">Problem und Lösung</h3><p>${maskiert(p.problemUndLoesung)}</p></div><div><h3 class="m">Was ich gelernt habe</h3><p>${maskiert(p.gelernt)}</p></div></div>
 <h3 class="m">Technik</h3><p class="mut">${maskiert(p.stack.join(", "))}</p>`;
@@ -190,6 +199,8 @@ function ueber(): string {
 export function inhaltHtml(id: AppId): string {
   const projekt = projekte.find((p) => p.id === id);
   if (projekt) return projektHtml(projekt, "ueberblick");
+  const g = programm(id);
+  if (g) return programmHtml(g);
   if (id === "willkommen") return willkommen();
   if (id === "projekte") return projekteFenster();
   if (id === "lernweg") return rolle(lernwegListe());

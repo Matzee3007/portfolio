@@ -11,6 +11,7 @@ describe("Terminal", () => {
       "whoami",
       "projekte",
       "lernweg <projekt>",
+      "start <projekt>",
       "kontakt",
       "clear",
       "help",
@@ -40,6 +41,23 @@ describe("Terminal", () => {
     expect(aktion).toBeUndefined();
   });
 
+  it("startet Programme, auch bei halbem Namen", () => {
+    expect(fuehreAus("start quiz")).toEqual({
+      text: "Starte Quiz-Poker.",
+      aktion: { art: "oeffne", app: "start-quiz-poker" },
+    });
+  });
+
+  it("sagt, was sich nicht starten lässt", () => {
+    expect(fuehreAus("start musik-bingo")).toEqual({
+      text: "Musik-Bingo läuft nicht im Desktop.",
+    });
+    expect(fuehreAus("start")).toEqual({
+      text: "Starten lässt sich: quiz-poker",
+    });
+    expect(fuehreAus("start xyz").text).toContain("Kein Projekt „xyz“.");
+  });
+
   it("listet die Projekte und öffnet ihr Fenster", () => {
     const { text, aktion } = fuehreAus("projekte");
     expect(text.split("\n")).toHaveLength(9);
@@ -59,7 +77,7 @@ describe("Terminal", () => {
     expect(fuehreAus("clear")).toEqual({ text: "", aktion: { art: "leere" } });
   });
 
-  it.each(["foo", "constructor", "__proto__", "start", "frag"])(
+  it.each(["foo", "constructor", "__proto__", "frag"])(
     "kennt den Befehl %s nicht",
     (befehl) => {
       expect(fuehreAus(befehl)).toEqual({

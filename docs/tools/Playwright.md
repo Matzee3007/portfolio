@@ -49,3 +49,7 @@ npx playwright test --headed --project pc           # zusehen
   Ereignis `resize` noch nicht aktualisiert. Lösung: jedes Mal neu abfragen (`schmal()` in `desktop.ts`).
 - **Test nur unter Last rot:** Er maß, bevor die Seite fertig war. Lösung: auf einen sichtbaren Zustand warten statt sofort zu
   messen.
+- **`page.goto` hängt in WebKit, ohne dass eine Anfrage entsteht:** Der Port steht auf der Sperrliste der Browser, bei uns war es
+  4190. Lösung: einen anderen Port nehmen, z. B. 4193.
+- **ESLint meldet `ENOENT … test-results`:** Playwright löscht den Ordner, während ESLint ihn liest. Lösung: Laufen beide
+  gleichzeitig, Playwright mit `--output <anderer Ordner>` starten.

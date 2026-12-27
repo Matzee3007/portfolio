@@ -83,6 +83,79 @@ test("Vorwärts öffnet die App wieder", async ({ page }) => {
   await expect(app(page, "Kontakt")).toBeVisible();
 });
 
+/** Startet Quiz-Poker. Statt der echten App antwortet eine Ersatzseite, die zwei eigene Schritte in den Verlauf legt. */
+async function spielStarten(page: Page) {
+  await page.route("https://quiz-poker.matzee3007.workers.dev/**", (r) =>
+    r.fulfill({
+      contentType: "text/html",
+      body: "<!doctype html><title>Ersatz</title><h1>Start</h1><script>onpopstate = () => (document.querySelector('h1').textContent = history.state ?? 'Start'); for (const s of ['Raum', 'Frage']) history.pushState(s, '', '/' + s); onpopstate();</script>",
+    }),
+  );
+  // Eine Seite davor: Ein Schritt zu viel würde den Desktop verlassen
+  await page.goto("/favicon.svg");
+  await page.goto("/");
+  await symbol(page, "Quiz-Poker").tap();
+  await app(page, "Quiz-Poker").getByRole("button", { name: "Starten" }).tap();
+  await expect(ueberschrift(page)).toHaveText("Frage");
+}
+const ueberschrift = (page: Page) =>
+  page.frameLocator("iframe").getByRole("heading");
+const laufend = (page: Page) => app(page, "Quiz-Poker läuft");
+
+test("der Zurück-Knopf schließt ein Programm sofort, ohne im Spiel zurückzugehen", async ({
+  page,
+}) => {
+  await spielStarten(page);
+  // Quiz-Poker fragt bei einem Schritt zurück nach, wenn ein Quiz nicht gespeichert ist
+  const schritte: string[] = [];
+  page.on("console", (m) => schritte.push(m.text()));
+  await page
+    .frameLocator("iframe")
+    .locator("body")
+    .evaluate(() =>
+      addEventListener("popstate", () => console.log("Schritt im Spiel")),
+    );
+  await laufend(page).getByRole("button", { name: "Zurück" }).tap();
+  await expect(laufend(page)).toHaveCount(0, { timeout: 300 });
+  await expect(app(page, "Quiz-Poker")).toBeVisible();
+  expect(schritte).toEqual([]);
+});
+
+test("der Zurück-Knopf schließt ein Programm auch in älteren Browsern", async ({
+  page,
+}) => {
+  await page.addInitScript(() =>
+    Object.defineProperty(window, "navigation", { value: undefined }),
+  );
+  await spielStarten(page);
+  const adresse = page.url();
+  // Doppelt getippt darf nicht zwei Apps schließen
+  await laufend(page).getByRole("button", { name: "Zurück" }).dblclick();
+  await expect(laufend(page)).toHaveCount(0);
+  await page.waitForTimeout(600);
+  await expect(app(page, "Quiz-Poker")).toBeVisible();
+  expect(page.url()).toBe(adresse);
+  await app(page, "Quiz-Poker").getByRole("button", { name: "Zurück" }).tap();
+  await aufStartseite(page, adresse);
+});
+
+test("die Zurück-Geste geht erst im Spiel zurück und schließt es dann", async ({
+  page,
+}) => {
+  await spielStarten(page);
+  const adresse = page.url();
+  const geste = () => page.evaluate(() => history.back());
+  await geste();
+  await expect(ueberschrift(page)).toHaveText("Raum");
+  await geste();
+  await expect(ueberschrift(page)).toHaveText("Start");
+  await expect(laufend(page)).toBeVisible();
+  await geste();
+  await expect(laufend(page)).toHaveCount(0);
+  await expect(app(page, "Quiz-Poker")).toBeVisible();
+  expect(page.url()).toBe(adresse);
+});
+
 test("Neuladen behält die offene App, Zurück schließt sie auch dann", async ({
   page,
 }) => {

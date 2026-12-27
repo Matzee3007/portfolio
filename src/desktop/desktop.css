@@ -1321,10 +1321,10 @@ body #symbole .symbol.an .n {
   grid-template-columns: repeat(6, 1fr);
   gap: 6px 2px;
 }
-.gross-klein .projekt {
+.gross-klein .karte {
   grid-column: span 2;
 }
-.gross-klein .projekt:nth-child(-n + 2) {
+.gross-klein .karte:nth-child(-n + 2) {
   grid-column: span 3;
 }
 .kompakt {
@@ -1355,12 +1355,165 @@ body #symbole .symbol.an .n {
   .willk .r {
     margin-bottom: 12px;
   }
-  .willk .vorschaubild {
+  .willk :is(.vorschaubild, .startplatz) {
     aspect-ratio: 16/7.5;
   }
   .willk img {
     object-position: 50% 0;
   }
+}
+
+/* Karte und Startknopf liegen nebeneinander, ein Knopf im Knopf ist nicht erlaubt */
+.karte {
+  position: relative;
+  display: flex;
+  min-width: 0;
+}
+.karte > .projekt {
+  flex: 1;
+}
+/* Liegt genau über dem Vorschaubild */
+.startplatz {
+  position: absolute;
+  inset: 10px 10px auto;
+  aspect-ratio: 16/10;
+  pointer-events: none;
+}
+.startknopf {
+  position: absolute;
+  right: 9px;
+  bottom: 9px;
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 4px 13px 4px 11px;
+  border-radius: 8px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--akz-t);
+  background: var(--akz);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.45);
+}
+.startknopf:hover {
+  filter: brightness(1.12);
+}
+.startknopf:active {
+  filter: brightness(0.92);
+}
+
+/* Programme: laufen in eigenen Fenstern, der Rahmen gehört dem Desktop */
+.spiel {
+  width: 1em;
+  height: 1em;
+  flex: none;
+}
+.haupt .spiel {
+  margin-right: 7px;
+}
+.progleiste {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 42px;
+  padding: 5px 8px 5px 14px;
+  border-bottom: 1px solid var(--linie);
+  background: var(--blatt);
+  font-size: 13.5px;
+  color: var(--mut);
+}
+.progleiste > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.progleiste .zweit {
+  margin-left: auto;
+  flex: none;
+  min-height: 30px;
+  padding: 4px 12px;
+  font-size: 13.5px;
+  color: var(--ink);
+}
+.buehne {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  overflow: hidden;
+  background: #0d1015;
+}
+.buehne iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  display: block;
+  transform-origin: 0 0;
+  opacity: 0;
+  transition: opacity 0.35s;
+}
+.buehne.da iframe {
+  opacity: 1;
+}
+.laden {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 24px;
+  text-align: center;
+  color: #dbe4e7;
+  transition: opacity 0.3s;
+}
+.laden > svg {
+  width: 64px;
+  height: 64px;
+}
+.laden p {
+  font-size: 14.5px;
+}
+.buehne.da .laden {
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.3s,
+    visibility 0s 0.3s;
+}
+.balken {
+  width: 150px;
+  height: 3px;
+  border-radius: 2px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.16);
+}
+.balken::after {
+  content: "";
+  display: block;
+  width: 45%;
+  height: 100%;
+  border-radius: 2px;
+  background: #7fd6e2;
+  animation: laedt 1.2s ease-in-out infinite alternate;
+}
+@keyframes laedt {
+  from {
+    transform: translateX(-30%);
+  }
+  to {
+    transform: translateX(150%);
+  }
+}
+/* Beim Ziehen und in hinteren Fenstern bekommt der Desktop die Maus, nicht das eingebettete Programm */
+.haelt iframe,
+.pc .fenster:not(.vorn) iframe {
+  pointer-events: none;
 }
 
 .platz {
@@ -1775,7 +1928,7 @@ body #symbole .symbol.an .n {
   .kompakt {
     grid-template-columns: minmax(0, 1fr);
   }
-  .gross-klein .projekt:nth-child(n) {
+  .gross-klein .karte:nth-child(n) {
     grid-column: 1;
   }
   .gross-klein .ohne {
@@ -1939,7 +2092,7 @@ body #symbole .symbol.an .n {
   padding-bottom: calc(32px + env(safe-area-inset-bottom));
   font-size: 16px;
 }
-.handy :is(.haupt, .zweit) {
+.handy :is(.haupt, .zweit, .startknopf) {
   min-height: 44px;
 }
 .handy .zoom button {
@@ -1967,6 +2120,23 @@ body #symbole .symbol.an .n {
 .kopf-handy .vorschaubild {
   width: 124px;
 }
+.kopf-handy .startplatz {
+  inset: auto auto auto 10px;
+  align-self: center;
+  width: 124px;
+}
+/* Rund und ohne Aufschrift, das Bild ist hier klein */
+.kopf-handy .startknopf {
+  right: 5px;
+  bottom: 5px;
+  width: 44px;
+  padding: 0;
+  justify-content: center;
+  border-radius: 50%;
+}
+.kopf-handy .startknopf span {
+  display: none;
+}
 .kopf-handy .wege {
   margin: 12px -8px 0;
   text-shadow: none;
@@ -1991,7 +2161,7 @@ body #symbole .symbol.an .n {
     font-size: 13px;
     line-height: 1.4;
   }
-  .kopf-handy .vorschaubild {
+  .kopf-handy :is(.vorschaubild, .startplatz) {
     width: 100px;
   }
 }

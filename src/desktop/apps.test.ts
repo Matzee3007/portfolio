@@ -8,6 +8,14 @@ describe("apps", () => {
       expect(app(p.id)).toEqual({ name: p.name, w: 800, h: 610 });
   });
 
+  it("kennt laufende Programme", () => {
+    expect(app("start-quiz-poker")).toEqual({
+      name: "Quiz-Poker läuft",
+      w: 1040,
+      h: 660,
+    });
+  });
+
   it("legt fest, was wo liegt", () => {
     expect(DESKTOP).toEqual(["ich", "projekte", "lernweg", "portfolio"]);
     expect(LEISTE).toEqual([

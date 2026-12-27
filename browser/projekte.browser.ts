@@ -26,7 +26,7 @@ test("nach der Anmeldung sind die wichtigsten Projekte da", async ({
 
 test("Klick auf eine Karte öffnet das Projekt", async ({ page }) => {
   await start(page)
-    .getByRole("button", { name: /^Quiz-Poker/ })
+    .getByRole("button", { name: /^Quiz-Poker Quiz/ })
     .click();
   const f = fenster(page, "Quiz-Poker");
   await expect(
@@ -53,7 +53,7 @@ test("Filter „In Arbeit“ zeigt vier Karten", async ({ page }) => {
 
 test("Reiter wechseln mit Klick und Pfeiltasten", async ({ page }) => {
   await start(page)
-    .getByRole("button", { name: /^Quiz-Poker/ })
+    .getByRole("button", { name: /^Quiz-Poker Quiz/ })
     .click();
   const f = fenster(page, "Quiz-Poker");
   const reiter = (name: string) => f.getByRole("tab", { name });

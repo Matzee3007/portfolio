@@ -49,6 +49,8 @@ import { konsoleStarten } from "./konsole";
 import { zeigerSetzen, zeigeWarten } from "./mauszeiger";
 import { menuesStarten } from "./menueleiste";
 import type { Eintrag, Hintergrund, Lagebild } from "./menues";
+import { programm } from "./programme";
+import { programmStarten } from "./programm-fenster";
 import { KNOPF, symbol, symbolVorrat } from "./symbole";
 import { gleicheAb, legeAuf } from "./verlauf";
 
@@ -120,7 +122,8 @@ function neuesFenster(id: AppId): HTMLElement {
 }
 
 /** Meldet Mausbewegungen, bis die Taste losgelassen wird. Unter 5 px gilt es noch als Klick, erst dann beginnt es.
-    Solange gezogen wird, trägt die Seite `klasse`: Sie hält den Mauszeiger fest. */
+    Solange gezogen wird, trägt die Seite `klasse`: Sie hält den Mauszeiger fest. `haelt` gilt schon ab dem Drücken,
+    sonst nähme ein eingebettetes Programm dem Desktop die Maus weg. */
 function ziehe(
   start: PointerEvent,
   klasse: string,
@@ -131,6 +134,7 @@ function ziehe(
   const ende = new AbortController();
   const { signal } = ende;
   let laeuft = false;
+  document.body.classList.add("haelt");
   addEventListener(
     "pointermove",
     (e) => {
@@ -151,7 +155,7 @@ function ziehe(
       art,
       () => {
         ende.abort();
-        document.body.classList.remove(klasse);
+        document.body.classList.remove(klasse, "haelt");
         if (laeuft) beende?.();
       },
       { signal },
@@ -162,7 +166,9 @@ function ziehe(
 const bildVon = (el: HTMLElement | null | undefined) =>
   el?.isConnected
     ? (
-        el.querySelector(".vorschaubild, .bildchen") ?? el
+        el.querySelector(".vorschaubild, .bildchen") ??
+        el.closest(".karte")?.querySelector(".vorschaubild") ??
+        el
       ).getBoundingClientRect()
     : null;
 
@@ -188,6 +194,8 @@ function fensterStarten(
   let ansicht: Ansicht | null = null;
   let zuletztGeoeffnet = -Infinity;
   let gezogen = false;
+  /** Ein Programm wird gerade geschlossen, siehe `verlasse`. */
+  let verlaesst = false;
   let hintergrund: Hintergrund = "berg";
   /** Beim Laden, Abmelden und beim Wechsel zwischen PC und Handy stehen die Fenster sofort an ihrem Platz. */
   let bewegt = false;
@@ -269,6 +277,8 @@ function fensterStarten(
         }
         flaeche.append(el);
         if (f.id === "ueber") zeigeWahl();
+        const g = programm(f.id);
+        if (g) programmStarten(el, g);
       }
       el.inert = f.minimiert || (!pc() && zustand.aktiv !== f.id);
       el.classList.toggle("vorn", zustand.aktiv === f.id);
@@ -345,9 +355,34 @@ function fensterStarten(
     fokussiere();
   }
 
+  /** Schließt am Handy ein Programm. Die eingebettete Seite kann eigene Schritte in den Verlauf gelegt haben.
+      `navigation.back` überspringt sie. Ältere Browser kennen das nicht: Dort geht es so lange zurück, bis der eigene
+      Eintrag erreicht ist. Nur dann meldet sich `popstate`, und `folgeVerlauf` schließt das Fenster. Der iframe bleibt
+      bis dahin stehen: Ohne ihn überspringt Safari seine Schritte und verlässt die Seite. */
+  async function verlasse(id: AppId): Promise<void> {
+    if (window.navigation) return void navigation.back();
+    if (verlaesst) return;
+    verlaesst = true;
+    const el = elemente.get(id)!;
+    el.style.visibility = "hidden";
+    for (let n = 0; n < 30 && fensterVon(id); n++)
+      await new Promise<void>((weiter) => {
+        const fertig = () => {
+          clearTimeout(uhr);
+          removeEventListener("popstate", fertig);
+          weiter();
+        };
+        const uhr = setTimeout(fertig, 400);
+        addEventListener("popstate", fertig);
+        history.back();
+      });
+    if (fensterVon(id)) el.style.visibility = "";
+    verlaesst = false;
+  }
+
   function zu(id: AppId): void {
     // Am Handy geht auch Schließen über den Verlauf, sonst bliebe dort ein Eintrag ohne App zurück
-    if (!pc()) return history.back();
+    if (!pc()) return programm(id) ? void verlasse(id) : history.back();
     setze(schliesse(zustand, id));
     fokussiere(ausloeser.get(id), leistenplatz(id));
   }
