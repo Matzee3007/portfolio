@@ -11,7 +11,7 @@ Stand vom 2026-12-27. Gehört zu [[projects/portfolio/docs/Projektvision|Projekt
 
 ## Stand bei Sessionende
 
-- **Branch:** `main` (nach dem Merge von PR #PRNR)
+- **Branch:** `main` (nach dem Merge von PR #38)
 - **Offene PRs:** keine
 - **Nicht committet:** Screenshots der Mocks in `docs/mocks/` (`2026-12-26-*` und `2026-12-27-*`). Sie bleiben absichtlich
   außerhalb des Repos und können gelöscht werden, wenn du sie nicht mehr brauchst.
