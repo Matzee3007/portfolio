@@ -17,7 +17,7 @@ Cloudflare Workers führt Code und Dateien auf den Servern von Cloudflare weltwe
 
 ## Wofür wir es nutzen
 
-Hosting der Projekt-Insel. Adresse seit 2026-12-01: <https://portfolio.matzee3007.workers.dev>. Ab Phase 3 kommt
+Hosting des Portfolios. Adresse seit 2026-12-01: <https://portfolio.matzee3007.workers.dev>. Ab Phase 3 kommt
 eine eigene Domain dazu.
 
 ## Wichtige Begriffe
@@ -43,6 +43,8 @@ eine eigene Domain dazu.
 3. Seite von außen prüfen (siehe Befehle)
 
 ## Grenzen für die Videos der Stadt
+
+Galt für den Flug. Der Desktop hat keine Videos und lädt insgesamt 2,7 MB hoch (Vorschau vom 2026-12-27).
 
 - **Eine Datei darf höchstens 25 MiB groß sein** (Static Assets). Die Videos liegen darunter: `vor.mp4` und
   `rueck.mp4` je rund 21 MiB, die 1280er-Fassungen je rund 10 MiB. `src/flug/dateien.test.ts` prüft die Grenze.

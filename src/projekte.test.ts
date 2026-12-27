@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 import {
   bildPfad,
   projekte,
-  VIERTEL_NAME,
   vorzeigeprojekte,
   weitereProjekte,
 } from "./projekte";
@@ -10,46 +9,27 @@ import {
 const jpgs = Object.keys(import.meta.glob("../public/haus/bilder/*.jpg"));
 
 describe("projekte", () => {
-  it("ordnet jedes Projekt einem Viertel der Stadt zu", () => {
-    expect(Object.fromEntries(projekte.map((p) => [p.id, p.viertel]))).toEqual({
-      "quiz-poker": "spieleabend",
-      "musik-app": "spieleabend",
-      "karten-app": "spieleabend",
-      launcher: "spieleabend",
-      "sport-fantasy": "sport",
-      "football-sim-27": "sport",
-      "tages-dashboard": "ki-news",
-      "claude-ecosystem": "ki-news",
-    });
-    expect(VIERTEL_NAME).toEqual({
-      spieleabend: "Spieleabend",
-      "ki-news": "KI & News",
-      sport: "Sport",
-    });
+  it("hat die Fun Facts, die der Entwickler geliefert hat", () => {
+    const fakten = projekte.filter((p) => p.funFact).map((p) => p.id);
+    expect(fakten).toEqual([
+      "quiz-poker",
+      "sport-fantasy",
+      "football-sim-27",
+      "tages-dashboard",
+    ]);
+    expect(projekte.find((p) => p.id === "quiz-poker")!.funFact).toBe(
+      "Darts-WM ist bei mir Pflichtprogramm.",
+    );
   });
 
-  it("hat die Fun Facts aus dem Mock, Vereinsfarben nur bei Sport", () => {
-    const fakt = (id: string) => projekte.find((p) => p.id === id)!.funFact;
-    expect(fakt("quiz-poker")).toEqual({
-      text: "Darts-WM ist bei mir Pflichtprogramm.",
-      farben: [],
-    });
-    expect(fakt("sport-fantasy")?.farben).toHaveLength(5);
-    expect(fakt("football-sim-27")?.farben).toEqual([
-      "#02122b",
-      "#61bf26",
-      "#80858c",
-    ]);
-    for (const id of [
-      "musik-app",
-      "karten-app",
-      "launcher",
-      "claude-ecosystem",
-    ])
-      expect(fakt(id), id).toBeNull();
+  it("verspricht keine Schritte-Kachel, solange es sie nicht gibt", () => {
+    for (const p of projekte)
+      expect(JSON.stringify(p)).not.toMatch(/Schritte|Gesundheitsdaten/);
   });
-  it("enthält acht Projekte in der Reihenfolge der Inseln", () => {
+
+  it("enthält alle neun Projekte", () => {
     expect(projekte.map((p) => p.id)).toEqual([
+      "portfolio",
       "quiz-poker",
       "musik-app",
       "karten-app",
@@ -71,9 +51,8 @@ describe("projekte", () => {
     },
   );
 
-  it("claude-ecosystem ist die Werkstatt, Repo folgt", () => {
+  it("claude-ecosystem hat noch kein öffentliches Repo", () => {
     const p = projekte.find((x) => x.id === "claude-ecosystem")!;
-    expect(p.hausthema).toBe("Werkstatt");
     expect(p.repo).toBeNull();
     expect(p.codeHinweis).toBe("Repo folgt");
   });
@@ -82,7 +61,6 @@ describe("projekte", () => {
     for (const p of projekte) {
       for (const text of [
         p.name,
-        p.hausthema,
         p.kurzinfo,
         p.problemUndLoesung,
         p.gelernt,
@@ -122,6 +100,7 @@ describe("Bilder im Buch", () => {
 describe("vorzeigeprojekte", () => {
   it("ordnet die Vorzeigeprojekte fest", () => {
     expect(vorzeigeprojekte(projekte).map((p) => p.id)).toEqual([
+      "portfolio",
       "claude-ecosystem",
       "tages-dashboard",
       "quiz-poker",

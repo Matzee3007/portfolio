@@ -1,0 +1,2177 @@
+/* Gestaltung des Desktops nach dem Mock docs/mocks/2026-12-27-desktop-programme.html (ADR 0012).
+   Schriften liegen im Projekt (kein Abruf bei fremden Servern), Lizenz: public/schriften/OFL.txt */
+@font-face {
+  font-family: "Geist";
+  src: url("/schriften/geist.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Geist Mono";
+  src: url("/schriften/geist-mono.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+}
+[hidden] {
+  display: none !important;
+}
+
+/* Ohne JavaScript nur die Textfassung, mit JavaScript nur der Desktop */
+html.js #texte,
+html:not(.js) :is(.wand, .sperre, .menuezeile, .flaeche, .dock, .handyleiste) {
+  display: none;
+}
+
+html.js,
+html.js body {
+  height: 100%;
+}
+html.js body {
+  overflow: hidden;
+  color: var(--ink);
+  background: #10171a;
+  font:
+    15px/1.55 "Geist",
+    sans-serif;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-font-smoothing: antialiased;
+}
+/* :where() zählt nicht als Selektor: Die Regeln der einzelnen Bausteine gehen immer vor */
+:where(html.js) :is(h1, h2, h3, h4, p, ul, ol) {
+  margin: 0;
+}
+:where(html.js) :is(ul, ol) {
+  padding: 0;
+  list-style: none;
+}
+:where(html.js) a {
+  color: inherit;
+  text-underline-offset: 3px;
+}
+:where(html.js) button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+}
+:focus-visible {
+  outline: 2px solid var(--fokus);
+  outline-offset: 2px;
+}
+.flaeche:focus,
+.fenster:focus {
+  outline: 0;
+}
+
+/* Ein Akzent (Petrol), sonst neutrale Töne. --tisch: Schrift direkt auf dem Hintergrund */
+body.dunkel {
+  --ink: #e8edef;
+  --mut: #adbabf;
+  --blatt: #242d32;
+  --neben: #2b353b;
+  --linie: rgba(225, 240, 248, 0.1);
+  --rahmen: rgba(225, 240, 248, 0.22);
+  --akz: #62b9c7;
+  --akz-t: #08191d;
+  --fokus: #7ccbd7;
+  --rot: #f09a8d;
+  --gut: #84cfa2;
+  --warn: #e3b566;
+  --marke: #2f7482;
+  --leiste: rgba(27, 36, 41, 0.93);
+  --tief-1: 0 2px 5px rgba(0, 0, 0, 0.3), 0 12px 30px rgba(0, 0, 0, 0.4);
+  --tief-2:
+    0 2px 6px rgba(0, 0, 0, 0.34), 0 18px 40px rgba(0, 0, 0, 0.4),
+    0 44px 90px rgba(0, 0, 0, 0.42);
+  --licht: inset 0 1px 0 rgba(255, 255, 255, 0.11);
+  --kante: rgba(225, 240, 248, 0.16);
+  --hebe: rgba(225, 242, 250, 0.08);
+  --feld: #354148;
+  --tisch: #e8edef;
+}
+html.js body.dunkel {
+  color-scheme: dark;
+}
+body.hell {
+  --ink: #1b2428;
+  --mut: #586469;
+  --blatt: #fff;
+  --neben: #f6f8f8;
+  --linie: rgba(22, 42, 50, 0.1);
+  --rahmen: rgba(22, 42, 50, 0.16);
+  --akz: #0f6473;
+  --akz-t: #fff;
+  --fokus: #0f7a8c;
+  --rot: #a83c32;
+  --gut: #1b7145;
+  --warn: #865807;
+  --marke: #a9d3da;
+  --leiste: rgba(250, 252, 252, 0.92);
+  --tief-1:
+    0 2px 5px rgba(10, 30, 38, 0.07), 0 10px 26px rgba(10, 30, 38, 0.13);
+  --tief-2:
+    0 2px 6px rgba(10, 30, 38, 0.08), 0 18px 40px rgba(10, 30, 38, 0.14),
+    0 40px 80px rgba(10, 30, 38, 0.14);
+  --licht: inset 0 1px 0 #fff;
+  --kante: rgba(22, 42, 50, 0.18);
+  --hebe: rgba(22, 42, 50, 0.06);
+  --feld: #fff;
+  --tisch: #1b2428;
+}
+html.js body.hell {
+  color-scheme: light;
+}
+body[data-wand="stadt"] {
+  --tisch: #fff;
+}
+
+/* Hintergrund: Bergkette aus Blender, hochkant ein eigener Ausschnitt. Andere wählt der Besucher (data-wand) */
+.wand {
+  position: fixed;
+  inset: 0;
+  background: #2b3a40 url("/desktop/bergkette.jpg") 50% 50% / cover;
+}
+.wand::before {
+  content: "";
+  position: absolute;
+}
+/* rechts, wo die Symbole stehen, ruhiger und dunkler */
+.pc .wand::before {
+  inset: 0 0 0 auto;
+  width: 420px;
+  background: linear-gradient(
+    to left,
+    rgba(9, 24, 31, 0.62),
+    rgba(9, 24, 31, 0.52) 32%,
+    transparent
+  );
+}
+/* Am Handy liegen Beschriftungen überall auf dem Bild, deshalb etwas dunkler */
+.handy .wand::before {
+  inset: 0;
+  background: rgba(6, 18, 23, 0.55);
+}
+@media (orientation: portrait) {
+  .handy .wand {
+    background-image: url("/desktop/bergkette-hoch.jpg");
+  }
+}
+
+body[data-wand="stadt"] .wand {
+  background-image: url("/desktop/stadt.jpg");
+}
+body[data-wand="hell"] .wand {
+  background: #dbe4e6 url("/desktop/hell.svg") 50% 50% / cover;
+}
+body[data-wand="hell"] .wand::before,
+body[data-wand="hell"] .schleier {
+  display: none;
+}
+
+/* Anmeldung */
+.gesperrt :is(.menuezeile, .menue, .flaeche, .dock, .handyleiste) {
+  visibility: hidden;
+}
+.sperre {
+  position: fixed;
+  inset: 0;
+  overflow: hidden auto;
+  color: var(--tisch);
+  background: #10171a;
+}
+.sperre .wand {
+  transform: scale(1.06);
+}
+.schleier {
+  position: fixed;
+  inset: 0;
+  background: radial-gradient(
+    ellipse 46% 62% at 50% 50%,
+    rgba(6, 18, 23, 0.66),
+    rgba(6, 18, 23, 0.6) 45%,
+    rgba(6, 18, 23, 0.2)
+  );
+}
+.sperr-inhalt {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: 100%;
+  padding: 44px 24px 30px;
+  text-align: center;
+}
+.sperr-mitte {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(32px, 8.5vh, 76px);
+  margin: auto 0;
+}
+.sperr-zeit time {
+  display: block;
+  font-size: clamp(76px, 16.5vh, 136px);
+  font-weight: 250;
+  font-variant-numeric: tabular-nums;
+  line-height: 0.95;
+  letter-spacing: -0.045em;
+}
+.sperr-zeit span {
+  display: block;
+  margin-top: 12px;
+  font-size: 19px;
+  font-weight: 450;
+}
+.wer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+.bildnis {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 88px;
+  height: 88px;
+  border-radius: 50%;
+  background: #018994;
+}
+.hell .bildnis {
+  background: #0f6473;
+}
+.bildnis svg {
+  width: 48px;
+}
+.bildnis .kreisel {
+  position: absolute;
+  inset: -7px;
+  width: auto;
+  opacity: 0;
+  stroke: var(--akz);
+}
+[data-wand="stadt"] .kreisel {
+  stroke: #fff;
+}
+.meldet-an .kreisel {
+  opacity: 1;
+  animation: dreh 0.8s linear infinite;
+}
+@keyframes dreh {
+  to {
+    transform: rotate(1turn);
+  }
+}
+.meldet-an .rein {
+  opacity: 0.5;
+}
+.sperr-zeit,
+.wer {
+  animation: aufgehen 0.9s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+.wer {
+  animation-delay: 0.12s;
+}
+@keyframes aufgehen {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+html.js .wer h1 {
+  font-size: 25px;
+  font-weight: 620;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+html.js .wer p {
+  margin: 3px 0 20px;
+}
+html.js .rein {
+  min-height: 42px;
+  padding: 8px 26px;
+  border-radius: 9px;
+  color: var(--akz-t);
+  background: var(--akz);
+  font-weight: 580;
+  text-align: center;
+}
+.dunkel .rein {
+  text-shadow: none;
+}
+.rein:hover {
+  filter: brightness(1.12);
+}
+.rein:active {
+  filter: brightness(0.9);
+}
+.handy .sperr-inhalt {
+  padding: 56px 24px max(22px, env(safe-area-inset-bottom));
+}
+.handy .sperr-zeit time {
+  font-size: clamp(64px, min(25vw, 18vh), 120px);
+}
+html.js .handy .rein {
+  min-width: 250px;
+  min-height: 50px;
+  border-radius: 12px;
+  font-size: 16.5px;
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  .handy .sperr-inhalt {
+    padding: 18px 44px 8px;
+  }
+  .handy .sperr-mitte {
+    flex-direction: row;
+    gap: 72px;
+  }
+  .handy .wer {
+    gap: 8px;
+  }
+  .handy .bildnis {
+    width: 64px;
+    height: 64px;
+  }
+  .handy .bildnis svg:not(.kreisel) {
+    width: 36px;
+  }
+  html.js .handy .wer p {
+    margin-bottom: 12px;
+  }
+}
+
+/* Menüleiste */
+.menuezeile {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 9000;
+  display: flex;
+  align-items: center;
+  height: 28px;
+  padding: 0 8px;
+  border-bottom: 1px solid var(--linie);
+  background: var(--leiste);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+  font-size: 13px;
+  white-space: nowrap;
+}
+.menuezeile nav {
+  display: flex;
+  align-items: center;
+  height: 100%;
+}
+.menuezeile .rechts {
+  margin-left: auto;
+}
+.menuezeile :is(button, a) {
+  display: flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 10px;
+  border-radius: 5px;
+  text-decoration: none;
+}
+.menuezeile :is(button, a):hover,
+.menuezeile [aria-expanded="true"] {
+  background: var(--hebe);
+}
+.menuezeile :focus-visible {
+  outline-offset: -2px;
+}
+.menuezeile .sys {
+  padding: 0 8px;
+}
+.menuezeile .sys svg {
+  width: 21px;
+  height: 13px;
+}
+.menuezeile .appname {
+  font-weight: 620;
+}
+.uhr {
+  padding: 0 6px 0 10px;
+  font-variant-numeric: tabular-nums;
+}
+.uhr span {
+  margin-right: 9px;
+}
+
+/* Menüs */
+.menue {
+  position: absolute;
+  z-index: 9100;
+  min-width: 232px;
+  padding: 5px;
+  border: 1px solid var(--rahmen);
+  border-radius: 9px;
+  background: var(--blatt);
+  box-shadow: var(--tief-1);
+  font-size: 13.5px;
+}
+.menue :is(button, a) {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  width: 100%;
+  min-height: 28px;
+  padding: 4px 12px 4px 7px;
+  border-radius: 5px;
+  text-decoration: none;
+}
+.menue i {
+  flex: none;
+  width: 14px;
+  height: 14px;
+}
+.menue i svg {
+  display: block;
+  width: 13px;
+}
+.menue kbd {
+  margin-left: auto;
+  padding-left: 24px;
+  color: var(--mut);
+  font: inherit;
+}
+.menue :is(button:enabled, a):is(:hover, :focus) {
+  outline: 0;
+  color: var(--akz-t);
+  background: var(--akz);
+}
+.menue :is(button:enabled, a):is(:hover, :focus) kbd {
+  color: inherit;
+}
+.menue button:disabled {
+  opacity: 0.42;
+}
+.menue hr {
+  margin: 5px 8px;
+  border: 0;
+  border-top: 1px solid var(--linie);
+}
+html.js .menue p {
+  padding: 3px 8px 2px 28px;
+  color: var(--mut);
+  font-size: 12.5px;
+  font-weight: 550;
+}
+
+.flaeche {
+  position: absolute;
+  inset: 28px 0 0;
+  overflow: hidden;
+}
+
+/* Symbole */
+.symbol {
+  width: 104px;
+  min-height: 100px;
+  padding: 6px 2px 4px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  line-height: 1.25;
+  font-weight: 500;
+  text-align: center;
+  border-radius: 10px;
+  touch-action: none;
+}
+.symbol .bildchen {
+  width: 58px;
+  height: 58px;
+  display: block;
+  pointer-events: none;
+}
+.symbol .bildchen > svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: visible;
+}
+#symbole .bildchen > svg,
+.handyleiste .bildchen > svg,
+.dock button > svg {
+  filter: drop-shadow(0 1px 2px rgba(10, 30, 38, 0.13));
+}
+.symbol .n {
+  padding: 1px 7px 2px;
+  border-radius: 5px;
+  overflow-wrap: anywhere;
+  pointer-events: none;
+}
+.symbol small {
+  display: block;
+  font-size: 12.5px;
+  font-weight: 400;
+  color: var(--mut);
+  pointer-events: none;
+}
+#symbole .symbol {
+  color: var(--tisch);
+}
+.pc #symbole .symbol {
+  position: absolute;
+}
+:is(.dunkel, [data-wand="stadt"])
+  :is(#symbole .symbol, .sperr-zeit, .wer > div:last-child) {
+  text-shadow:
+    0 1px 2px rgba(2, 14, 20, 0.75),
+    0 0 9px rgba(2, 14, 20, 0.55);
+}
+.symbol.an .n,
+body #symbole .symbol.an .n {
+  color: var(--akz-t);
+  background: var(--akz);
+  text-shadow: none;
+}
+#symbole .symbol.an .bildchen {
+  border-radius: 13px;
+  background: var(--hebe);
+  box-shadow: 0 0 0 4px var(--hebe);
+}
+.symbol:focus-visible {
+  outline-offset: -1px;
+}
+[data-wand="stadt"] #symbole .symbol:focus-visible {
+  outline-color: #fff;
+}
+#lasso {
+  position: absolute;
+  z-index: 5;
+  border: 1px solid var(--akz);
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--akz) 12%, transparent);
+  pointer-events: none;
+}
+.symbol .bildchen {
+  transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.pc #symbole .symbol::before {
+  content: "";
+  position: absolute;
+  inset: 0 2px -2px;
+  z-index: -1;
+  border-radius: 14px;
+  background: rgba(228, 242, 248, 0.17);
+  box-shadow: inset 0 0 0 1px rgba(228, 242, 248, 0.26);
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+[data-wand="hell"].pc #symbole .symbol::before {
+  background: rgba(255, 255, 255, 0.5);
+}
+.pc #symbole .symbol {
+  z-index: 0;
+}
+.pc #symbole .symbol:is(:hover, :focus-visible)::before {
+  opacity: 1;
+}
+.pc #symbole .symbol:is(:hover, :focus-visible) .bildchen {
+  transform: translateY(-2px) scale(1.05);
+}
+.pc #symbole .symbol:active .bildchen {
+  transform: scale(0.95);
+}
+
+/* App-Leiste */
+.dock {
+  position: absolute;
+  z-index: 8900;
+  left: 50%;
+  bottom: 10px;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 7px 7px;
+  border-radius: 16px;
+  background: var(--leiste);
+  backdrop-filter: blur(12px);
+  border: 1px solid var(--rahmen);
+  box-shadow: var(--licht), var(--tief-1);
+}
+.dock .offen {
+  display: flex;
+  gap: 4px;
+}
+.dock button {
+  position: relative;
+  width: 46px;
+  height: 46px;
+  padding: 2px;
+  border-radius: 12px;
+}
+.dock button > svg {
+  width: 42px;
+  height: 42px;
+  display: block;
+  transition: transform 0.15s ease-out;
+}
+.dock button:hover > svg,
+.dock button:focus-visible > svg {
+  transform: translateY(-3px);
+}
+.dock button:active > svg {
+  filter: brightness(0.9);
+}
+.dock hr {
+  border: 0;
+  width: 1px;
+  height: 32px;
+  background: var(--rahmen);
+  margin: 0 5px;
+}
+.dock .laeuft::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -4px;
+  width: 4px;
+  height: 4px;
+  margin-left: -2px;
+  border-radius: 50%;
+  background: var(--mut);
+}
+.dock .laeuft.vorn::after {
+  width: 12px;
+  margin-left: -6px;
+  border-radius: 2px;
+  background: var(--akz);
+}
+.dock .weg > svg {
+  opacity: 0.6;
+}
+.dock .schildchen {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 13px);
+  transform: translateX(-50%);
+  padding: 4px 10px 5px;
+  border-radius: 7px;
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  background: var(--blatt);
+  border: 1px solid var(--rahmen);
+  box-shadow: var(--tief-1);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+.dock button:is(:hover, :focus-visible) .schildchen {
+  opacity: 1;
+  visibility: visible;
+}
+
+/* Fenster */
+.fenster {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  border-radius: 11px;
+  box-shadow:
+    0 0 0 1px var(--rahmen),
+    var(--tief-1);
+}
+.fenster.vorn {
+  box-shadow:
+    0 0 0 1px var(--rahmen),
+    var(--tief-2);
+}
+.fenster:not(.vorn) .titel {
+  background: var(--neben);
+}
+.titel {
+  flex: none;
+  height: 42px;
+  display: flex;
+  align-items: center;
+  padding: 0 7px 0 14px;
+  background: var(--blatt);
+  color: var(--mut);
+  border-radius: 11px 11px 0 0;
+  border-bottom: 1px solid var(--linie);
+  box-shadow: var(--licht);
+  touch-action: none;
+}
+.vorn .titel {
+  color: var(--ink);
+}
+.titel h2 {
+  font:
+    580 13.5px/1 Geist,
+    sans-serif;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  white-space: nowrap;
+}
+.titel h2 svg {
+  width: 20px;
+  height: 20px;
+  flex: none;
+}
+.fenster:not(.vorn) .titel h2 svg {
+  opacity: 0.55;
+}
+.titel h2 span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding: 3px 0;
+}
+.titel .kn {
+  margin-left: auto;
+  display: flex;
+  gap: 2px;
+  flex: none;
+  color: var(--mut);
+}
+.titel .kn button {
+  width: 32px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border-radius: 6px;
+}
+.titel .kn svg {
+  width: 13px;
+  height: 13px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.3;
+}
+.titel .kn button:hover {
+  background: var(--hebe);
+  color: var(--ink);
+}
+.titel .kn [data-tu="zu"]:hover {
+  background: #b5473c;
+  color: #fff;
+}
+.titel .kn :focus-visible {
+  outline-offset: -2px;
+}
+.titel .zurueck {
+  display: none;
+}
+.koerper {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--blatt);
+  border-radius: 0 0 11px 11px;
+  overflow: hidden;
+  container: fenster / inline-size;
+}
+[data-kante] {
+  position: absolute;
+  z-index: 3;
+}
+[data-kante="n"],
+[data-kante="s"] {
+  left: 10px;
+  right: 10px;
+  height: 8px;
+}
+[data-kante="n"] {
+  top: -5px;
+}
+[data-kante="s"] {
+  bottom: -5px;
+}
+[data-kante="w"],
+[data-kante="o"] {
+  top: 10px;
+  bottom: 10px;
+  width: 8px;
+}
+[data-kante="w"] {
+  left: -5px;
+}
+[data-kante="o"] {
+  right: -5px;
+}
+[data-kante="nw"],
+[data-kante="no"],
+[data-kante="sw"],
+[data-kante="so"] {
+  width: 14px;
+  height: 14px;
+}
+[data-kante="nw"] {
+  left: -5px;
+  top: -5px;
+}
+[data-kante="no"] {
+  right: -5px;
+  top: -5px;
+}
+[data-kante="sw"] {
+  left: -5px;
+  bottom: -5px;
+}
+[data-kante="so"] {
+  right: -5px;
+  bottom: -5px;
+}
+.fenster.gross [data-kante] {
+  display: none;
+}
+
+/* Bausteine in Fenstern */
+
+.rolle {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 30px 34px 40px;
+  user-select: text;
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--mut) 55%, transparent) transparent;
+}
+
+.rolle:focus-visible {
+  outline: 2px solid var(--fokus);
+  outline-offset: -2px;
+}
+
+.vor {
+  font-size: 17px;
+  line-height: 1.45;
+  margin-top: 8px;
+}
+
+.mut {
+  color: var(--mut);
+}
+
+.haupt,
+.zweit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 34px;
+  padding: 6px 15px;
+  border-radius: 8px;
+  font-weight: 560;
+  font-size: 14px;
+  text-decoration: none;
+}
+
+.haupt {
+  color: var(--akz-t);
+  background: var(--akz);
+}
+
+.zweit {
+  background: var(--feld);
+  box-shadow: inset 0 0 0 1px var(--rahmen);
+}
+
+.haupt:hover {
+  filter: brightness(1.1);
+}
+.zweit:hover {
+  background: var(--hebe);
+}
+
+.haupt:active,
+.zweit:active {
+  filter: brightness(0.9);
+}
+
+.text {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  font-weight: 550;
+}
+
+.leiste-oben {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--linie);
+  background: var(--blatt);
+  font-size: 14px;
+  min-height: 48px;
+}
+
+.fuss {
+  flex: none;
+  border-top: 1px solid var(--linie);
+  background: var(--neben);
+  color: var(--mut);
+  font-size: 13px;
+  padding: 5px 14px;
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+/* Dokument (Über mich) */
+.lineal {
+  flex: none;
+  height: 22px;
+  background: var(--neben);
+  border-bottom: 1px solid var(--linie);
+  color: var(--mut);
+}
+.lineal svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  opacity: 0.6;
+}
+.zoom {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-variant-numeric: tabular-nums;
+}
+.zoom button {
+  width: 30px;
+  height: 28px;
+  border-radius: 7px;
+  display: grid;
+  place-items: center;
+  font-size: 17px;
+}
+.zoom button:hover {
+  background: var(--hebe);
+}
+.zoom output {
+  width: 46px;
+  text-align: center;
+}
+.rolle.dok {
+  background: color-mix(in srgb, var(--ink) 4%, var(--neben));
+  padding: 22px 24px 30px;
+}
+.dokument {
+  background: var(--blatt);
+  max-width: 600px;
+  margin: 0 auto;
+  padding: 46px 54px 52px;
+  box-shadow: 0 0 0 1px var(--linie);
+}
+.dokument h3 {
+  font:
+    640 32px/1.15 Geist,
+    sans-serif;
+  letter-spacing: -0.025em;
+}
+.dokument h4 {
+  font-size: 17px;
+  font-weight: 650;
+  margin: 24px 0 4px;
+}
+.dokument li {
+  padding-left: 18px;
+  position: relative;
+}
+.dokument li::before {
+  content: "";
+  position: absolute;
+  left: 2px;
+  top: 0.62em;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+/* Mail (Kontakt) */
+.leiste-oben.mail {
+  justify-content: flex-start;
+  gap: 9px;
+}
+.mailkopf {
+  flex: none;
+  padding: 16px 24px 12px;
+  display: flex;
+  gap: 13px;
+  align-items: center;
+  border-bottom: 1px solid var(--linie);
+}
+.mailkopf svg {
+  width: 46px;
+  height: 46px;
+  flex: none;
+}
+.mailkopf b {
+  display: block;
+  font-size: 17px;
+  font-weight: 650;
+  line-height: 1.3;
+}
+.mailkopf span {
+  color: var(--mut);
+  font-size: 14px;
+}
+.mailtext {
+  font-size: 16px;
+  line-height: 1.55;
+}
+.mailtext p + p {
+  margin-top: 13px;
+}
+.mailtext a {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.leiste-oben.mitte {
+  justify-content: center;
+}
+.rolle h3.gross {
+  font:
+    640 27px/1.2 Geist,
+    sans-serif;
+  letter-spacing: -0.022em;
+}
+.rolle h3.m {
+  font:
+    600 15px/1.4 Geist,
+    sans-serif;
+  margin: 28px 0 5px;
+}
+.wege {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 20px;
+  align-items: center;
+  margin-top: 20px;
+}
+.foto {
+  width: 100%;
+  aspect-ratio: 16/8.4;
+  object-fit: cover;
+  object-position: 50% 0;
+  display: block;
+  margin-top: 20px;
+  border-radius: 9px;
+  box-shadow: 0 0 0 1px var(--linie);
+}
+.ohnebild {
+  margin-top: 20px;
+  height: 128px;
+  background: color-mix(in srgb, var(--f) 26%, var(--blatt));
+  border-radius: 9px;
+  box-shadow: inset 0 0 0 1px var(--linie);
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 0 24px;
+  font-size: 14px;
+}
+.ohnebild svg {
+  width: 78px;
+  height: 78px;
+  flex: none;
+}
+.zwei {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 30px;
+}
+
+/* Umschalter für die Reiter */
+.umschalter {
+  display: inline-flex;
+  padding: 2px;
+  border-radius: 9px;
+  background: var(--hebe);
+}
+.umschalter button {
+  min-height: 28px;
+  padding: 2px 16px;
+  border-radius: 7px;
+  font-size: 14px;
+  font-weight: 550;
+  color: var(--mut);
+  display: flex;
+  align-items: center;
+}
+.umschalter button[aria-selected="true"] {
+  color: var(--ink);
+  background: var(--feld);
+  box-shadow:
+    0 0 0 1px var(--linie),
+    0 1px 2px rgba(10, 30, 38, 0.08);
+}
+
+/* Dateimanager (Projekte) */
+.dateien {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 178px minmax(0, 1fr);
+}
+.seite {
+  background: var(--neben);
+  overflow: auto;
+  border-right: 1px solid var(--linie);
+  padding: 12px 9px;
+  font-size: 14px;
+}
+.seite p {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--mut);
+  padding: 0 9px 3px;
+}
+.seite button + p {
+  margin-top: 16px;
+}
+.seite button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 4px 9px;
+  border-radius: 7px;
+  min-height: 30px;
+}
+.seite button svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  color: var(--akz);
+}
+.seite button span {
+  margin-left: auto;
+  color: var(--mut);
+  font-variant-numeric: tabular-nums;
+}
+.seite button:hover {
+  background: var(--hebe);
+}
+.seite button[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--akz) 13%, transparent);
+  font-weight: 560;
+}
+.seite :focus-visible {
+  outline-offset: -2px;
+}
+
+/* Willkommen */
+.willk {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 24px 32px 28px;
+  text-align: center;
+}
+.willk h3 {
+  font:
+    640 30px/1.15 Geist,
+    sans-serif;
+  letter-spacing: -0.025em;
+}
+.willk .r {
+  font-size: 16px;
+  color: var(--mut);
+  margin: 4px 0 20px;
+}
+.willk .wege {
+  margin-top: 18px;
+  justify-content: center;
+}
+
+/* Projekte mit Vorschaubild: in Willkommen, im Fenster „Projekte“ und am Handy */
+.vorne {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin: 0 -10px;
+}
+.projekt {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  padding: 10px 10px 12px;
+  border-radius: 12px;
+  min-width: 0;
+}
+.projekt:focus-visible {
+  outline-offset: -2px;
+}
+.vorschaubild {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 16/10;
+  flex: none;
+  overflow: hidden;
+  border-radius: 8px;
+  background: var(--neben);
+  box-shadow:
+    0 0 0 1px var(--rahmen),
+    0 5px 14px rgba(0, 0, 0, 0.2);
+}
+.vorschaubild img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.vorschaubild.leer {
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--f) 30%, var(--blatt));
+}
+.leer svg {
+  width: 34%;
+}
+.vorschaubild :is(img, svg) {
+  transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.vorschaubild::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 2px var(--fokus);
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+.angaben {
+  min-width: 0;
+  flex: 1;
+}
+.kopfzeile {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.kopfzeile svg {
+  width: 22px;
+  height: 22px;
+  flex: none;
+}
+.projekt b {
+  font-size: 15.5px;
+  font-weight: 640;
+  line-height: 1.3;
+}
+.projekt small {
+  margin-left: auto;
+  font-size: 12.5px;
+  color: var(--mut);
+  white-space: nowrap;
+}
+.satz {
+  display: block;
+  margin-top: 4px;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--mut);
+}
+.projekt:is(.pc *:hover, :focus-visible) {
+  background: var(--hebe);
+}
+.projekt:is(.pc *:hover, :focus-visible) .vorschaubild::after {
+  opacity: 1;
+}
+.projekt:is(.pc *:hover, :focus-visible) .satz {
+  color: var(--ink);
+}
+.projekt:is(.pc *:hover, :focus-visible) .vorschaubild :is(img, svg) {
+  transform: scale(1.035);
+}
+.projekt:active {
+  background: color-mix(in srgb, var(--akz) 18%, transparent);
+}
+.galerie {
+  min-height: 0;
+  overflow: auto;
+  padding: 16px 14px 24px;
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--mut) 55%, transparent) transparent;
+}
+.galerie h3 {
+  font:
+    640 17px/1.3 Geist,
+    sans-serif;
+  padding: 0 10px 4px;
+}
+.galerie div + h3 {
+  margin-top: 18px;
+}
+/* oben zwei große, darunter drei kleinere Karten */
+.gross-klein {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 6px 2px;
+}
+.gross-klein .projekt {
+  grid-column: span 2;
+}
+.gross-klein .projekt:nth-child(-n + 2) {
+  grid-column: span 3;
+}
+.kompakt {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2px;
+}
+.kompakt .projekt {
+  flex-direction: row;
+  gap: 13px;
+}
+.kompakt .vorschaubild {
+  width: 84px;
+  height: 62px;
+  aspect-ratio: auto;
+}
+.kompakt .leer svg {
+  width: 38px;
+}
+/* Unter der Überschrift „In Arbeit“ wäre der Hinweis doppelt */
+.kompakt small {
+  display: none;
+}
+@media (max-height: 660px) {
+  .willk {
+    padding: 14px 32px 16px;
+  }
+  .willk .r {
+    margin-bottom: 12px;
+  }
+  .willk .vorschaubild {
+    aspect-ratio: 16/7.5;
+  }
+  .willk img {
+    object-position: 50% 0;
+  }
+}
+
+.platz {
+  border: 1px dashed var(--warn);
+  padding: 9px 13px;
+  font-size: 14px;
+  border-radius: 8px;
+}
+.platz + .karte-weg {
+  margin-top: 20px;
+}
+
+/* Lernweg */
+.einleitung {
+  max-width: 62ch;
+}
+.rolle .einleitung {
+  margin-top: 8px;
+}
+.karte-weg {
+  display: block;
+  margin: 0 0 6px;
+  max-width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.legende {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  font-size: 14px;
+  color: var(--mut);
+  margin-bottom: 26px;
+}
+.legende span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.z {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+.a-verworfen {
+  color: var(--rot);
+}
+.a-stolperstein {
+  color: var(--warn);
+}
+.a-durchbruch {
+  color: var(--gut);
+}
+.a-entscheidung,
+.a-aktuell {
+  color: var(--ink);
+}
+.strahl > li {
+  display: grid;
+  grid-template-columns: 112px 26px 1fr;
+  column-gap: 14px;
+  position: relative;
+  padding-bottom: 32px;
+}
+.strahl > li::before {
+  content: "";
+  position: absolute;
+  left: 138px;
+  top: 6px;
+  bottom: -6px;
+  width: 2px;
+  background: color-mix(in srgb, var(--ink) 32%, var(--blatt));
+}
+.strahl > li:last-child::before {
+  display: none;
+}
+.strahl .datum {
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: var(--mut);
+  text-align: right;
+  padding-top: 3px;
+  font-variant-numeric: tabular-nums;
+}
+.strahl .punkt {
+  width: 26px;
+  height: 28px;
+  background: var(--blatt);
+  display: grid;
+  place-items: center;
+  position: relative;
+  z-index: 1;
+}
+.strahl .punkt .z {
+  width: 22px;
+  height: 22px;
+}
+.strahl .art {
+  font-size: 14px;
+  font-weight: 600;
+}
+.strahl h4 {
+  font:
+    660 18.5px/1.3 Geist,
+    sans-serif;
+  letter-spacing: -0.015em;
+}
+.strahl p {
+  max-width: 62ch;
+  margin-top: 5px;
+}
+.gelernt {
+  font-weight: 600;
+}
+.bilder {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 14px;
+  margin-top: 14px;
+}
+.bilder.eins {
+  grid-template-columns: minmax(0, 350px);
+}
+.bilder.zweie {
+  grid-template-columns: 1fr 1fr;
+}
+.bild {
+  display: block;
+  align-self: start;
+  width: 100%;
+}
+.bild img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 7px;
+  background: var(--neben);
+  box-shadow: 0 0 0 1px var(--linie);
+}
+.bild:hover img {
+  box-shadow: 0 0 0 2px var(--akz);
+}
+.bild > span {
+  display: block;
+  font-size: 13.5px;
+  color: var(--mut);
+  margin-top: 6px;
+  line-height: 1.35;
+}
+.bild.weg img {
+  filter: grayscale(0.75) opacity(0.8);
+}
+.bild.weg:hover img {
+  filter: none;
+}
+.wegliste {
+  margin-top: 18px;
+}
+.wegliste button {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 40px 170px 1fr auto;
+  gap: 14px;
+  align-items: center;
+  padding: 8px;
+  border-radius: 9px;
+  min-height: 62px;
+}
+.wegliste button + button {
+  box-shadow: 0 -1px 0 var(--linie);
+}
+.wegliste button:hover {
+  background: var(--hebe);
+}
+.wegliste button > svg {
+  width: 40px;
+  height: 40px;
+}
+.wegliste b {
+  font-weight: 620;
+  display: block;
+  line-height: 1.3;
+}
+.wegliste small {
+  font-size: 13.5px;
+  color: var(--mut);
+}
+.wegliste .karte-weg {
+  margin: 0;
+}
+.wegliste i svg {
+  width: 12px;
+  height: 12px;
+  display: block;
+  color: var(--mut);
+  transform: scaleX(-1);
+}
+
+/* Papierkorb */
+.dateien.mit-vorschau {
+  grid-template-columns: minmax(0, 1fr) 290px;
+}
+.ablage {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 14px 12px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+  gap: 10px 4px;
+  grid-auto-rows: max-content;
+  align-content: start;
+  justify-items: center;
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--mut) 55%, transparent) transparent;
+}
+.ablage .symbol {
+  width: 100%;
+  max-width: 122px;
+  touch-action: manipulation;
+}
+.ablage .symbol.an .bildchen {
+  border-radius: 6px;
+  box-shadow:
+    0 0 0 4px var(--hebe),
+    0 0 0 5px var(--akz);
+}
+.ablage .foto-k {
+  width: 94px;
+  height: 59px;
+}
+.ablage .foto-k img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border: 3px solid #fff;
+  border-radius: 4px;
+}
+.ablage .n {
+  font-size: 12.5px;
+  padding: 1px 4px 2px;
+}
+.vorschau {
+  border-left: 1px solid var(--linie);
+  background: var(--neben);
+  padding: 16px;
+  overflow: auto;
+  font-size: 14.5px;
+  user-select: text;
+}
+.vorschau h3 {
+  font-size: 15px;
+  font-weight: 650;
+  margin-top: 12px;
+  overflow-wrap: anywhere;
+}
+.vorschau p {
+  margin-top: 5px;
+}
+.vorschau .text {
+  display: block;
+  margin-top: 12px;
+}
+
+/* Bildbetrachter */
+.betrachter {
+  flex: 1;
+  min-height: 0;
+  background: #14191c;
+  padding: 18px;
+}
+.betrachter img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.unterschrift {
+  flex: none;
+  padding: 11px 16px;
+  font-size: 14.5px;
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+  align-items: baseline;
+  border-top: 1px solid var(--linie);
+  user-select: text;
+}
+.unterschrift .text {
+  flex: none;
+}
+
+/* Terminal */
+.fenster[data-id="terminal"] .koerper {
+  background: #151d21;
+}
+.konsole {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  color: #dbe4e7;
+  font:
+    13.5px/1.6 "Geist Mono",
+    monospace;
+  padding: 12px 16px;
+  user-select: text;
+  scrollbar-width: thin;
+  scrollbar-color: #66757c transparent;
+}
+.konsole pre {
+  margin: 0;
+  font: inherit;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.konsole .ein {
+  color: #fff;
+}
+.konsole .ein::before {
+  content: "besucher@md ~ ";
+  color: #7fd6e2;
+}
+.konsole label {
+  color: #7fd6e2;
+}
+.konsole form {
+  display: flex;
+  white-space: pre;
+}
+.konsole input {
+  flex: 1;
+  min-width: 0;
+  font: inherit;
+  color: #fff;
+  background: none;
+  border: 0;
+  outline: 0;
+  padding: 0;
+  caret-color: #7fd6e2;
+}
+
+/* Inhalt richtet sich nach dem Fenster, nicht nach dem Bildschirm */
+@container fenster (max-width: 620px) {
+  .dateien.mit-vorschau .vorschau {
+    flex: 0 1 46%;
+    border-left: 0;
+    border-top: 1px solid var(--linie);
+  }
+  .unterschrift {
+    flex-direction: column;
+    gap: 6px;
+  }
+  .strahl > li {
+    grid-template-columns: 26px 1fr;
+    column-gap: 12px;
+  }
+  .strahl > li::before {
+    left: 12px;
+  }
+  .strahl .punkt {
+    grid-row: 1 / span 2;
+    grid-column: 1;
+  }
+  .strahl .datum {
+    grid-column: 2;
+    text-align: left;
+  }
+  .strahl .inhalt {
+    grid-column: 2;
+    min-width: 0;
+  }
+  .wegliste button {
+    grid-template-columns: 40px 1fr auto;
+  }
+  .wegliste .mitte {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+  .zwei {
+    display: block;
+  }
+  .rolle h3.gross {
+    font-size: 26px;
+  }
+  .dateien {
+    display: flex;
+    flex-direction: column;
+  }
+  .galerie {
+    flex: 1;
+  }
+  .seite {
+    flex: none;
+    display: flex;
+    border-right: 0;
+    border-bottom: 1px solid var(--linie);
+    padding: 7px;
+    gap: 4px;
+  }
+  .seite p,
+  .seite [data-auf] {
+    display: none;
+  }
+  .seite button {
+    justify-content: center;
+  }
+  .seite button span {
+    margin: 0;
+  }
+  .gross-klein,
+  .kompakt {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .gross-klein .projekt:nth-child(n) {
+    grid-column: 1;
+  }
+  .gross-klein .ohne {
+    flex-direction: row;
+    gap: 13px;
+  }
+  .gross-klein .ohne .vorschaubild {
+    width: 84px;
+    height: 62px;
+    aspect-ratio: auto;
+  }
+  .gross-klein .ohne .leer svg {
+    width: 38px;
+  }
+  .rolle {
+    padding: 20px 20px 36px;
+  }
+  .dokument {
+    padding: 28px 24px 32px;
+  }
+  .rolle.dok {
+    padding: 12px;
+  }
+}
+
+/* Handy und Touch: Startbildschirm statt Fenster, jede App füllt den Bildschirm */
+.kopf-handy,
+.handyleiste {
+  display: none;
+}
+.handy
+  :is(.menuezeile, .dock, .lineal, .fuss, .titel .kn, [data-kante], .nur-pc) {
+  display: none;
+}
+.handy .flaeche {
+  inset: 0;
+  overflow: hidden auto;
+}
+.handy .kopf-handy {
+  display: block;
+  max-width: 620px;
+  margin: 0 auto;
+  padding: max(34px, env(safe-area-inset-top)) 24px 0;
+  color: var(--tisch);
+}
+:is(.dunkel, [data-wand="stadt"]) .kopf-handy {
+  text-shadow:
+    0 1px 2px rgba(2, 14, 20, 0.75),
+    0 0 9px rgba(2, 14, 20, 0.55);
+}
+.kopf-handy h1 {
+  font:
+    640 27px/1.15 Geist,
+    sans-serif;
+  letter-spacing: -0.022em;
+}
+.kopf-handy h1 + p {
+  margin-top: 4px;
+  font-size: 15.5px;
+}
+.handy #symbole {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px 0;
+  max-width: 620px;
+  margin: 0 auto;
+  /* unten Platz für die Leiste */
+  padding: 16px 10px calc(max(12px, env(safe-area-inset-bottom)) + 128px);
+}
+.handy .symbol {
+  position: static;
+  width: auto;
+  min-width: 0;
+  min-height: 88px;
+  padding: 2px 0;
+  touch-action: manipulation;
+}
+.handy .symbol .n {
+  padding: 1px 0;
+  overflow-wrap: normal;
+}
+.handy .symbol:active .bildchen {
+  transform: scale(0.93);
+}
+.handy .handyleiste {
+  position: fixed;
+  z-index: 5;
+  bottom: max(12px, env(safe-area-inset-bottom));
+  left: 50%;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  width: min(calc(100% - 24px), 480px);
+  padding: 12px 6px 9px;
+  border: 1px solid var(--rahmen);
+  border-radius: 24px;
+  background: var(--leiste);
+  box-shadow: var(--licht), var(--tief-1);
+  backdrop-filter: blur(12px);
+  transform: translateX(-50%);
+}
+.handy .handyleiste .symbol {
+  min-height: 0;
+}
+.handyleiste .symbol .n {
+  white-space: nowrap;
+}
+.handyleiste .symbol .bildchen {
+  width: 54px;
+  height: 54px;
+}
+@media (max-width: 380px) {
+  .handyleiste .symbol {
+    font-size: 12.5px;
+  }
+  .handyleiste .symbol .bildchen {
+    width: 50px;
+    height: 50px;
+  }
+}
+/* !important: Lage und Größe vom PC stehen am Element selbst */
+.handy .fenster {
+  position: fixed;
+  inset: 0 !important;
+  width: auto !important;
+  height: auto !important;
+  border-radius: 0;
+  box-shadow: none;
+}
+.handy .titel {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr) 96px;
+  height: calc(54px + env(safe-area-inset-top));
+  padding: env(safe-area-inset-top) 0 0;
+  border-radius: 0;
+  touch-action: auto;
+}
+.handy .titel h2 {
+  justify-content: center;
+  font-size: 16.5px;
+}
+.handy .titel h2 svg {
+  display: none;
+}
+.handy .titel .zurueck {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  height: 54px;
+  padding-left: 12px;
+  color: var(--akz);
+  font-weight: 600;
+}
+.handy .zurueck svg {
+  width: 19px;
+  height: 19px;
+}
+.handy .koerper {
+  border-radius: 0;
+}
+.handy .fenster .rolle {
+  padding-bottom: calc(32px + env(safe-area-inset-bottom));
+  font-size: 16px;
+}
+.handy :is(.haupt, .zweit) {
+  min-height: 44px;
+}
+.handy .zoom button {
+  width: 44px;
+  height: 44px;
+}
+
+.handy .kopf-handy > .vorne {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+  margin: 18px -8px 0;
+  padding: 4px;
+  border-radius: 18px;
+  background: var(--leiste);
+  border: 1px solid var(--rahmen);
+  box-shadow: var(--tief-1);
+  color: var(--ink);
+  text-shadow: none;
+}
+.kopf-handy .projekt {
+  flex-direction: row;
+  align-items: center;
+  gap: 13px;
+}
+.kopf-handy .vorschaubild {
+  width: 124px;
+}
+.kopf-handy .wege {
+  margin: 12px -8px 0;
+  text-shadow: none;
+}
+.kopf-handy .wege button {
+  flex: 1;
+}
+@media (orientation: portrait) and (max-height: 720px) {
+  .handy .kopf-handy {
+    padding-top: max(14px, env(safe-area-inset-top));
+  }
+  .handy .kopf-handy > .vorne {
+    margin-top: 12px;
+  }
+  .kopf-handy .projekt {
+    padding: 8px 10px;
+  }
+  .kopf-handy .projekt b {
+    font-size: 14.5px;
+  }
+  .kopf-handy .satz {
+    font-size: 13px;
+    line-height: 1.4;
+  }
+  .kopf-handy .vorschaubild {
+    width: 100px;
+  }
+}
+.handy .umschalter {
+  flex: 1;
+}
+.handy .umschalter button {
+  flex: 1;
+  justify-content: center;
+  min-height: 44px;
+}
+.handy .seite button {
+  min-height: 44px;
+}
+.handy .galerie {
+  padding-bottom: calc(24px + env(safe-area-inset-bottom));
+}
+
+/* Am Handy öffnet ein Tippen im Papierkorb gleich das große Bild */
+.handy .vorschau {
+  display: none;
+}
+.handy .ablage .symbol.an .bildchen {
+  box-shadow: none;
+}
+.handy .ablage {
+  padding-bottom: calc(24px + env(safe-area-inset-bottom));
+}
+.handy .betrachter {
+  padding: 0;
+}
+.handy .unterschrift {
+  padding-bottom: calc(14px + env(safe-area-inset-bottom));
+}
+/* Unter 16 px zoomt iOS beim Tippen in das Feld */
+.handy .konsole {
+  font-size: 16px;
+}
+.handy .konsole pre {
+  font-size: 13px;
+}
+
+/* Über diesen Desktop */
+.wahlreihe {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-top: 8px;
+}
+.wahlreihe button {
+  font-size: 14px;
+  font-weight: 550;
+  text-align: center;
+}
+.wahlreihe button::before {
+  content: "";
+  display: block;
+  aspect-ratio: 16/10;
+  margin-bottom: 6px;
+  border-radius: 8px;
+  background: 50% / cover;
+  box-shadow: 0 0 0 1px var(--rahmen);
+}
+.wahlreihe [data-hintergrund="berg"]::before {
+  background-image: url("/desktop/bergkette.jpg");
+}
+.wahlreihe [data-hintergrund="hell"]::before {
+  background-image: url("/desktop/hell.svg");
+}
+.wahlreihe [data-hintergrund="stadt"]::before {
+  background-image: url("/desktop/stadt.jpg");
+}
+.wahlreihe button[aria-pressed="true"]::before {
+  box-shadow:
+    0 0 0 2px var(--blatt),
+    0 0 0 4.5px var(--akz);
+}
+.rolle p.klein {
+  margin-top: 9px;
+  font-size: 14px;
+}
+.rolle h3.gross + p:not(.vor) {
+  margin-top: 8px;
+}
+.zeigerreihe {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+  margin-top: 10px;
+}
+.zeigerreihe div {
+  color: var(--mut);
+  font-size: 13px;
+  text-align: center;
+}
+.zeigerreihe img {
+  display: block;
+  width: 56px;
+  height: 56px;
+  margin: 0 auto 2px;
+}
+.rolle p.nur-handy {
+  margin-top: 20px;
+}
+.pc .nur-handy,
+.handy .nur-pc {
+  display: none;
+}
+
+/* Eigene Mauszeiger: --z-* setzt mauszeiger.ts */
+.pc,
+.pc * {
+  cursor: var(--z-zeiger), auto;
+}
+.pc :is(a, button, [data-sprung]),
+.pc :is(a, button, [data-sprung]) * {
+  cursor: var(--z-hand), pointer;
+}
+.pc .titel,
+.pc .titel :is(h2, h2 *) {
+  cursor: var(--z-greifen), grab;
+}
+.pc .rolle :is(h3, h4, p, li, strong, dd),
+.pc .konsole,
+.pc .konsole :is(input, pre) {
+  cursor: var(--z-text), text;
+}
+.pc .rolle :is(a, button),
+.pc .rolle :is(a, button) * {
+  cursor: var(--z-hand), pointer;
+}
+.pc.beschaeftigt,
+.pc.beschaeftigt * {
+  cursor: var(--z-warten), progress !important;
+}
+.pc.zieht,
+.pc.zieht * {
+  cursor: var(--z-gegriffen), grabbing !important;
+}
+.pc [data-kante="o"],
+.pc [data-kante="w"],
+.pc.g-o *,
+.pc.g-w * {
+  cursor: var(--z-ow), ew-resize !important;
+}
+.pc [data-kante="n"],
+.pc [data-kante="s"],
+.pc.g-n *,
+.pc.g-s * {
+  cursor: var(--z-ns), ns-resize !important;
+}
+.pc [data-kante="nw"],
+.pc [data-kante="so"],
+.pc.g-nw *,
+.pc.g-so * {
+  cursor: var(--z-nwso), nwse-resize !important;
+}
+.pc [data-kante="no"],
+.pc [data-kante="sw"],
+.pc.g-no *,
+.pc.g-sw * {
+  cursor: var(--z-nosw), nesw-resize !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+  .dock button:is(:hover, :focus-visible) > svg {
+    transform: none;
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .menuezeile,
+  .dock,
+  .handyleiste {
+    background: var(--neben) !important;
+    backdrop-filter: none !important;
+  }
+}

@@ -1,8 +1,8 @@
-# Portfolio – Projekt-Stadt
+# Portfolio – Desktop
 
-Mein Portfolio als Stadt im Browser: Jedes Projekt ist ein Haus. Ein vorgerenderter Kameraflug (Blender, Cycles)
-führt per Scroll durch die Stadt und hält an jedem Haus, dort zeigt eine Tafel das Projekt. Darunter steht eine
-Textliste aller Projekte. Gebaut mit TypeScript und Vite, gehostet bei Cloudflare.
+Mein Portfolio als simulierter Desktop im Browser: Projekte öffnen sich in Fenstern, und zu jedem gibt es einen Lernweg
+mit Entscheidungen, Stolpersteinen und verworfenen Entwürfen. Am Handy sieht derselbe Desktop aus wie ein Startbildschirm
+mit Apps. Gebaut mit TypeScript und Vite, gehostet bei Cloudflare.
 
 Entstanden mit `/projekt-starten` aus dem [claude-ecosystem](https://github.com/Matzee3007/claude-ecosystem)
 am 2026-12-01.

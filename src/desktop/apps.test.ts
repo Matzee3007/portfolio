@@ -1,0 +1,40 @@
+import { describe, expect, it } from "vitest";
+import { projekte } from "../projekte";
+import { app, DESKTOP, HANDY_LEISTE, HANDY_RASTER, LEISTE } from "./apps";
+
+describe("apps", () => {
+  it("kennt jedes Projekt unter seinem Anzeigenamen", () => {
+    for (const p of projekte)
+      expect(app(p.id)).toEqual({ name: p.name, w: 800, h: 610 });
+  });
+
+  it("legt fest, was wo liegt", () => {
+    expect(DESKTOP).toEqual(["ich", "projekte", "lernweg", "portfolio"]);
+    expect(LEISTE).toEqual([
+      "ich",
+      "projekte",
+      "lernweg",
+      "terminal",
+      "kontakt",
+      "papierkorb",
+    ]);
+    expect(HANDY_LEISTE).toEqual(["projekte", "lernweg", "ich", "kontakt"]);
+  });
+
+  it("zeigt am Handy alle Projekte, fertige zuerst, dann die kleinen Apps", () => {
+    expect(HANDY_RASTER).toEqual([
+      "portfolio",
+      "claude-ecosystem",
+      "tages-dashboard",
+      "quiz-poker",
+      "musik-app",
+      "karten-app",
+      "launcher",
+      "sport-fantasy",
+      "football-sim-27",
+      "terminal",
+      "papierkorb",
+      "ueber",
+    ]);
+  });
+});

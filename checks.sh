@@ -8,4 +8,7 @@ cd "$(dirname "$0")"
 # Lint, Formatierung, Typen, Tests und Build (Skript „check“ in package.json)
 npm run check
 
+# Bedienung im echten Browser (Chromium und WebKit), einmalig nötig: npx playwright install chromium webkit
+npm run test:browser
+
 echo 'checks.sh: alles grün'

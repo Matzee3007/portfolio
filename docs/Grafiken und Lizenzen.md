@@ -10,12 +10,19 @@ tags: [grafiken, lizenzen]
 Jede fremde Grafik und Schrift der Seite mit Quelle und Lizenz (Architekturprinzip 3, [[projects/portfolio/docs/adr/0002-grafiken-cc0-dann-eigene|ADR 0002]]).
 Gehört zu [[projects/portfolio/docs/Projektvision|Projektvision]].
 
-Seit 2026-12-24 zeigt die Seite die Stadt aus eigenen Blender-Renders. Insel, Haus und alle Dateien aus Ninja
+Von 2026-12-24 bis zum Livegang des Desktops zeigte die Seite die Stadt aus eigenen Blender-Renders. Insel, Haus und alle Dateien aus Ninja
 Adventure sind aus dem Repo entfernt, ebenso die Namensnennung unter der Textliste. Die Abschnitte zu Ninja Adventure
 bleiben als Geschichte stehen.
 
 Der Hintergrund des Desktops (Bergkette) ist ein eigenes Render aus `docs/mocks/2026-12-27-desktop-bergkette.py`, ohne
 fremde Dateien.
+
+Die beiden anderen Hintergründe sind ebenfalls eigene Arbeit: `stadt.jpg` ist ein Render der früheren 3D-Stadt, `hell.svg`
+ein gezeichneter Verlauf. Die Mauszeiger (`src/desktop/mauszeiger.ts`) sind eigens gezeichnet.
+
+Die Bilder der Lernwege und des Papierkorbs (`public/desktop/lernweg/`, `public/desktop/entwuerfe/`) sind Ausschnitte aus
+eigenen Mocks und Bildschirmfotos der eigenen Projekte. Auf zwei älteren Entwürfen (Startinsel, Hausinneres) sind Grafiken
+aus Ninja Adventure zu sehen (CC0, siehe unten).
 
 | Paket | Quelle | Lizenz | Benutzt für |
 |---|---|---|---|
@@ -69,8 +76,8 @@ Seit 2026-12-06 liefert die Seite zwei Schriften selbst aus, damit kein Browser 
 
 | Datei im Projekt | Schrift | Quelle | Lizenz | Benutzt für |
 |---|---|---|---|---|
-| `public/schriften/geist.woff2`, `geist-mono.woff2` | Geist und Geist Mono (The Geist Project Authors) | <https://github.com/vercel/geist-font> | SIL Open Font License 1.1 | Leiste, Tafeln und Durchsagen der Stadt (seit 2026-12-24, aus dem Mock B6 übernommen, nicht gekürzt) |
-| `public/schriften/fraunces.woff` | Fraunces (The Fraunces Project Authors) | <https://github.com/google/fonts/tree/main/ofl/fraunces> | SIL Open Font License 1.1 | Überschriften der Textliste |
+| `public/schriften/geist.woff2`, `geist-mono.woff2` | Geist und Geist Mono (The Geist Project Authors) | <https://github.com/vercel/geist-font> | SIL Open Font License 1.1 | alle Texte des Desktops (nicht gekürzt) |
+| `public/schriften/fraunces.woff` (mit dem Desktop entfernt) | Fraunces (The Fraunces Project Authors) | <https://github.com/google/fonts/tree/main/ofl/fraunces> | SIL Open Font License 1.1 | Überschriften der Textliste |
 
 Jersey 10 für die Begrüßung der Insel ist seit 2026-12-24 entfernt. Fraunces ist auf die Zeichen der Seite gekürzt (Latein mit Umlauten, Anführungszeichen, Pfeile, ✕) und als `woff`
 gespeichert, mit `pyftsubset` aus fontTools. Fraunces ist auf Stärke 600 festgelegt (`fonttools varLib.instancer`).

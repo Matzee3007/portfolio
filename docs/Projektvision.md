@@ -12,8 +12,8 @@ tags: [projektvision, roadmap, portfolio]
 Ein simulierter Desktop im Browser als Portfolio: Besucher melden sich als Gast an, öffnen Projekte in Fenstern und
 starten einige davon direkt als Programm. Zu jedem Projekt zeigt ein Lernweg Entscheidungen, Stolpersteine und
 verworfene Entwürfe (seit 2026-12-27, [[projects/portfolio/docs/adr/0012-desktop-statt-stadt|ADR 0012]]).
-Vorher: bis 2026-12-24 eine begehbare 2D-Pixel-Insel in Phaser, danach ein vorgerenderter Flug durch eine 3D-Stadt. Die
-Stadt bleibt online, bis der Desktop fertig ist.
+Vorher: bis 2026-12-24 eine begehbare 2D-Pixel-Insel in Phaser, danach ein vorgerenderter Flug durch eine 3D-Stadt, bis
+der Desktop sie abgelöst hat.
 
 - **Ergebnis:** Hilft Besuchern, in wenigen Minuten zu sehen, was ich gebaut habe und wie ich mit KI arbeite,
   erkennbar an Rückmeldungen statt Messung: Personalverantwortliche oder Bekannte sprechen ein Projekt von der Seite
@@ -58,7 +58,7 @@ Begründung und Alternativen: [[projects/portfolio/docs/adr/0001-stack|ADR 0001]
 | Sprache | TypeScript |
 | Desktop | HTML, CSS und TypeScript, Hintergrundbild aus Blender 5.3 ([[projects/portfolio/docs/adr/0012-desktop-statt-stadt\|ADR 0012]]) |
 | Bauen und lokal starten | Vite |
-| Tests | Vitest |
+| Tests | Vitest (Logik), Playwright (Bedienung im echten Browser) |
 | Prüfen und Formatieren | ESLint, Prettier |
 | Hosting | Cloudflare Workers mit Static Assets (`wrangler deploy`) |
 | Domain | Cloudflare Registrar (Phase 3) |
@@ -204,7 +204,9 @@ Varianten, hier steht nur, was zu sehen ist. Seit 2026-12-27 gilt für Aussehen 
 - **Vorzeigeprojekte:** die vier fertigen Projekte in dieser Reihenfolge: `claude-ecosystem` (die Werkstatt),
   `tages-dashboard` (enthält KI im Produkt), `quiz-poker`, `musik-app` (geändert am 2026-12-06). Sie stehen oben in der Textliste (die Begrüßung der Insel entfiel am 2026-12-24). „In Arbeit“ wird dezent und fehlt auf
   den Wegweisern. `claude-ecosystem` bekommt keine Marke „in Arbeit“, obwohl es sich ständig weiterentwickelt: Es ist
-  das erste Vorzeigeprojekt und täglich im Einsatz (entschieden am 2026-12-24).
+  das erste Vorzeigeprojekt und täglich im Einsatz (entschieden am 2026-12-24). Seit dem Desktop (2026-12-27) steht
+  `portfolio` als fünftes fertiges Projekt an erster Stelle. „Willkommen“ zeigt `quiz-poker` und `tages-dashboard`, das
+  Fenster „Projekte“ zuerst die Projekte mit Bild.
 - **Anzeigenamen:** Jedes Projekt hat einen vorzeigbaren Namen, der Repo-Name steht nur klein beim GitHub-Link.
   Claude schlägt die Namen vor, der Entwickler prüft sie.
 - **Projekttexte:** je Projekt Problem, Lösung und Was ich gelernt habe. Der Teil zur KI sagt je Projekt etwas
