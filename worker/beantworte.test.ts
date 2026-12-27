@@ -78,7 +78,7 @@ it("meldet eine Störung, ohne Frage oder IP zu protokollieren", async () => {
   ];
   for (const dienst of ["zaehle", "suche", "frageModell"] as const) {
     dienste[dienst].mockRejectedValueOnce(
-      new Error(`4006: Was ist Quiz-Poker? von ${IP}`),
+      new Error(`5000: Was ist Quiz-Poker? von ${IP}`),
     );
     const r = await frage();
     expect(r.status).toBe(503);
@@ -87,6 +87,15 @@ it("meldet eine Störung, ohne Frage oder IP zu protokollieren", async () => {
   const zeilen = JSON.stringify(protokoll.flatMap((p) => p.mock.calls));
   expect(zeilen).not.toContain("Quiz-Poker");
   expect(zeilen).not.toContain(IP);
+});
+
+it("vertröstet auf morgen, wenn das Kontingent bei Cloudflare leer ist", async () => {
+  dienste.frageModell.mockRejectedValue(
+    new Error("4006: you have used up your daily free allocation of neurons"),
+  );
+  const r = await frage();
+  expect(r.status).toBe(429);
+  expect(await r.json()).toEqual({ grund: "tag" });
 });
 
 it("wartet höchstens 15 Sekunden", async () => {

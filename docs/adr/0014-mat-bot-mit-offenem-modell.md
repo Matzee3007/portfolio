@@ -24,10 +24,12 @@ erreichbar sein.
   Cloudflare Vectorize.
 - **Quellen:** Texte der Seite, dazu READMEs und ADRs der öffentlichen Repos `quiz-poker`, `musik-app`,
   `tages-dashboard` und `portfolio`. Private Projekte nur mit dem, was auf der Seite steht.
-  Überholte ADRs fehlen, ebenso ADR 0009 von `musik-app` (entschieden am 2026-12-28): Sie wäre ohne ihren Zusammenhang
-  missverständlich.
+  Überholte ADRs fehlen, ebenso einzelne Texte, die ohne ihren Zusammenhang missverständlich wären (entschieden am
+  2026-12-28, Liste in `werkzeuge/matbot/stuecke.ts`).
+- **Am Handy** ist der Roboter ausgeblendet, solange ein Programm läuft: Er läge sonst auf dessen Knöpfen.
 - **Kosten:** Free-Tarif. Ist das Kontingent verbraucht, pausiert Mat-Bot bis zum nächsten Tag.
-- **Reihenfolge:** Phase 4 beginnt vor dem Kauf der Domain. Phase 3 bleibt dafür offen.
+- **Reihenfolge:** Phase 4 beginnt vor dem Kauf der Domain. Phase 3 bleibt dafür offen. Das ersetzt „nach der Domain“ im
+  Nachtrag von ADR 0003.
 
 ## Alternativen
 

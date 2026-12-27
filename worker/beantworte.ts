@@ -56,7 +56,9 @@ export async function beantworte(
       })(),
     );
     return sende(antwort);
-  } catch {
+  } catch (fehler) {
+    // Fehler 4006: Das kostenlose Kontingent des Tages ist aufgebraucht
+    if (/\b4006\b/.test(String(fehler))) return sende({ grund: "tag" }, 429);
     // Die Meldung selbst bleibt draußen, sie könnte Teile der Frage enthalten
     console.error("Mat-Bot: Störung bei Zähler, Suche oder Modell");
     return sende({ grund: "stoerung" }, 503);

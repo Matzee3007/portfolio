@@ -119,9 +119,12 @@ export function seitenStuecke(): Stueck[] {
 }
 
 /** ADRs, die ohne ihren Zusammenhang missverständlich wären. Im Repo bleiben sie öffentlich. */
-const AUSGESCHLOSSEN = ["0009-spotify-regeln-bewusst-privat"];
+const AUSGESCHLOSSEN = [
+  /0009-spotify-regeln-bewusst-privat/,
+  /ADR 0009 der `?musik-app/,
+];
 const ausgeschlossen = (text: string) =>
-  AUSGESCHLOSSEN.some((name) => text.includes(name));
+  AUSGESCHLOSSEN.some((muster) => muster.test(text));
 
 const istAdr = (pfad: string) => /^docs\/adr\/[^/]+\.md$/.test(pfad);
 

@@ -149,6 +149,10 @@ it("lässt ausgeschlossene ADRs weg, auch Stücke, die auf sie verweisen", () =>
   ]).map((s) => s.text);
   expect(texte).toHaveLength(1);
   expect(texte[0]).toContain("## Kontext");
+  const text = `${kopf}Das widerspricht ADR 0009 der \`musik-app\`.`;
+  expect(
+    repoStuecke([{ repo: "portfolio", pfad: "docs/adr/0012-x.md", text }]),
+  ).toEqual([]);
 });
 
 /** Ersatz für GitHub: Dateiliste und Inhalte, ohne Netz. */
