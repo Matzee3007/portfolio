@@ -68,13 +68,17 @@ function kontakt(): string {
 ${rolle(`<div class="mailtext"><p>Hallo,</p><p>schreib mir gern an <a href="mailto:${mail}">${mail}</a>. „Antworten“ öffnet dein Mailprogramm.</p><p>Meinen Code findest du unter ${link(KONTAKT.github, "github.com/Matzee3007")}.</p><p>Viele Grüße<br>${name}</p></div>`)}`;
 }
 
-/** Ein Projekt als Karte. Ohne Bildschirmfoto steht sein Symbol auf einer Fläche in seiner Farbe. */
+/** Ein Projekt als Karte, auf dem Bild der Startknopf, wenn es im Desktop läuft. Ohne Bildschirmfoto steht sein Symbol auf einer Fläche in seiner Farbe. */
 function karte(p: Projekt): string {
   const bild = p.bild
     ? `<span class="vorschaubild"><img src="${bildPfad(p)}" alt="" draggable="false"></span>`
     : `<span class="vorschaubild leer" style="--f:${farbton(p.id)}">${symbol(p.id)}</span>`;
   const stand = p.inArbeit ? "<small>in Arbeit</small>" : "";
-  return `<button type="button" class="projekt${p.bild ? "" : " ohne"}" data-auf="${p.id}">${bild}<span class="angaben"><span class="kopfzeile">${p.bild ? symbol(p.id) : ""}<b>${maskiert(p.name)}</b>${stand}</span><span class="satz">${maskiert(p.kurzinfo)}</span></span></button>`;
+  const g = programmVon(p.id);
+  const start = g
+    ? `<span class="startplatz"><button type="button" class="startknopf" data-auf="${g.id}" aria-label="${maskiert(p.name)}: ${g.knopf}">${STARTZEICHEN}<span>${g.knopf}</span></button></span>`
+    : "";
+  return `<div class="karte"><button type="button" class="projekt${p.bild ? "" : " ohne"}" data-auf="${p.id}">${bild}<span class="angaben"><span class="kopfzeile">${p.bild ? symbol(p.id) : ""}<b>${maskiert(p.name)}</b>${stand}</span><span class="satz">${maskiert(p.kurzinfo)}</span></span></button>${start}</div>`;
 }
 
 /** Die wichtigsten Projekte und der Weg zu allen, für „Willkommen“ und den Startbildschirm am Handy. */

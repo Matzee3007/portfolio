@@ -29,6 +29,19 @@ describe("Menü „Ablage“", () => {
     ]);
   });
 
+  it("startet Quiz-Poker, Musik-Bingo öffnet nur die Live-Seite", () => {
+    const texte = (l: Lagebild) => eintraege("ablage", l).map((e) => e.text);
+    expect(texte(mit("quiz-poker")).slice(0, 3)).toEqual([
+      "Starten",
+      "In neuem Tab öffnen",
+      "Code auf GitHub",
+    ]);
+    expect(finde("ablage", mit("quiz-poker"), "Starten")!.auf).toBe(
+      "start-quiz-poker",
+    );
+    expect(texte(mit("musik-app"))[0]).toBe("Live ausprobieren");
+  });
+
   it("zeigt bei privaten Projekten und anderen Apps keinen Link", () => {
     expect(links(mit("karten-app"))).toEqual([]);
     expect(links(mit("kontakt"))).toEqual([]);

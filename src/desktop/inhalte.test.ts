@@ -60,6 +60,7 @@ describe("Willkommen", () => {
   it("führt zu zwei Projekten und zu allen Projekten", () => {
     expect(geoeffnet(html)).toEqual([
       "quiz-poker",
+      "start-quiz-poker",
       "tages-dashboard",
       "projekte",
     ]);
@@ -68,7 +69,7 @@ describe("Willkommen", () => {
   });
 
   it("verspricht nichts, was es noch nicht gibt", () => {
-    expect(html).not.toMatch(/Mat-Bot|Starten|Demo/);
+    expect(html).not.toMatch(/Mat-Bot|Demo/);
   });
 });
 
@@ -79,10 +80,19 @@ describe("Projekte", () => {
     expect(karten("fertig")).toEqual([
       "tages-dashboard",
       "quiz-poker",
+      "start-quiz-poker",
       "musik-app",
       "portfolio",
       "claude-ecosystem",
     ]);
+  });
+
+  it("startet nur Quiz-Poker direkt von der Karte", () => {
+    const html = galerieHtml("alle");
+    expect(html.match(/data-auf="start-[^"]*"/g)).toHaveLength(1);
+    expect(html).toContain(
+      'data-auf="start-quiz-poker" aria-label="Quiz-Poker: Starten"',
+    );
   });
 
   it("zeigt vier Projekte in Arbeit", () => {

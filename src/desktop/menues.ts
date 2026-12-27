@@ -2,6 +2,7 @@ import { maskiert } from "../html";
 import { KONTAKT } from "../kontakt";
 import { projekte } from "../projekte";
 import type { AppId } from "./apps";
+import { programmVon } from "./programme";
 import { HAKEN } from "./symbole";
 
 export type Hintergrund = "berg" | "hell" | "stadt";
@@ -56,11 +57,17 @@ const hintergruende = (l: Lagebild, gruppe: string): Eintrag[] =>
     ...(i === 0 && { gruppe }),
   }));
 
-/** Links des Projekts im vorderen Fenster. */
+/** Startknopf und Links des Projekts im vorderen Fenster. */
 function projektLinks(vorn: AppId | null): Eintrag[] {
   const p = projekte.find((x) => x.id === vorn);
   const liste: Eintrag[] = [];
-  if (p?.live) liste.push({ text: "Live ausprobieren", link: p.live });
+  const g = programmVon(vorn);
+  if (g) liste.push({ text: g.knopf, auf: g.id });
+  if (p?.live)
+    liste.push({
+      text: g ? "In neuem Tab öffnen" : "Live ausprobieren",
+      link: p.live,
+    });
   if (p?.repo) liste.push({ text: "Code auf GitHub", link: p.repo });
   return liste;
 }

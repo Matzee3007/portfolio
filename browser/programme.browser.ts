@@ -50,6 +50,13 @@ test("lädt erst nach dem Klick auf „Starten“", async ({ page }) => {
   expect(anfragen).toHaveLength(1);
 });
 
+test("startet direkt von der Karte", async ({ page }) => {
+  await fenster(page, "Willkommen")
+    .getByRole("button", { name: "Quiz-Poker: Starten" })
+    .click();
+  await expect(eingabe(page)).toBeVisible();
+});
+
 test("läuft nach Minimieren und Fensterwechsel weiter", async ({ page }) => {
   await starte(page);
   await eingabe(page).fill("mein Einsatz");
