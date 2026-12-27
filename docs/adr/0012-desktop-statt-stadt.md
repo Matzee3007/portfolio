@@ -60,6 +60,9 @@ Freigegeben am 2026-12-27: `docs/mocks/2026-12-27-desktop-programme.html`.
   geht im iframe ohne Konto. Die Anmeldung braucht ein Cookie mit `SameSite=Lax`: Browser nehmen es im iframe nur an, solange
   beide Seiten unter `matzee3007.workers.dev` liegen, mit eigener Domain nicht mehr (geprüft am 2026-12-27 mit einem
   Test-Cookie in Chromium und WebKit). Ausweg ist „In neuem Tab öffnen“.
+- **Bekannte Grenze (so entschieden am 2026-12-27):** In Browsern ohne Navigation API geht „Zurück“ am Handy schrittweise durch
+  den Verlauf des Programms. Wer dort im Quiz-Editor ein ungespeichertes Quiz hat und die Rückfrage mit „Abbrechen“
+  beantwortet, kann sie bis zu 30-mal bekommen (Fund aus dem Review von PR #39, nicht nachgestellt).
 - Die Demo des Tages-Dashboards ist eine Nachbildung. Ändert sich das echte Dashboard, veraltet sie.
 - „Nicht kommerziell“ hebt Markenrechte an Wappen nicht automatisch auf. Bei einer Beanstandung wird das Bild ersetzt.
 - **Offen:** Der Live-Link zu Musik-Bingo bleibt (entschieden am 2026-12-27). Das widerspricht ADR 0009 der musik-app

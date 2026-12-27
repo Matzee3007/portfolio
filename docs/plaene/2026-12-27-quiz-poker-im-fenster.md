@@ -227,7 +227,7 @@ expect(fuehreAus("start").text).toBe("Starten lässt sich: quiz-poker");
 - [x] **Schritt 1:** Lokal gegen das echte Quiz-Poker: Beispiel-Quiz im Fenster starten und eine Frage spielen
 - [x] **Schritt 2:** ADR 0012, „Konsequenzen“: „vermutlich nicht (noch nicht geprüft)“ durch das Ergebnis des Versuchs ersetzen.
   `CLAUDE.md`: neue Dateien in die Repo-Struktur
-- [ ] **Schritt 3:** Agent `plan-pruefer`, PR, `/code-review low`, Funde mit dem Entwickler durchgehen
+- [x] **Schritt 3:** Agent `plan-pruefer`, PR, `/code-review low`, Funde mit dem Entwickler durchgehen
 - [ ] **Schritt 4 (Entwickler):** Ansehen und freigeben, dann Merge und `npm run deploy`
 - [ ] **Schritt 5 (Entwickler):** Am echten iPhone in Safari: Quiz-Poker starten, im Spiel weitertippen, mit „Zurück“ schließen → der
   Desktop ist noch da
