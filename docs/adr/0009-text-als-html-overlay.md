@@ -1,6 +1,6 @@
 ---
 titel: "ADR 0009: Text als HTML-Overlay über dem Video, Vereinslogos nur dort"
-status: akzeptiert
+status: ersetzt durch ADR 0012
 erstellt: 2026-12-23
 tags: [adr, architektur, grafik, inhalte]
 ---

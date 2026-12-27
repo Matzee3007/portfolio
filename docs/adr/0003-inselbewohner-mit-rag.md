@@ -38,3 +38,8 @@ KI-Bezug ab (RAG, Embeddings, Chunking, Kosten).
 - Die Technik (KI-Anbieter, Embedding-Modell, Suche) wird bei Beginn von Phase 4 entschieden (Parkplatz in der
   Projektvision).
 - Projektkarten-Texte und READMEs sollten so geschrieben sein, dass sie später als Quelle taugen.
+
+## Nachtrag 2026-12-27: Mat-Bot
+
+Mit dem Desktop ([[projects/portfolio/docs/adr/0012-desktop-statt-stadt|ADR 0012]]) heißt der Inselbewohner **Mat-Bot**: ein Roboter unten rechts, ein Klick
+öffnet den Chat. Entscheidung und Reihenfolge bleiben: Phase 4, mit RAG, nach der Domain.

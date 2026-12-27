@@ -1,6 +1,6 @@
 ---
 titel: "ADR 0008: Stil B6 – Miniatur-Stadt mit Lichtsäulen an den Projekthäusern"
-status: akzeptiert
+status: ersetzt durch ADR 0012
 erstellt: 2026-12-23
 tags: [adr, architektur, grafik]
 ---

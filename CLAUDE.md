@@ -1,4 +1,4 @@
-# CLAUDE.md – Portfolio – Projekt-Stadt
+# CLAUDE.md – Portfolio – Desktop
 
 Diese Datei lädt Claude Code bei jedem Start in diesem Projekt automatisch. Sie enthält den
 dauerhaften Projektkontext. Die ausführliche Vision steht in `docs/Projektvision.md`.
@@ -7,14 +7,16 @@ stehen in der globalen `~/.claude/CLAUDE.md` (Repo `claude-ecosystem`, `config/C
 
 ## Projektziel
 
-Eine Stadt im Browser als Portfolio: Jedes Projekt ist ein Haus. Ein vorgerenderter Kameraflug (Blender, Cycles)
-führt per Scroll vom Tor durch die Stadt und hält an jedem Projekthaus, dort zeigt eine Tafel das Projekt. Besucher
-(Interessierte und Personalverantwortliche bei Bewerbungen) sollen staunen und in wenigen Minuten sehen, was ich
-gebaut habe. Stil: Miniatur-Stadt mit Lichtsäulen an den Projekthäusern, möglichst realistisch, nicht verspielt
-(ADR 0007, 0008). Die frühere 2D-Pixel-Insel in Phaser ist seit 2026-12-24 entfernt.
+Ein simulierter Desktop im Browser als Portfolio: Besucher (Interessierte und Personalverantwortliche bei Bewerbungen)
+öffnen Projekte in Fenstern, starten einige direkt als Programm und sehen in wenigen Minuten, was ich gebaut habe. Stil:
+realistisch, aber eigenständig, keine Kopie von macOS oder Windows (ADR 0012, freigegebener Mock:
+`docs/mocks/2026-12-27-desktop-programme.html`).
 
-Gleichwertiges Ziel ist das **Lernen**: eine 3D-Szene per Skript bauen und vorrendern, Videos per Scroll steuern,
-dazu Hosting bei Cloudflare und eine eigene Domain.
+**Stand:** Online und in `src/` ist noch der Flug durch die 3D-Stadt, bis der Umbau fertig ist. Repo-Struktur und die
+Zeile „Stadt“ im Stack beschreiben diesen Stand.
+
+Gleichwertiges Ziel ist das **Lernen**: eine Oberfläche mit Fenstern in TypeScript bauen, andere Apps per iframe
+einbetten, dazu Hosting bei Cloudflare und eine eigene Domain.
 
 ## Stack
 
@@ -25,16 +27,18 @@ dazu Hosting bei Cloudflare und eine eigene Domain.
 - **Prüfen und Formatieren:** ESLint, Prettier
 - **Hosting:** Cloudflare Workers mit Static Assets (`wrangler deploy`, kein Worker-Code)
 
-Begründung in `docs/adr/0001-stack.md` und `docs/adr/0007-vorgerenderter-flug-durch-3d-stadt.md`.
+Begründung in `docs/adr/0001-stack.md` und `docs/adr/0012-desktop-statt-stadt.md`.
 
 ## Architekturprinzipien
 
 1. **Kontext liegt in Dateien** (`CLAUDE.md`, `docs/`), nicht im Chatverlauf.
-2. **Statische Seite:** kein Server-Code, keine Datenbank, kein Login.
-3. **Bedienbar vor verspielt:** Hinweis je Szene und eine Textliste aller Projekte als Ausweg.
+2. **Statische Seite:** kein Server-Code, keine Datenbank, kein Login. Ab Phase 4 Server-Code nur für Mat-Bot (ADR 0003).
+3. **Bedienbar vor verspielt:** Der Desktop erklärt sich selbst, keine zweite Ansicht für Besucher. Alles geht mit Maus,
+   Touch, Tastatur und Screenreader. Projekttexte stehen zusätzlich unsichtbar im HTML (ADR 0012).
 4. **Eigene oder frei lizenzierte Grafiken**, Lizenz und Quelle in `docs/`. Nichts aus bestehenden Spielen, keine
-   echten Gebäude oder Marken. Einzige Ausnahme: Vereinslogos in den Fun-Fact-Bannern, nur als HTML-Overlay (ADR 0009).
-5. **Kein Datenversand an Dritte:** kein Tracking, keine Telemetrie.
+   echten Gebäude oder Marken. Einzige Ausnahme: Vereinswappen bei Fun Facts und in Projektbildern (ADR 0012).
+5. **Kein Datenversand an Dritte:** kein Tracking, keine Telemetrie. Eigene Apps laden im Fenster erst nach einem Klick,
+   private Projekte nur als Demo mit Beispieldaten. Ab Phase 4 gehen Fragen an Mat-Bot an einen KI-Anbieter, mit Hinweis.
 6. **Reine Logik ohne DOM** in eigenen Dateien, damit Vitest sie ohne Browser testen kann.
 
 ## Repo-Struktur

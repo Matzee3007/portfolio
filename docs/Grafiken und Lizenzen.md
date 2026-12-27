@@ -14,6 +14,9 @@ Seit 2026-12-24 zeigt die Seite die Stadt aus eigenen Blender-Renders. Insel, Ha
 Adventure sind aus dem Repo entfernt, ebenso die Namensnennung unter der Textliste. Die Abschnitte zu Ninja Adventure
 bleiben als Geschichte stehen.
 
+Der Hintergrund des Desktops (Bergkette) ist ein eigenes Render aus `docs/mocks/2026-12-27-desktop-bergkette.py`, ohne
+fremde Dateien.
+
 | Paket | Quelle | Lizenz | Benutzt für |
 |---|---|---|---|
 | Ninja Adventure (Pixel-Boy und AAA) | <https://pixel-boy.itch.io/ninja-adventure-asset-pack>, Beispielprojekt mit einem Teil der Grafiken auf GitHub: <https://github.com/pixel-boy/NinjaAdventure> | CC0 1.0 (Namensnennung nicht nötig, aber erwünscht) | Insel, Häuser, Spielfigur ([[projects/portfolio/docs/adr/0004-grafikpaket-ninja-adventure\|ADR 0004]]) |
