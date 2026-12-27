@@ -67,7 +67,7 @@ Tages-Dashboards, die Lernwege und die Domain.
      sichtbar als Entwurf gekennzeichnet.
    - „Ungefragt“ aus [[Lernjournal Phase 3 - Desktop statt Stadt]] bestätigen oder umdrehen. Vieles davon hat die Freigabe des
      Mocks geklärt. Neu: Hintergrund gilt nur bis zum Neuladen, Stationen der Wegkarte einzeln per Tab erreichbar,
-     Browser-Prüfungen mit reduzierter Bewegung, „Zurück“ über `navigation.back()`, Mausschutz beim Ziehen über dem Spiel.
+     Browser-Prüfungen mit reduzierter Bewegung.
    - „Ungefragt“ aus [[Lernjournal Phase 3 - Stadt in src]] und [[Lernjournal Phase 3 - Auftritt und Grafik]]: Prüfen, was mit
      dem Desktop noch gilt.
 2. **Lernwege:** sechs Entwürfe in `src/desktop/lernwege.ts` ausarbeiten (`entwurf: true`), aus Journalen und ADRs der Projekte.

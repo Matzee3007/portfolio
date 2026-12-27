@@ -93,8 +93,8 @@ Dritte Session:
 | Produkt | Nach dem Neuladen am Handy lädt ein offenes Programm ohne neuen Klick | der Besucher hat es selbst gestartet | Entwickler |
 | Design | Die Zurück-Geste geht erst im Spiel zurück, der Knopf „Zurück“ schließt sofort | übliches Verhalten im Browser | Entwickler |
 | Technik | Bekannte Grenze: In älteren Handy-Browsern kann die Rückfrage aus dem Quiz-Editor mehrfach kommen ([[projects/portfolio/docs/adr/0012-desktop-statt-stadt\|ADR 0012]]) | sehr seltener Fall, von außen nicht sicher erkennbar | Entwickler |
-| Technik | „Zurück“ nutzt `navigation.back()`, der schrittweise Weg bleibt nur für ältere Browser | ein Sprung statt 400 ms je Schritt | ungefragt |
-| Technik | Beim Ziehen nimmt das Spiel keine Maus an, obwohl Chromium und WebKit das nicht brauchen | Firefox ist ungetestet | ungefragt |
+| Technik | „Zurück“ nutzt `navigation.back()`, der schrittweise Weg bleibt nur für ältere Browser | ein Sprung statt 400 ms je Schritt | Entwickler |
+| Technik | Beim Ziehen nimmt das Spiel keine Maus an, obwohl Chromium und WebKit das nicht brauchen | Firefox ist ungetestet | Entwickler |
 
 ## Befehle: Browser-Prüfungen und Livegang
 
