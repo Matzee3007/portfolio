@@ -3,46 +3,77 @@
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Matthias Dornheim – Portfolio</title>
-    <link rel="stylesheet" href="/src/stadt.css" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content"
+    />
+    <title>Matthias Dornheim – AI Engineer · Project Manager</title>
+    <meta
+      name="description"
+      content="Ich baue KI-gestützte Software und führe Projekte strukturiert von der Idee bis zum Livegang."
+    />
+    <link rel="stylesheet" href="/src/desktop/desktop.css" />
+    <link rel="stylesheet" href="/src/textliste.css" />
     <script>
       document.documentElement.classList.add("js");
     </script>
   </head>
-  <body>
-    <!-- Flug durch die Stadt (ADR 0007): Videos, Haltbild, Overlay, Leiste und Tafeln füllt src/flug/abspieler.ts -->
-    <section class="fahrt" id="fahrt">
-      <div class="buehne">
-        <video
-          class="vor"
-          muted
-          playsinline
-          preload="none"
-          aria-hidden="true"
-        ></video>
-        <video
-          class="rueck"
-          muted
-          playsinline
-          preload="none"
-          aria-hidden="true"
-        ></video>
-        <img class="blende" alt="" aria-hidden="true" />
-        <div class="ueber" aria-hidden="true"></div>
-        <div class="naechst" aria-live="polite">
-          <small>Nächster Halt</small><b></b><span></span>
+  <body class="dunkel">
+    <script>
+      // Vor dem ersten Bild entscheiden, damit nichts aufblitzt. Schlüssel wie in src/desktop/anmeldung.ts,
+      // Grenze zum Handy wie in src/desktop/desktop.ts.
+      (() => {
+        const klassen = document.body.classList;
+        const schmal =
+          "(max-width: 899px), (hover: none) and (pointer: coarse)";
+        klassen.add(matchMedia(schmal).matches ? "handy" : "pc");
+        try {
+          if (sessionStorage.getItem("angemeldet")) return;
+        } catch {
+          // Speicher gesperrt: Anmeldung zeigen
+        }
+        klassen.add("gesperrt");
+      })();
+    </script>
+    <!-- Simulierter Desktop (ADR 0012), gefüllt von src/desktop/desktop.ts. Nur mit JavaScript sichtbar. -->
+    <div class="wand"></div>
+    <section class="sperre" aria-label="Anmeldung">
+      <div class="wand"></div>
+      <div class="schleier"></div>
+      <div class="sperr-inhalt">
+        <div class="sperr-mitte">
+          <div class="sperr-zeit"><time></time><span></span></div>
+          <div class="wer">
+            <div class="bildnis">
+              <svg
+                viewBox="0 0 50 30"
+                fill="none"
+                stroke="#fff"
+                stroke-width="5"
+                stroke-linejoin="round"
+                stroke-linecap="round"
+                aria-hidden="true"
+              >
+                <path
+                  d="M4 27V3l10.500 13L25 3v24M25 3h4q17 0 17 12T29 27h-4"
+                />
+              </svg>
+            </div>
+            <div>
+              <h1>Matthias Dornheim</h1>
+              <p>AI Engineer · Project Manager</p>
+              <button type="button" class="rein">Als Gast anmelden</button>
+            </div>
+          </div>
         </div>
-        <div class="durchsage" aria-hidden="true"><small></small><b></b></div>
-        <div class="laden" role="status" aria-live="polite">
-          <span class="ltext">Flug wird geladen</span
-          ><span class="balken"><i></i></span>
-        </div>
-        <div class="spalte"></div>
       </div>
     </section>
-    <div class="halte" aria-hidden="true"></div>
-    <section id="liste"><main id="textliste"></main></section>
+    <header class="menuezeile" aria-label="Menüleiste" inert>
+      <div class="uhr"></div>
+    </header>
+    <main class="flaeche" tabindex="-1" inert></main>
+    <!-- Alle Projekttexte für Browser ohne JavaScript und Suchmaschinen, beim Bauen eingesetzt (src/liste-vorab.ts) -->
+    <section id="texte"><main id="textliste"></main></section>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

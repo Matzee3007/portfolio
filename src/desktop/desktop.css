@@ -1,0 +1,279 @@
+/* Gestaltung des Desktops nach dem Mock docs/mocks/2026-12-27-desktop-programme.html (ADR 0012).
+   Schriften liegen im Projekt (kein Abruf bei fremden Servern), Lizenz: public/schriften/OFL.txt */
+@font-face {
+  font-family: "Geist";
+  src: url("/schriften/geist.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Geist Mono";
+  src: url("/schriften/geist-mono.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+}
+[hidden] {
+  display: none !important;
+}
+
+/* Ohne JavaScript nur die Textfassung, mit JavaScript nur der Desktop */
+html.js #texte,
+html:not(.js) :is(.wand, .sperre, .menuezeile, .flaeche) {
+  display: none;
+}
+
+html.js,
+html.js body {
+  height: 100%;
+}
+html.js body {
+  overflow: hidden;
+  color: var(--ink);
+  background: #10171a;
+  font:
+    15px/1.55 "Geist",
+    sans-serif;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-font-smoothing: antialiased;
+}
+html.js :is(h1, h2, h3, h4, p) {
+  margin: 0;
+}
+html.js button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+}
+:focus-visible {
+  outline: 2px solid var(--fokus);
+  outline-offset: 2px;
+}
+.flaeche:focus {
+  outline: 0;
+}
+
+/* Ein Akzent (Petrol), sonst neutrale Töne. --tisch: Schrift direkt auf dem Hintergrund */
+body.dunkel {
+  --ink: #e8edef;
+  --mut: #adbabf;
+  --blatt: #242d32;
+  --linie: rgba(225, 240, 248, 0.1);
+  --akz: #62b9c7;
+  --akz-t: #08191d;
+  --fokus: #7ccbd7;
+  --leiste: rgba(27, 36, 41, 0.93);
+  --tisch: #e8edef;
+}
+html.js body.dunkel {
+  color-scheme: dark;
+}
+
+/* Hintergrund: Bergkette aus Blender, hochkant ein eigener Ausschnitt */
+.wand {
+  position: fixed;
+  inset: 0;
+  background: #2b3a40 url("/desktop/bergkette.jpg") 50% 50% / cover;
+}
+.wand::before {
+  content: "";
+  position: absolute;
+}
+/* rechts, wo die Symbole stehen, ruhiger und dunkler */
+.pc .wand::before {
+  inset: 0 0 0 auto;
+  width: 420px;
+  background: linear-gradient(
+    to left,
+    rgba(9, 24, 31, 0.62),
+    rgba(9, 24, 31, 0.52) 32%,
+    transparent
+  );
+}
+/* Am Handy liegen Beschriftungen überall auf dem Bild, deshalb etwas dunkler */
+.handy .wand::before {
+  inset: 0;
+  background: rgba(6, 18, 23, 0.55);
+}
+@media (orientation: portrait) {
+  .handy .wand {
+    background-image: url("/desktop/bergkette-hoch.jpg");
+  }
+}
+
+/* Anmeldung */
+.gesperrt :is(.menuezeile, .flaeche) {
+  visibility: hidden;
+}
+.sperre {
+  position: fixed;
+  inset: 0;
+  overflow: hidden auto;
+  color: var(--tisch);
+  background: #10171a;
+}
+.sperre .wand {
+  transform: scale(1.06);
+}
+.schleier {
+  position: fixed;
+  inset: 0;
+  background: radial-gradient(
+    ellipse 46% 62% at 50% 50%,
+    rgba(6, 18, 23, 0.66),
+    rgba(6, 18, 23, 0.6) 45%,
+    rgba(6, 18, 23, 0.2)
+  );
+}
+.sperr-inhalt {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: 100%;
+  padding: 44px 24px 30px;
+  text-align: center;
+}
+.sperr-mitte {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(32px, 8.5vh, 76px);
+  margin: auto 0;
+}
+.sperr-zeit time {
+  display: block;
+  font-size: clamp(76px, 16.5vh, 136px);
+  font-weight: 250;
+  font-variant-numeric: tabular-nums;
+  line-height: 0.95;
+  letter-spacing: -0.045em;
+}
+.sperr-zeit span {
+  display: block;
+  margin-top: 12px;
+  font-size: 19px;
+  font-weight: 450;
+}
+.wer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+.bildnis {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 88px;
+  height: 88px;
+  border-radius: 50%;
+  background: #018994;
+}
+.bildnis svg {
+  width: 48px;
+}
+html.js .wer h1 {
+  font-size: 25px;
+  font-weight: 620;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+html.js .wer p {
+  margin: 3px 0 20px;
+}
+html.js .rein {
+  min-height: 42px;
+  padding: 8px 26px;
+  border-radius: 9px;
+  color: var(--akz-t);
+  background: var(--akz);
+  font-weight: 580;
+  text-align: center;
+  cursor: pointer;
+}
+.rein:hover {
+  filter: brightness(1.12);
+}
+.rein:active {
+  filter: brightness(0.9);
+}
+.handy .sperr-inhalt {
+  padding: 56px 24px max(22px, env(safe-area-inset-bottom));
+}
+.handy .sperr-zeit time {
+  font-size: clamp(64px, min(25vw, 18vh), 120px);
+}
+html.js .handy .rein {
+  min-width: 250px;
+  min-height: 50px;
+  border-radius: 12px;
+  font-size: 16.5px;
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  .handy .sperr-inhalt {
+    padding: 18px 44px 8px;
+  }
+  .handy .sperr-mitte {
+    flex-direction: row;
+    gap: 72px;
+  }
+  .handy .wer {
+    gap: 8px;
+  }
+  .handy .bildnis {
+    width: 64px;
+    height: 64px;
+  }
+  .handy .bildnis svg {
+    width: 36px;
+  }
+  html.js .handy .wer p {
+    margin-bottom: 12px;
+  }
+}
+
+/* Menüleiste, am Handy entfällt sie */
+.menuezeile {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 9000;
+  display: flex;
+  align-items: center;
+  height: 28px;
+  padding: 0 8px;
+  border-bottom: 1px solid var(--linie);
+  background: var(--leiste);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+  font-size: 13px;
+  white-space: nowrap;
+}
+.handy .menuezeile {
+  display: none;
+}
+.uhr {
+  margin-left: auto;
+  padding: 0 6px 0 10px;
+  font-variant-numeric: tabular-nums;
+}
+.uhr span {
+  margin-right: 9px;
+}
+
+.flaeche {
+  position: absolute;
+  inset: 28px 0 0;
+  overflow: hidden;
+}
+.handy .flaeche {
+  inset: 0;
+}
