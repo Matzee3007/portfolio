@@ -2,7 +2,7 @@ import { expect, it } from "vitest";
 import { LERNWEGE } from "../../src/desktop/lernwege";
 import { KONTAKT } from "../../src/kontakt";
 import { PROFIL } from "../../src/profil";
-import { projekte } from "../../src/projekte";
+import { projekte, vorzeigeprojekte } from "../../src/projekte";
 import {
   giltNoch,
   holeRepo,
@@ -60,6 +60,27 @@ it("nennt im Überblick alle Projekte in einem Stück, getrennt nach Stand", () 
   const [fertig, arbeit] = ueberblick[0].text.split("In Arbeit:");
   for (const p of projekte)
     expect(p.inArbeit ? arbeit : fertig).toContain(p.name);
+});
+
+it("nennt im Überblick zuerst die Vorzeigeprojekte", () => {
+  const { text } = seitenStuecke().find((s) => s.text.startsWith("Überblick"))!;
+  const zeile = text.split("\n").find((z) => z.includes("besten Projekte"))!;
+  for (const p of vorzeigeprojekte(projekte)) expect(zeile).toContain(p.name);
+});
+
+it("sagt bei Rückblicken, von wann sie sind und was heute gilt", () => {
+  const heute = projekte.find((p) => p.id === "portfolio")!.kurzinfo;
+  const station = seitenStuecke().find((s) =>
+    s.text.includes("dann eine Insel"),
+  )!;
+  expect(station.text).toContain("Stand vom 1. Dez. 2026");
+  expect(station.text).toContain(heute);
+  const text = "---\nstatus: akzeptiert\nerstellt: 2026-12-01\n---\n\nInsel";
+  const [adr] = repoStuecke([
+    { repo: "portfolio", pfad: "docs/adr/0001-stack.md", text },
+  ]);
+  expect(adr.text).toContain("Stand vom 2026-12-01");
+  expect(adr.text).toContain(heute);
 });
 
 it("kennt Person und Kontakt", () => {

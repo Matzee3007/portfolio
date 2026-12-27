@@ -3,7 +3,7 @@ import { LERNWEGE } from "../../src/desktop/lernwege";
 import { KONTAKT } from "../../src/kontakt";
 import type { Quelle } from "../../src/matbot/vertrag";
 import { PROFIL } from "../../src/profil";
-import { type Projekt, projekte } from "../../src/projekte";
+import { type Projekt, projekte, vorzeigeprojekte } from "../../src/projekte";
 
 /* Zerlegt die öffentlichen Texte in Stücke, die Mat-Bot einzeln finden und als Quelle nennen kann (ADR 0014). */
 
@@ -47,9 +47,10 @@ export function zerlege(text: string, max = 1200): string[] {
 export const giltNoch = (adr: string): boolean =>
   /^status:\s*akzeptiert/m.test(adr.match(FRONTMATTER)?.[0] ?? "");
 
-function stuecke(quelle: Quelle, text: string): Stueck[] {
+/** Zerlegt einen Text. Jedes Stück beginnt mit Titel und `vorspann`. */
+function stuecke(quelle: Quelle, text: string, vorspann = ""): Stueck[] {
   return zerlege(text).map((teil) => {
-    const ganz = `${quelle.titel}\n${teil}`;
+    const ganz = `${quelle.titel}\n${vorspann}${teil}`;
     const id = createHash("sha256")
       .update(JSON.stringify(quelle) + ganz)
       .digest("hex")
@@ -57,6 +58,10 @@ function stuecke(quelle: Quelle, text: string): Stueck[] {
     return { id, text: ganz, quelle };
   });
 }
+
+/** Lernweg und ADRs erzählen von früher. Ohne diese Zeile hielte das Modell alte Stände für heutige. */
+const rueckblick = (datum: string, p?: Projekt): string =>
+  `(Stand vom ${datum}.${p ? ` Heute gilt: ${p.name}: ${p.kurzinfo}` : ""})\n`;
 
 function projektText(p: Projekt): string {
   return [
@@ -79,7 +84,11 @@ export function seitenStuecke(): Stueck[] {
   return [
     ...stuecke(
       { art: "app", titel: "Überblick über alle Projekte", app: "projekte" },
-      `Fertig:\n${namen(false)}\n\nIn Arbeit:\n${namen(true)}`,
+      `Die besten Projekte zum Ansehen: ${vorzeigeprojekte(projekte)
+        .map((p) => p.name)
+        .join(
+          ", ",
+        )}.\n\nFertig:\n${namen(false)}\n\nIn Arbeit:\n${namen(true)}`,
     ),
     ...stuecke(
       { art: "app", titel: "Über Matthias", app: "ich" },
@@ -101,7 +110,8 @@ export function seitenStuecke(): Stueck[] {
             app: p.id,
             reiter: "lernweg",
           },
-          `${s.datum}: ${s.titel}\n${s.text}${s.gelernt ? `\nGelernt: ${s.gelernt}` : ""}`,
+          `${s.titel}\n${s.text}${s.gelernt ? `\nGelernt: ${s.gelernt}` : ""}`,
+          rueckblick(s.datum, p),
         ),
       ),
     ]),
@@ -115,12 +125,17 @@ export function repoStuecke(dateien: readonly Datei[]): Stueck[] {
   return dateien
     .filter((d) => !istAdr(d.pfad) || giltNoch(d.text))
     .flatMap(({ repo, pfad, text }) => {
-      const name = projekte.find((p) => p.id === repo)?.name ?? repo;
+      const projekt = projekte.find((p) => p.id === repo);
       const titel = istAdr(pfad)
         ? (text.match(/^titel:\s*"?(.+?)"?\s*$/m)?.[1] ?? pfad)
         : "README";
       const url = `${KONTAKT.github}/${repo}/blob/main/${pfad}`;
-      return stuecke({ art: "link", titel: `${name}: ${titel}`, url }, text);
+      const datum = text.match(/^erstellt:\s*(\S+)/m)?.[1];
+      return stuecke(
+        { art: "link", titel: `${projekt?.name ?? repo}: ${titel}`, url },
+        text,
+        datum && rueckblick(datum, projekt),
+      );
     });
 }
 

@@ -20,5 +20,11 @@
     "erasableSyntaxOnly": true,
     "noFallthroughCasesInSwitch": true
   },
-  "include": ["src", "browser", "werkzeuge/matbot", "playwright.config.ts"]
+  "include": [
+    "src",
+    "worker",
+    "browser",
+    "werkzeuge/matbot",
+    "playwright.config.ts"
+  ]
 }

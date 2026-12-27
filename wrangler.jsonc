@@ -2,12 +2,18 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "portfolio",
   "compatibility_date": "2026-11-30",
-  // Nur statische Dateien aus dist/, kein Worker-Code (ADR 0001).
+  // Server-Code nur für Mat-Bot unter /api/, alles andere sind statische Dateien aus dist/ (ADR 0001, 0014).
+  "main": "worker/index.ts",
   "assets": {
     "directory": "./dist",
     "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*"],
   },
   // Mat-Bot (ADR 0014): Modelle und Suchindex liegen bei Cloudflare, auch beim Entwickeln.
   "ai": { "binding": "AI", "remote": true },
+  "durable_objects": {
+    "bindings": [{ "name": "ZAEHLER", "class_name": "Zaehler" }],
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Zaehler"] }],
   "vectorize": [{ "binding": "TEXTE", "index_name": "matbot", "remote": true }],
 }
