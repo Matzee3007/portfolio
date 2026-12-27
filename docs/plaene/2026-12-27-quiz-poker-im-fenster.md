@@ -26,7 +26,8 @@ Fenster“), Mock `docs/mocks/2026-12-27-desktop-programme.html` (im Folgenden �
   klappt die Anmeldung im Fenster also nicht mehr. Spielen ohne Konto ist davon nicht betroffen.
 - Quiz-Poker legt Schritte in den Browser-Verlauf, die nach dem Schließen bleiben. Der Weg aus dem Mock (iframe entfernen,
   dann zurück) verließ in WebKit die ganze Seite. Bleibt der iframe bis zum `popstate` stehen, klappt es in beiden.
-- Nicht ausprobiert: ein ganzes Spiel im Fenster und ein echtes iPhone. Beides prüft Aufgabe 5.
+- Eine ganze Frage im Fenster gespielt am 2026-12-27 (Aufgabe 5): Einsatz, Antwort und Auflösung gehen, auch in WebKit als
+  iPhone 13. Ein echtes iPhone fehlt noch.
 
 **Nicht in diesem Plan:** Die Demo des Tages-Dashboards kommt danach als eigener Plan. Musik-Bingo wird nicht eingebettet
 (ADR 0012, „Offen“). An Quiz-Poker selbst ändert sich nichts.
@@ -102,7 +103,7 @@ export function skalierung(g: Programm, buehne: Mass): { w: number; h: number; k
 `AppId` umfasst zusätzlich `ProgrammId`. Werte: Name „Quiz-Poker läuft“, Knopf „Starten“, `w` 1040, `h` 660, `ab` 701,
 `breite` 1100.
 
-- [ ] **Schritt 1: Fehlschlagende Tests schreiben**
+- [x] **Schritt 1: Fehlschlagende Tests schreiben**
 
 ```ts
 const g = programm("start-quiz-poker")!;
@@ -131,13 +132,13 @@ it("gibt es nur für Projekte mit Live-Adresse, nicht für Musik-Bingo", () => {
 
 Dazu in `apps.test.ts`: `app("start-quiz-poker")` liefert Name und Größe von oben.
 
-- [ ] **Schritt 2:** `npx vitest run src/desktop/programme.test.ts` → FAIL, Datei `programme.ts` fehlt
-- [ ] **Schritt 3:** `programme.ts` umsetzen. HTML aus `webProgramm` im Mock: Leiste mit Host und Link, Bühne mit iframe, darüber
+- [x] **Schritt 2:** `npx vitest run src/desktop/programme.test.ts` → FAIL, Datei `programme.ts` fehlt
+- [x] **Schritt 3:** `programme.ts` umsetzen. HTML aus `webProgramm` im Mock: Leiste mit Host und Link, Bühne mit iframe, darüber
   `.laden` mit `role="status"` und „Quiz-Poker wird geladen …“
-- [ ] **Schritt 4:** `symbole.ts`: `symbol("start-quiz-poker")` zeigt das Projektsymbol mit dem kleinen Startzeichen des Mocks,
+- [x] **Schritt 4:** `symbole.ts`: `symbol("start-quiz-poker")` zeigt das Projektsymbol mit dem kleinen Startzeichen des Mocks,
   neues `STARTZEICHEN` für Knöpfe (im Mock `SPIEL`). `inhaltHtml` gibt für Programme `programmHtml` zurück
-- [ ] **Schritt 5:** `npm test` → PASS
-- [ ] **Schritt 6:** `bash checks.sh`, dann Commit „Add program data for embedded apps“
+- [x] **Schritt 5:** `npm test` → PASS
+- [x] **Schritt 6:** `bash checks.sh`, dann Commit „Add program data for embedded apps“
 
 ### Aufgabe 2: Programmfenster am PC
 
@@ -147,7 +148,7 @@ Dazu in `apps.test.ts`: `app("start-quiz-poker")` liefert Name und Größe von o
 **Nutzt:** alles aus Aufgabe 1. **Liefert:** `programmStarten(el: HTMLElement, g: Programm): void`, aufgerufen in `zeichne`,
 nachdem das neue Fenster in der Fläche liegt.
 
-- [ ] **Schritt 1: Fehlschlagende Browser-Tests schreiben.** `beforeEach` beantwortet `https://quiz-poker.matzee3007.workers.dev/**`
+- [x] **Schritt 1: Fehlschlagende Browser-Tests schreiben.** `beforeEach` beantwortet `https://quiz-poker.matzee3007.workers.dev/**`
   mit einer Ersatzseite, die ein Eingabefeld enthält, und zählt die Anfragen.
 
   - „lädt erst nach dem Klick auf Starten“: Projektfenster öffnen → 0 Anfragen. „Starten“ → Dialog „Quiz-Poker läuft“,
@@ -161,21 +162,21 @@ nachdem das neue Fenster in der Fläche liegt.
   - „hilft weiter, wenn nichts lädt“: Route ohne Antwort, `page.clock` um 12 s vorstellen → „Das dauert länger als sonst. Über
     „In neuem Tab öffnen“ geht es auch ohne Fenster.“
 
-- [ ] **Schritt 2:** `npx playwright test programme --project=pc` → FAIL, der Knopf „Starten“ fehlt
-- [ ] **Schritt 3:** `ueberblick`: Projekte mit Programm bekommen `<button class="haupt" data-auf="start-…">` mit Startzeichen und
+- [x] **Schritt 2:** `npx playwright test programme --project=pc` → FAIL, der Knopf „Starten“ fehlt
+- [x] **Schritt 3:** `ueberblick`: Projekte mit Programm bekommen `<button class="haupt" data-auf="start-…">` mit Startzeichen und
   „Starten“. Der Live-Link heißt dort „In neuem Tab öffnen“ mit Klasse `zweit`
-- [ ] **Schritt 4:** `programmStarten`: Bei `load` Klasse `da` auf `.buehne`, Hinweis nach 12 000 ms, `ResizeObserver` wendet
+- [x] **Schritt 4:** `programmStarten`: Bei `load` Klasse `da` auf `.buehne`, Hinweis nach 12 000 ms, `ResizeObserver` wendet
   `skalierung` an. Wird das Fenster entfernt, enden Zeitgeber und Beobachter
-- [ ] **Schritt 5:** `ziehe` setzt schon beim Drücken der Taste die Klasse `haelt` auf `body` und entfernt sie beim Loslassen. CSS aus dem
+- [x] **Schritt 5:** `ziehe` setzt schon beim Drücken der Taste die Klasse `haelt` auf `body` und entfernt sie beim Loslassen. CSS aus dem
   Mock: `.haelt iframe` und `iframe` in hinteren Fenstern mit `pointer-events: none`
-- [ ] **Schritt 6:** `npx playwright test programme --project=pc --project=pc-safari` → PASS
-- [ ] **Schritt 7:** `bash checks.sh`, dann Commit „Run Quiz-Poker in a window“
+- [x] **Schritt 6:** `npx playwright test programme --project=pc --project=pc-safari` → PASS
+- [x] **Schritt 7:** `bash checks.sh`, dann Commit „Run Quiz-Poker in a window“
 
 ### Aufgabe 3: Zurück am Handy
 
 **Dateien:** Ändern `desktop.ts` (`zu`), `browser/handy.browser.ts`.
 
-- [ ] **Schritt 1: Fehlschlagende Tests schreiben.** Die Ersatzseite ruft beim Laden zweimal `history.pushState` auf.
+- [x] **Schritt 1: Fehlschlagende Tests schreiben.** Die Ersatzseite ruft beim Laden zweimal `history.pushState` auf.
   Vor dem Desktop wird eine andere Seite besucht, damit ein Schritt zu viel auffällt.
 
   - „der Zurück-Knopf schließt ein Programm mit eigenen Schritten im Verlauf“: Projekt öffnen, „Starten“, „Zurück“ → Programm zu,
@@ -183,18 +184,18 @@ nachdem das neue Fenster in der Fläche liegt.
   - „die Zurück-Geste geht erst im Spiel zurück, dann schließt sie es“: dreimal `page.goBack()` → Projektfenster
     sichtbar, Adresse unverändert.
 
-- [ ] **Schritt 2:** `npx playwright test handy` → erster Test FAIL, das Programm bleibt offen
-- [ ] **Schritt 3:** `zu(id)` geht bei Programmen am Handy schrittweise zurück: `history.back()`, bis zu 400 ms auf `popstate` warten,
+- [x] **Schritt 2:** `npx playwright test handy` → erster Test FAIL, das Programm bleibt offen
+- [x] **Schritt 3:** `zu(id)` geht bei Programmen am Handy schrittweise zurück: `history.back()`, bis zu 400 ms auf `popstate` warten,
   wiederholen, solange das Fenster offen ist, höchstens 30-mal. Der iframe bleibt bis dahin im DOM (siehe „Versuch“).
   Weitere Aufrufe während des Rückwegs bewirken nichts
-- [ ] **Schritt 4:** `npx playwright test handy` → PASS, auch „Schaltflächen sind mindestens 44 px hoch“
-- [ ] **Schritt 5:** `bash checks.sh`, dann Commit „Close embedded apps with the back button“
+- [x] **Schritt 4:** `npx playwright test handy` → PASS, auch „Schaltflächen sind mindestens 44 px hoch“
+- [x] **Schritt 5:** `bash checks.sh`, dann Commit „Close embedded apps with the back button“
 
 ### Aufgabe 4: Überall startbar
 
 **Dateien:** Ändern `inhalte.ts` (`karte`), `menues.ts` (`projektLinks`), `terminal.ts`, `desktop.css` und ihre Tests.
 
-- [ ] **Schritt 1: Fehlschlagende Tests schreiben**
+- [x] **Schritt 1: Fehlschlagende Tests schreiben**
 
   - `inhalte.test.ts`: Die Karte von Quiz-Poker enthält einen zweiten Knopf `data-auf="start-quiz-poker"` mit
     `aria-label="Quiz-Poker: Starten"`, die Karte von Musik-Bingo keinen. „verspricht nichts, was es noch nicht gibt“
@@ -211,16 +212,16 @@ expect(fuehreAus("start").text).toBe("Starten lässt sich: quiz-poker");
 
   `help` nennt `start <projekt>` nach `lernweg <projekt>`, und `start` fällt aus der Liste unbekannter Befehle.
 
-- [ ] **Schritt 2:** `npm test` → FAIL in diesen drei Dateien
-- [ ] **Schritt 3:** Umsetzen. Karte und Startknopf liegen nebeneinander in `.karte` (kein Knopf im Knopf), Gestaltung `.karte`, `.startplatz`,
+- [x] **Schritt 2:** `npm test` → FAIL in diesen drei Dateien
+- [x] **Schritt 3:** Umsetzen. Karte und Startknopf liegen nebeneinander in `.karte` (kein Knopf im Knopf), Gestaltung `.karte`, `.startplatz`,
   `.startknopf` aus dem Mock. Regeln wie `.gross-klein .projekt:nth-child(…)` auf `.karte` umstellen
-- [ ] **Schritt 4:** `npm test` → PASS. Screenshots von „Willkommen“, „Projekte“ und Handy-Start (1280 und 390 px) mit dem Mock vergleichen
-- [ ] **Schritt 5:** `bash checks.sh`, dann Commit „Add start buttons for Quiz-Poker“
+- [x] **Schritt 4:** `npm test` → PASS. Screenshots von „Willkommen“, „Projekte“ und Handy-Start (1280 und 390 px) mit dem Mock vergleichen
+- [x] **Schritt 5:** `bash checks.sh`, dann Commit „Add start buttons for Quiz-Poker“
 
 ### Aufgabe 5: Abnahme, Doku und Livegang
 
-- [ ] **Schritt 1:** Lokal gegen das echte Quiz-Poker: Beispiel-Quiz im Fenster starten und eine Frage spielen
-- [ ] **Schritt 2:** ADR 0012, „Konsequenzen“: „vermutlich nicht (noch nicht geprüft)“ durch das Ergebnis des Versuchs ersetzen.
+- [x] **Schritt 1:** Lokal gegen das echte Quiz-Poker: Beispiel-Quiz im Fenster starten und eine Frage spielen
+- [x] **Schritt 2:** ADR 0012, „Konsequenzen“: „vermutlich nicht (noch nicht geprüft)“ durch das Ergebnis des Versuchs ersetzen.
   `CLAUDE.md`: neue Dateien in die Repo-Struktur
 - [ ] **Schritt 3:** Agent `plan-pruefer`, PR, `/code-review low`, Funde mit dem Entwickler durchgehen
 - [ ] **Schritt 4 (Entwickler):** Ansehen und freigeben, dann Merge und `npm run deploy`

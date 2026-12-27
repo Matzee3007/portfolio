@@ -56,8 +56,10 @@ Freigegeben am 2026-12-27: `docs/mocks/2026-12-27-desktop-programme.html`.
   bedienbar sein. Das gehört in den Umbau, nicht erst in Phase 5.
 - Eine eingebettete App ist eine eigene Seite: Der Browser verbindet sich beim Start mit ihr. Prinzip 5 bleibt gewahrt,
   solange nur eigene Apps und nur nach einem Klick geladen werden.
-- Quiz-Poker verlangt ab 701 px Fensterbreite mindestens 1100 px und wird im Fenster verkleinert. Die Anmeldung klappt
-  im iframe vermutlich nicht (noch nicht geprüft), Spielen geht ohne Konto. Ausweg ist „In neuem Tab öffnen“.
+- Quiz-Poker verlangt ab 701 px Fensterbreite mindestens 1100 px und wird im Fenster verkleinert. Spielen
+  geht im iframe ohne Konto. Die Anmeldung braucht ein Cookie mit `SameSite=Lax`: Browser nehmen es im iframe nur an, solange
+  beide Seiten unter `matzee3007.workers.dev` liegen, mit eigener Domain nicht mehr (geprüft am 2026-12-27 mit einem
+  Test-Cookie in Chromium und WebKit). Ausweg ist „In neuem Tab öffnen“.
 - Die Demo des Tages-Dashboards ist eine Nachbildung. Ändert sich das echte Dashboard, veraltet sie.
 - „Nicht kommerziell“ hebt Markenrechte an Wappen nicht automatisch auf. Bei einer Beanstandung wird das Bild ersetzt.
 - **Offen:** Der Live-Link zu Musik-Bingo bleibt (entschieden am 2026-12-27). Das widerspricht ADR 0009 der musik-app
