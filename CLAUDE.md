@@ -12,8 +12,8 @@ Ein simulierter Desktop im Browser als Portfolio: Besucher (Interessierte und Pe
 realistisch, aber eigenständig, keine Kopie von macOS oder Windows (ADR 0012, freigegebener Mock:
 `docs/mocks/2026-12-27-desktop-programme.html`).
 
-**Stand:** Online und in `src/` ist noch der Flug durch die 3D-Stadt, bis der Umbau fertig ist. Repo-Struktur und die
-Zeile „Stadt“ im Stack beschreiben diesen Stand.
+Vorher zeigte die Seite eine Pixel-Insel, danach einen Flug durch eine 3D-Stadt. Beide sind nur noch in der Git-Geschichte,
+ihre Entwürfe stehen im Lernweg und im Papierkorb der Seite.
 
 Gleichwertiges Ziel ist das **Lernen**: eine Oberfläche mit Fenstern in TypeScript bauen, andere Apps per iframe
 einbetten, dazu Hosting bei Cloudflare und eine eigene Domain.
@@ -21,9 +21,9 @@ einbetten, dazu Hosting bei Cloudflare und eine eigene Domain.
 ## Stack
 
 - **Sprache:** TypeScript 6 (nicht 7: `typescript-eslint` unterstützt nur `<6.1`)
-- **Stadt:** vorgerenderte Videos aus Blender 5.3 (Cycles), Abspieler in TypeScript
+- **Desktop:** HTML, CSS und TypeScript ohne Framework, Hintergrundbild aus Blender 5.3
 - **Bauen und lokal starten:** Vite 8
-- **Tests:** Vitest
+- **Tests:** Vitest für die Logik, Playwright für die Bedienung in Chromium und WebKit (Safari)
 - **Prüfen und Formatieren:** ESLint, Prettier
 - **Hosting:** Cloudflare Workers mit Static Assets (`wrangler deploy`, kein Worker-Code)
 
@@ -44,18 +44,23 @@ Begründung in `docs/adr/0001-stack.md` und `docs/adr/0012-desktop-statt-stadt.m
 ## Repo-Struktur
 
 ```
-index.html            Einstieg: Bühne des Flugs, Textliste (beim Bauen eingesetzt), lädt src/main.ts
-vite.config.ts        setzt die Textliste beim Bauen in index.html ein
-src/main.ts           startet den Flug durch die Stadt
-src/flug/             Abspieler, Steuerung und Daten des Flugs (flug.json)
-src/stadt.css         Gestaltung von Stadt und Textliste
-src/*.ts              reine Logik, Tests daneben als *.test.ts
-public/               statische Dateien (Favicon, Schriften, Haltbilder, Projektbilder; Videos nicht versioniert)
-docs/                 Projektvision, ADRs, Journale, Mocks
-werkzeuge/stadt/      Blender-Skripte der Stadt, Render-Läufe (Ausgaben in ausgabe/, nicht versioniert)
-werkzeuge/abspieler/  Videos, Haltbilder und Abspielseite aus den Renders (ADR 0010)
-wrangler.jsonc        Cloudflare-Hosting: lädt dist/ hoch
-checks.sh             alle Prüfungen
+index.html               Gerüst: Anmeldung, Menüleiste, Fläche, App-Leiste, Textfassung (beim Bauen eingesetzt)
+vite.config.ts           setzt die Textfassung beim Bauen in index.html ein
+src/main.ts              startet den Desktop
+src/projekte.ts          Angaben zu allen Projekten, die eine Quelle für Desktop und Textfassung
+src/profil.ts, kontakt.ts  Name, Rolle, Leitsatz, E-Mail, GitHub
+src/textliste.ts         Textfassung für Browser ohne JavaScript und Suchmaschinen
+src/desktop/desktop.ts   Zustand ins DOM übertragen, Maus, Tasten, Anmelden und Abmelden
+src/desktop/fenster.ts, verlauf.ts, menues.ts, terminal.ts   reine Logik
+src/desktop/inhalte.ts   Inhalte der Fenster; lernwege.ts und entwuerfe.ts sind die Texte dazu
+src/desktop/desktop.css  Gestaltung nach dem Mock
+src/**/*.test.ts         Tests der Logik, neben der Datei
+browser/                 Prüfungen im echten Browser (Playwright)
+public/                  statische Dateien (Favicon, Schriften, Hintergründe, Bilder)
+docs/                    Projektvision, ADRs, Pläne, Journale, Mocks
+werkzeuge/               Blender-Skripte und Abspieler der früheren Stadt, von der Seite nicht mehr benutzt
+wrangler.jsonc           Cloudflare-Hosting: lädt dist/ hoch
+checks.sh                alle Prüfungen
 ```
 
 ## Befehle
@@ -65,6 +70,7 @@ npm install            # Abhängigkeiten installieren
 npm run dev            # lokal starten (Adresse steht in der Ausgabe)
 npm run lint           # ESLint
 npm test               # Vitest
+npm run test:browser   # Playwright, einmalig nötig: npx playwright install chromium webkit
 npm run check          # Lint, Format, Typen, Tests, Build
 npm run deploy         # bauen und zu Cloudflare hochladen (braucht Anmeldung: npx wrangler login)
 ```

@@ -23,6 +23,7 @@ alle benutzten Befehle, Fehler.
 | [[Claude Code]] | 2026-12-01 | KI-Entwickler im Terminal |
 | Vite und TypeScript | 2026-12-01 | baut die Seite und startet sie lokal |
 | Vitest, ESLint und Prettier | 2026-12-01 | Tests, Code prüfen, Code formatieren |
+| [[projects/portfolio/docs/tools/Playwright\|Playwright]] | 2026-12-27 | bedient die fertige Seite im echten Browser |
 | [[Cloudflare Workers]] (wrangler) | 2026-12-01 | Hosting der fertigen Seite |
 
 ## Nicht mehr im Einsatz

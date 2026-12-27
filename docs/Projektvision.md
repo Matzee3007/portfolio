@@ -12,8 +12,8 @@ tags: [projektvision, roadmap, portfolio]
 Ein simulierter Desktop im Browser als Portfolio: Besucher melden sich als Gast an, öffnen Projekte in Fenstern und
 starten einige davon direkt als Programm. Zu jedem Projekt zeigt ein Lernweg Entscheidungen, Stolpersteine und
 verworfene Entwürfe (seit 2026-12-27, [[projects/portfolio/docs/adr/0012-desktop-statt-stadt|ADR 0012]]).
-Vorher: bis 2026-12-24 eine begehbare 2D-Pixel-Insel in Phaser, danach ein vorgerenderter Flug durch eine 3D-Stadt. Die
-Stadt bleibt online, bis der Desktop fertig ist.
+Vorher: bis 2026-12-24 eine begehbare 2D-Pixel-Insel in Phaser, danach ein vorgerenderter Flug durch eine 3D-Stadt, bis
+der Desktop sie abgelöst hat.
 
 - **Ergebnis:** Hilft Besuchern, in wenigen Minuten zu sehen, was ich gebaut habe und wie ich mit KI arbeite,
   erkennbar an Rückmeldungen statt Messung: Personalverantwortliche oder Bekannte sprechen ein Projekt von der Seite
@@ -58,7 +58,7 @@ Begründung und Alternativen: [[projects/portfolio/docs/adr/0001-stack|ADR 0001]
 | Sprache | TypeScript |
 | Desktop | HTML, CSS und TypeScript, Hintergrundbild aus Blender 5.3 ([[projects/portfolio/docs/adr/0012-desktop-statt-stadt\|ADR 0012]]) |
 | Bauen und lokal starten | Vite |
-| Tests | Vitest |
+| Tests | Vitest (Logik), Playwright (Bedienung im echten Browser) |
 | Prüfen und Formatieren | ESLint, Prettier |
 | Hosting | Cloudflare Workers mit Static Assets (`wrangler deploy`) |
 | Domain | Cloudflare Registrar (Phase 3) |
