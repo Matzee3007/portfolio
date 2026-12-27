@@ -120,7 +120,8 @@ export function verschiebe(
   return aendere(z, id, ({ lage }) => ({
     lage: {
       ...lage,
-      x: grenze(x, 120 - lage.w, flaeche.w - 120),
+      // Links bleibt mehr stehen: Am rechten Ende der Titelleiste sitzen die Knöpfe, daran lässt sich nichts ziehen
+      x: grenze(x, 200 - lage.w, flaeche.w - 120),
       y: grenze(y, 0, flaeche.h - LEISTE_H - 30),
     },
   }));

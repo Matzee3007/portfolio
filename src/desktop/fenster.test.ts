@@ -76,7 +76,7 @@ describe("Lage", () => {
   it("lässt die Titelleiste immer erreichbar", () => {
     const z = mehrere("ich"); // 720 breit
     expect(verschiebe(z, "ich", -5000, -5000, F).fenster[0].lage).toMatchObject(
-      { x: -600, y: 0 },
+      { x: -520, y: 0 },
     );
     expect(verschiebe(z, "ich", 5000, 5000, F).fenster[0].lage).toMatchObject({
       x: 1160,

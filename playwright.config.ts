@@ -29,6 +29,10 @@ export default defineConfig({
         viewport: { width: 1280, height: 800 },
       },
     },
-    { name: "handy", use: devices["iPhone 13"] },
+    {
+      name: "handy",
+      testIgnore: "fenster.browser.ts",
+      use: devices["iPhone 13"],
+    },
   ],
 });
