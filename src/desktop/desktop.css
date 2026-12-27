@@ -473,6 +473,11 @@ html.js .menue p {
 }
 
 /* Symbole */
+.kachel {
+  border-radius: 22%;
+  background: linear-gradient(#39434a, #0c1113);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+}
 .symbol {
   width: 104px;
   min-height: 100px;

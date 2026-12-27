@@ -8,7 +8,7 @@ export function symbol(id: AppId): string {
   const start = id.startsWith("start-")
     ? '<circle cx="50" cy="50" r="13" fill="#f4f8f9" stroke="#1b2428" stroke-width="2.5"/><path d="M46.5 43.5v13l10-6.5z" fill="#1b2428"/>'
     : "";
-  return `<svg viewBox="0 0 64 64" aria-hidden="true"><image href="/desktop/symbole/${bild}.webp" width="64" height="64"/>${start}</svg>`;
+  return `<svg class="kachel" viewBox="0 0 64 64" aria-hidden="true"><image href="/desktop/symbole/${bild}.webp" x="6" y="6" width="52" height="52"/>${start}</svg>`;
 }
 
 /** Farbe je Projekt, als Fläche hinter dem Symbol, wenn es kein Bildschirmfoto gibt. */

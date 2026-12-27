@@ -321,7 +321,7 @@ def tages_dashboard():
 def musik_app():
     weiss, kopf = material("#f7f5fb", 0.45, lack=0.2), material("#7a35c4", 0.35, lack=0.5)
     gold, leer = material("#ffab10", 0.25, lack=0.7), material("#c9bfdc", 0.5)
-    note = material("#5a14b8", 0.18, lack=1)
+    note = material("#9a4dff", 0.22, lack=0.8)
     karte = [platte(rechteck(0, 0, 1.9, 2.2, 0.16), 0.12, weiss, 0.03)]
     karte.append(platte(rund([(-0.95, 0.62), (0.95, 0.62), (0.95, 1.1), (-0.95, 1.1)], [0, 0, 0.16, 0.16]), 0.15, kopf, 0.03, y=-0.03))
     for i in range(9):

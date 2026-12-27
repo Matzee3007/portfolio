@@ -16,15 +16,17 @@ einfach. Außerdem lag am PC nur ein Projekt direkt auf dem Desktop, die übrige
 
 - **Alle neun Projekte liegen am PC auf dem Desktop.** Ein Klick öffnet das Projektfenster, nicht gleich das Programm.
 - **Die Symbole sind eigene 3D-Modelle**, realistisch wie Symbole von Windows und macOS, aber keine Kopien
-  ([[projects/portfolio/docs/adr/0012-desktop-statt-stadt|ADR 0012]]): freistehende Gegenstände ohne Kachel.
+  ([[projects/portfolio/docs/adr/0012-desktop-statt-stadt|ADR 0012]]): Gegenstände auf einer dunklen, abgerundeten
+  Kachel. Die Kachel zeichnet das CSS (`.kachel`), die Bilder selbst sind durchsichtig.
 - `werkzeuge/symbole/symbole.py` modelliert und rendert sie und legt sie als WebP (256 × 256) in
-  `public/desktop/symbole/` ab. Der Entwickler hat die Richtung an vier Proben freigegeben.
+  `public/desktop/symbole/` ab. Der Entwickler hat die Richtung an vier Proben freigegeben und die Kachel nach
+  dem Ansehen der fertigen Seite ergänzt.
 
 ## Alternativen
 
 - **Gezeichnete Symbole (SVG)** in drei Richtungen, plastisch, flach und ohne Kachel
   (`docs/mocks/2026-12-27-desktop-symbole.html`): dem Entwickler nicht realistisch genug.
-- **Dieselben Modelle auf Kacheln:** ruhiger, aber kleinere Motive und näher an macOS.
+- **Dieselben Modelle ohne Kachel:** größere Motive, so zuerst gebaut. Dem Entwickler fehlte der dunkle Hintergrund.
 - **Klick startet die App direkt:** geht nur bei Quiz-Poker, und Besucher sähen das Spiel vor der Erklärung.
 - **Fertige Symbole aus dem Netz:** Lizenz und Stil wären fremd, Prinzip 4 verlangt eigene oder freie Grafiken.
 
