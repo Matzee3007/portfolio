@@ -12,6 +12,7 @@ Fortsetzung von [[Lernjournal Phase 3 - Stadt in src]]. Gehört zu [[projects/po
 
 Session vom 2026-12-26 bis 2026-12-27. Kein Projektcode geändert, nur Mocks gebaut.
 Zweite Session am 2026-12-27: Mock freigegeben, Desktop gebaut und live geschaltet.
+Dritte Session am 2026-12-27: Quiz-Poker läuft als Programm im Fenster und ist live.
 
 ## Erledigt
 
@@ -46,6 +47,16 @@ Zweite Session:
 - [x] Desktop live unter <https://portfolio.matzee3007.workers.dev>, er ersetzt die Stadt
 - [ ] Sechs Lernwege sind noch als „Entwurf, wird ergänzt“ gekennzeichnet
 
+Dritte Session:
+
+- [x] Einbetten von Quiz-Poker in Chromium und WebKit ausprobiert, bevor der Plan entstand
+- [x] Plan [[projects/portfolio/docs/plaene/2026-12-27-quiz-poker-im-fenster|2026-12-27-quiz-poker-im-fenster]] geschrieben und umgesetzt (PR #39): Quiz-Poker startet
+  von der Karte, im Projektfenster, über „Ablage“ und im Terminal
+- [x] Eine echte Frage im Fenster gespielt, mit Quiz-Master und zwei Spielern, vom Einsatz bis zur Auflösung
+- [x] Agent `plan-pruefer` (eine Testlücke, behoben) und `/code-review low 39` (ein Fund, als bekannte Grenze notiert)
+- [x] Live geschaltet und dort in Chromium, WebKit und der iPhone-Ansicht geprüft
+- [ ] Test auf dem echten iPhone
+
 ## Entscheidungen
 
 | Art | Entscheidung | Warum | Wer |
@@ -77,6 +88,13 @@ Zweite Session:
 | Prüfen | Browser-Prüfungen laufen mit reduzierter Bewegung, nur einzelne Tests mit Animation | Ergebnisse sind sofort da, Tests nicht vom Tempo abhängig | ungefragt |
 | Design | Der gewählte Hintergrund gilt nur bis zum Neuladen | stand im Plan, einfachster Weg | ungefragt |
 | Design | Stationen der Wegkarte sind einzeln per Tab erreichbar | ADR 0012 verlangt Bedienung per Tastatur, kostet bis zu acht Tab-Schritte | ungefragt |
+| Produkt | Programme im Fenster vor den Lernwegen, zuerst nur Quiz-Poker, die Dashboard-Demo bekommt einen eigenen Plan | Quiz-Poker geht so früher online | Entwickler |
+| Produkt | Klappt die Anmeldung von Quiz-Poker mit eigener Domain im Fenster nicht mehr, bleibt das so ([[projects/portfolio/docs/adr/0012-desktop-statt-stadt\|ADR 0012]]) | Spielen geht ohne Konto, Ausweg ist „In neuem Tab öffnen“ | Entwickler |
+| Produkt | Nach dem Neuladen am Handy lädt ein offenes Programm ohne neuen Klick | der Besucher hat es selbst gestartet | Entwickler |
+| Design | Die Zurück-Geste geht erst im Spiel zurück, der Knopf „Zurück“ schließt sofort | übliches Verhalten im Browser | Entwickler |
+| Technik | Bekannte Grenze: In älteren Handy-Browsern kann die Rückfrage aus dem Quiz-Editor mehrfach kommen ([[projects/portfolio/docs/adr/0012-desktop-statt-stadt\|ADR 0012]]) | sehr seltener Fall, von außen nicht sicher erkennbar | Entwickler |
+| Technik | „Zurück“ nutzt `navigation.back()`, der schrittweise Weg bleibt nur für ältere Browser | ein Sprung statt 400 ms je Schritt | Entwickler |
+| Technik | Beim Ziehen nimmt das Spiel keine Maus an, obwohl Chromium und WebKit das nicht brauchen | Firefox ist ungetestet | Entwickler |
 
 ## Befehle: Browser-Prüfungen und Livegang
 
@@ -172,7 +190,48 @@ in der Handy-Ansicht landete, nicht wegen des Fehlers im Menü.
 HTML-Attribut, das einen Bereich für Maus, Tastatur und Screenreader abschaltet. Damit ist der Desktop hinter der Anmeldung
 nicht erreichbar.
 
+### iframe und `sandbox`
+
+Ein iframe zeigt eine andere Webseite innerhalb der eigenen. Mit `sandbox` bekommt sie nur die Rechte, die einzeln aufgezählt
+sind. Quiz-Poker darf Skripte und Formulare benutzen, aber nicht das Portfolio umleiten.
+
+### `SameSite`-Cookies
+
+Ein Cookie mit `SameSite=Lax` nimmt der Browser im iframe nur an, wenn beide Seiten zur selben Domain gehören. Deshalb hängt die
+Anmeldung von Quiz-Poker im Fenster davon ab, unter welcher Adresse das Portfolio läuft.
+
+### Gemeinsamer Browser-Verlauf und `navigation.back()`
+
+Schritte in einem iframe landen im selben Verlauf wie die der Hauptseite. `history.back()` geht deshalb erst im Spiel zurück.
+`navigation.back()` aus der Navigation API springt zum vorigen Eintrag der Hauptseite und überspringt die des iframes.
+
+### Mehr parallele Tests sind nicht immer schneller
+
+Mit 75 % statt 50 % der Prozessorkerne brauchten die Browser-Prüfungen 2,5 statt 1,1 Minuten, und zwei zeitkritische Tests
+wurden rot. Schneller wurde es, Lint, Typen, Logik-Tests und Browser-Prüfungen gleichzeitig laufen zu lassen.
+
 ## Fehler und Lösungen
+
+### „Zurück“ verlässt in Safari die ganze Seite
+
+- **Wo:** Versuch vor dem Plan, mit dem Rückweg aus dem Mock
+- **Ursache:** Der Mock entfernt den iframe und geht dann zurück. WebKit überspringt die Schritte des entfernten iframes.
+- **Lösung:** iframe stehen lassen, bis der eigene Eintrag erreicht ist, inzwischen über `navigation.back()`
+- **Prüfen:** `npx playwright test handy.browser -g 'Zurück-Knopf schließt'`
+
+### Startknopf am Handy minimal kleiner als 44 px
+
+- **Wo:** Test „Schaltflächen sind mindestens 44 px hoch“
+- **Ursache:** vermutlich ein Rundungsfehler durch `transform: translateY(-50%)`
+- **Lösung:** mit `align-self: center` statt `transform` zentrieren
+- **Prüfen:** `npx playwright test handy.browser -g '44 px'`
+
+### `page.goto: Timeout 30000ms exceeded` nur in WebKit
+
+- **Wo:** eigenes Screenshot-Skript, Vorschau auf Port 4190
+- **Ursache:** vermutlich steht 4190 auf der Sperrliste der Browser, es entstand gar keine Anfrage
+- **Lösung:** Port 4193, siehe [[projects/portfolio/docs/tools/Playwright|Playwright]]
+- **Prüfen:** Dieselbe Seite lädt auf dem anderen Port sofort.
 
 ### Dunkler Verlauf auf dem Hintergrund „Hell“
 
@@ -209,10 +268,11 @@ nicht erreichbar.
 ## Offene Fragen
 
 - Läuft der Desktop auf dem echten iPhone auch nach den letzten Korrekturen rund (Abmelden, Zurück-Geste, Leiste)?
+- Verhält sich die Wischgeste auf dem echten iPhone im laufenden Quiz-Poker wie im Test?
 - Firefox ist ungetestet.
 
 ## Nächste Schritte
 
-1. Plan für Programme im Fenster (Quiz-Poker eingebettet, Demo des Tages-Dashboards).
+1. Plan für die Demo des Tages-Dashboards mit Beispieldaten.
 2. Die sechs Lernwege im Entwurf ausarbeiten.
 3. Domain aussuchen und verbinden, damit endet Phase 3.

@@ -11,12 +11,12 @@ Stand vom 2026-12-27. Gehört zu [[projects/portfolio/docs/Projektvision|Projekt
 
 ## Stand bei Sessionende
 
-- **Branch:** `main` (nach dem Merge von PR #38)
+- **Branch:** `main` (nach dem Merge von PR #40)
 - **Offene PRs:** keine
 - **Nicht committet:** Screenshots der Mocks in `docs/mocks/` (`2026-12-26-*` und `2026-12-27-*`). Sie bleiben absichtlich
   außerhalb des Repos und können gelöscht werden, wenn du sie nicht mehr brauchst.
-- **Live:** der Desktop unter <https://portfolio.matzee3007.workers.dev>. Notfall: `npx wrangler rollback
-  6b6b012c-6b63-4156-afdc-3e66b9d3ceda` holt die Stadt zurück.
+- **Live:** der Desktop mit Quiz-Poker im Fenster (PR #39) unter <https://portfolio.matzee3007.workers.dev>. Notfall:
+  `npx wrangler rollback e6bf2b63-851f-4d81-8702-0509c1f34e8a` holt den Desktop ohne Programme zurück.
 
 ## Vor dem Start
 
@@ -33,6 +33,10 @@ Stand vom 2026-12-27. Gehört zu [[projects/portfolio/docs/Projektvision|Projekt
 - [ ] Live-Seite kurz auf dem iPhone in Safari prüfen, die letzten Korrekturen kamen nach deiner Abnahme (blockiert: nichts)
   - Ort: <https://portfolio.matzee3007.workers.dev>: „Info“ öffnen, abmelden, wieder anmelden, dann zurückwischen
   - Erwartet: Nach dem Anmelden erscheint der Startbildschirm, das Zurückwischen öffnet keine alte App
+- [ ] Quiz-Poker im Fenster auf dem iPhone in Safari prüfen (blockiert: letzter Schritt in [[projects/portfolio/docs/plaene/2026-12-27-quiz-poker-im-fenster|2026-12-27-quiz-poker-im-fenster]])
+  - Ort: <https://portfolio.matzee3007.workers.dev>: Quiz-Poker starten, im Spiel weitertippen, oben „Zurück“, noch einmal starten
+    und zurückwischen
+  - Erwartet: „Zurück“ schließt das Spiel sofort. Wischen geht erst im Spiel zurück und schließt es dann. Der Desktop bleibt da
 - [ ] Fun Facts für Musik-Bingo, Sammelkarten, Launcher und KI-Werkstatt (blockiert: nichts, bis dahin fehlen sie auf der Seite)
   - Ort: einfach im Chat sagen
   - Erwartet: Claude trägt sie in `src/projekte.ts` ein (Feld `funFact`)
@@ -55,10 +59,11 @@ Stand vom 2026-12-27. Gehört zu [[projects/portfolio/docs/Projektvision|Projekt
 
 ## Womit es weitergeht
 
-**Phase 3 – Auftritt und Domain.** Der Umbau zum Desktop ist fertig und live, es fehlt die Domain.
+**Phase 3 – Auftritt und Domain.** Der Desktop ist live, Quiz-Poker läuft darin im Fenster. Es fehlen die Demo des
+Tages-Dashboards, die Lernwege und die Domain.
 
 1. **Anstehende Entscheidungen:**
-   - Was zuerst: Programme im Fenster, Lernwege ausarbeiten oder die Domain? Empfehlung: erst die Lernwege, denn sechs sind
+   - Was zuerst: Demo des Tages-Dashboards, Lernwege ausarbeiten oder die Domain? Empfehlung: erst die Lernwege, denn sechs sind
      sichtbar als Entwurf gekennzeichnet.
    - „Ungefragt“ aus [[Lernjournal Phase 3 - Desktop statt Stadt]] bestätigen oder umdrehen. Vieles davon hat die Freigabe des
      Mocks geklärt. Neu: Hintergrund gilt nur bis zum Neuladen, Stationen der Wegkarte einzeln per Tab erreichbar,
@@ -66,11 +71,12 @@ Stand vom 2026-12-27. Gehört zu [[projects/portfolio/docs/Projektvision|Projekt
    - „Ungefragt“ aus [[Lernjournal Phase 3 - Stadt in src]] und [[Lernjournal Phase 3 - Auftritt und Grafik]]: Prüfen, was mit
      dem Desktop noch gilt.
 2. **Lernwege:** sechs Entwürfe in `src/desktop/lernwege.ts` ausarbeiten (`entwurf: true`), aus Journalen und ADRs der Projekte.
-3. **Programme im Fenster:** eigener Plan mit `/plan-schreiben`. Quiz-Poker eingebettet, Tages-Dashboard als Demo mit
-   Beispieldaten (ADR 0012, Mock `docs/mocks/2026-12-27-desktop-programme.html`).
+3. **Demo des Tages-Dashboards:** eigener Plan mit `/plan-schreiben`. Nachbildung mit erfundenen Beispieldaten, immer als Demo
+   gekennzeichnet (ADR 0012, Mock `docs/mocks/2026-12-27-desktop-programme.html`, Suchwort `dashboardDemo`). Sie baut auf
+   `src/desktop/programme.ts` auf.
 4. **Domain:** Wunschname, dann Plan für Kauf und Verbindung. Vorher `docs/Tools für später.md` prüfen. Damit endet Phase 3.
 
 ## Passende Skills
 
-- `plan-schreiben`: Plan für die Programme im Fenster
+- `plan-schreiben`: Plan für die Demo des Tages-Dashboards
 - `tdd`: neue Teile des Desktops zuerst mit Tests
