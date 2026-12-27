@@ -11,6 +11,7 @@ tags: [lernjournal, phase-3, mocks, design, mat-bot]
 Fortsetzung von [[Lernjournal Phase 3 - Stadt in src]]. Gehört zu [[projects/portfolio/docs/Projektvision|Projektvision]].
 
 Session vom 2026-12-26 bis 2026-12-27. Kein Projektcode geändert, nur Mocks gebaut.
+Zweite Session am 2026-12-27: Mock freigegeben, Desktop gebaut und live geschaltet.
 
 ## Erledigt
 
@@ -34,6 +35,17 @@ Session vom 2026-12-26 bis 2026-12-27. Kein Projektcode geändert, nur Mocks geb
 - [ ] Freigabe des Mocks: Der Entwickler entscheidet in der nächsten Session.
 - [ ] Mocks committen: 77 neue Dateien (83 MB, fast nur Screenshots) liegen ungetrackt in `docs/mocks/`.
 
+Zweite Session:
+
+- [x] Mock `docs/mocks/2026-12-27-desktop-programme.html` freigegeben, [[projects/portfolio/docs/adr/0012-desktop-statt-stadt|ADR 0012]] geschrieben (PR #35)
+- [x] Sicherheitslücke in `ws` durch ein Update von wrangler behoben (PR #36)
+- [x] Umbauplan [[projects/portfolio/docs/plaene/2026-12-27-desktop|2026-12-27-desktop]] in neun Aufgaben umgesetzt (PR #37): Anmeldung, Fenster, Handy-Ansicht, Projekte,
+  Lernwege, Papierkorb, Terminal, Menüs, Hintergründe, Bewegung
+- [x] Playwright eingeführt, `checks.sh` führt die Browser-Prüfungen mit aus (am Ende 122 Logik-Tests, 141 Browser-Prüfungen)
+- [x] `/code-review low 37` und Agent `plan-pruefer`: sechs Fehler gefunden und behoben, je mit Test
+- [x] Desktop live unter <https://portfolio.matzee3007.workers.dev>, er ersetzt die Stadt
+- [ ] Sechs Lernwege sind noch als „Entwurf, wird ergänzt“ gekennzeichnet
+
 ## Entscheidungen
 
 | Art | Entscheidung | Warum | Wer |
@@ -55,6 +67,33 @@ Session vom 2026-12-26 bis 2026-12-27. Kein Projektcode geändert, nur Mocks geb
 | Design | Farbpalette der Symbole (12 Farbtöne) | vom Agent gewählt, harmonisch und auf dunklem Grund lesbar | ungefragt |
 | Bauen | Eigene Mauszeiger per CSS `cursor: url()`, Roboter per CSS und SVG ohne Bibliothek | leicht und flüssig, keine neue Abhängigkeit | ungefragt |
 | Betrieb | Die eigene Domain wartet, bis die neue Richtung feststeht | sonst Arbeit an einer Seite, die ersetzt wird | ungefragt |
+| Produkt | Desktop statt Stadt, Bergkette als Hintergrund, keine zweite Ansicht wie eine Liste ([[projects/portfolio/docs/adr/0012-desktop-statt-stadt\|ADR 0012]]) | siehe ADR | Entwickler |
+| Produkt | Mat-Bot erst in Phase 4 | gehört laut Roadmap dorthin | Entwickler |
+| Produkt | Live-Link von Musik-Bingo bleibt | bewusst so gewählt | Entwickler |
+| Produkt | Sechs Lernwege gehen als „Entwurf“ gekennzeichnet online | der Hinweis ist ehrlich, ausarbeiten geht danach | Entwickler |
+| Bauen | Von den Mocks kommen nur HTML und nötige Bilder ins Repo | sonst zu viele große Screenshots | Entwickler |
+| Prüfen | Playwright mit Chromium und WebKit als Teil von `checks.sh` | Bedienung zeigt sich erst im echten Browser | Entwickler |
+| Betrieb | Desktop live geschaltet, obwohl die letzten Korrekturen nicht auf dem iPhone geprüft waren | kleine Korrekturen mit Tests, alte Version bleibt abrufbar | Entwickler |
+| Prüfen | Browser-Prüfungen laufen mit reduzierter Bewegung, nur einzelne Tests mit Animation | Ergebnisse sind sofort da, Tests nicht vom Tempo abhängig | ungefragt |
+| Design | Der gewählte Hintergrund gilt nur bis zum Neuladen | stand im Plan, einfachster Weg | ungefragt |
+| Design | Stationen der Wegkarte sind einzeln per Tab erreichbar | ADR 0012 verlangt Bedienung per Tastatur, kostet bis zu acht Tab-Schritte | ungefragt |
+
+## Befehle: Browser-Prüfungen und Livegang
+
+```bash
+npm run test:browser
+npx wrangler versions upload
+npm run deploy
+npx wrangler deployments list
+npx wrangler rollback <version-id>
+```
+
+- `npm run test:browser`: bedient die gebaute Seite in Chromium und WebKit. Siehe [[projects/portfolio/docs/tools/Playwright|Playwright]].
+- `npx wrangler versions upload`: lädt eine Vorschau mit eigener Adresse hoch, die Live-Seite bleibt gleich.
+- `npm run deploy`: baut die Seite und schaltet sie live.
+- `npx wrangler deployments list`: zeigt, welche Version live ist.
+- `npx wrangler rollback <version-id>`: holt eine alte Version zurück. Nicht ausgeführt, nur für den Notfall. Die letzte
+  Version der Stadt ist `6b6b012c-6b63-4156-afdc-3e66b9d3ceda`.
 
 ## Befehle: Mocks ansehen
 
@@ -118,9 +157,50 @@ seinen Hintergrund. Der dunkle Mock erreicht das laut Messung des Agents überal
 Jede Runde hat genau eine Frage geklärt: Richtung, Bedienung, Aussehen, Details. Das kostet Agent-Läufe, aber keinen
 Umbau von echtem Code. Die verworfenen Runden werden selbst Teil des Lernwegs.
 
+### Gegenprobe
+
+Nach dem ersten grünen Test wird eine Zeile Code absichtlich kaputt gemacht. Bleibt der Test grün, prüft er nichts. So
+fielen mehrere Testlücken auf, z. B. beim Tooltip in der App-Leiste.
+
+### Aus dem richtigen Grund rot
+
+Ein roter Test beweist nur etwas, wenn die Fehlermeldung zum gesuchten Fehler passt. Der erste Touch-Test war rot, weil er
+in der Handy-Ansicht landete, nicht wegen des Fehlers im Menü.
+
+### `inert`
+
+HTML-Attribut, das einen Bereich für Maus, Tastatur und Screenreader abschaltet. Damit ist der Desktop hinter der Anmeldung
+nicht erreichbar.
+
 ## Fehler und Lösungen
 
--
+### Dunkler Verlauf auf dem Hintergrund „Hell“
+
+- **Wo:** Aufgabe 8, gefunden vom Kontrasttest (2,8 statt 4,5)
+- **Ursache:** `:is(.wand::before, .schleier)`: CSS lässt Pseudo-Elemente wie `::before` in `:is()` nicht zu und übergeht sie still.
+- **Lösung:** zwei ausgeschriebene Selektoren
+- **Prüfen:** `npx playwright test bedienung -g 'gut lesbar'`
+
+### Escape auf der Anmeldung leert den Desktop
+
+- **Wo:** `/code-review` und `plan-pruefer` zu PR #37
+- **Ursache:** Der Tastatur-Code prüfte nicht, ob der Desktop gesperrt ist, und schloss „Willkommen“ hinter der Anmeldung.
+- **Lösung:** bei gesperrtem Desktop abbrechen
+- **Prüfen:** `npx playwright test bedienung -g 'Escape auf'`
+
+### `matchMedia` meldet in Safari den alten Wert
+
+- **Wo:** Wechsel zwischen PC- und Handy-Ansicht
+- **Ursache:** Eine gespeicherte Abfrage ist in WebKit beim Ereignis `resize` noch nicht aktualisiert.
+- **Lösung:** jedes Mal neu abfragen
+- **Prüfen:** `npx playwright test fenster --project pc-safari`
+
+### `locator.click: Timeout 30000ms exceeded` direkt nach dem Livegang
+
+- **Wo:** Prüfung der Live-Seite in Chromium, Sekunden nach `npm run deploy`
+- **Ursache:** nicht bewiesen. Vermutlich lieferte ein Server von Cloudflare noch kurz die alte Version.
+- **Lösung:** keine Änderung nötig, danach luden alle sieben Versuche in Chromium den neuen Stand.
+- **Prüfen:** `/usr/bin/curl -s https://portfolio.matzee3007.workers.dev/ | cmp - dist/index.html`
 
 ## Aus dem Chat
 
@@ -128,24 +208,11 @@ Umbau von echtem Code. Die verworfenen Runden werden selbst Teil des Lernwegs.
 
 ## Offene Fragen
 
-- Freigabe: Wird `2026-12-27-desktop-dunkel-bunt.html` die Grundlage für den Bau?
-- Welche der 77 Mock-Dateien (83 MB) kommen ins Repo? Die HTML-Mocks binden einige Screenshots früherer Runden ein,
-  zum Beispiel im Papierkorb.
-- **Widerspruch gefunden beim Journal:** Mat-Bot ist im Kern der „Inselbewohner“ aus Phase 4
-  ([[projects/portfolio/docs/adr/0003-inselbewohner-mit-rag|ADR 0003]]). Die Projektvision erlaubt Server-Code und
-  Datenversand dafür schon ab Phase 4. In der Session habe ich gesagt, Mat-Bot widerspreche den Prinzipien 2 und 5.
-  Das stimmt nur für die Projekt-`CLAUDE.md`, die diese Ausnahme nicht nennt. Außerdem ist RAG laut ADR 0003 ein
-  bewusstes Lernziel (Embeddings, Chunking, Suche). Meine Empfehlung „echtes RAG ist nicht nötig“ widerspricht dem.
-  Zu klären: Mat-Bot als Phase 4 nach ADR 0003 bauen, und wird die `CLAUDE.md` angeglichen?
-- Musik-Bingo: ADR 0009 der musik-app sagt „streng privat, kein öffentliches Bewerben“, das Portfolio verlinkt die App
-  aber schon heute öffentlich. Empfehlung: Live-Link entfernen, Projekt nur beschreiben.
-- Rolle „AI Engineer · Project Manager“ und die vom Agent formulierten Texte (Lernwege, Papierkorb, Mat-Bot-Antworten)
-  gegenlesen.
-- Wie passt der Umbau in die Roadmap: als neuer Schritt „Grafik“ in Phase 3 vor der Domain?
+- Läuft der Desktop auf dem echten iPhone auch nach den letzten Korrekturen rund (Abmelden, Zurück-Geste, Leiste)?
+- Firefox ist ungetestet.
 
 ## Nächste Schritte
 
-1. Mock freigeben oder ändern.
-2. ADR „Desktop statt Stadt“, ersetzt ADR 0007 und 0008, dazu Projektvision und `CLAUDE.md` anpassen.
-3. Musik-Bingo und Mat-Bot (Phase 4, ADR 0003) klären.
-4. Umbauplan mit dem Skill `plan-schreiben`.
+1. Plan für Programme im Fenster (Quiz-Poker eingebettet, Demo des Tages-Dashboards).
+2. Die sechs Lernwege im Entwurf ausarbeiten.
+3. Domain aussuchen und verbinden, damit endet Phase 3.
