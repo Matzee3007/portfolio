@@ -97,19 +97,11 @@ it("hakt im Systemmenü den Hintergrund ab", () => {
   ]);
 });
 
-it("verspricht nirgends Mat-Bot", () => {
-  const alle: MenueName[] = [
-    "sys",
-    "app",
-    "ablage",
-    "ansicht",
-    "hilfe",
-    "symbol",
-    "desktop",
-  ];
-  for (const m of alle)
-    for (const l of [LEER, mit("quiz-poker")])
-      for (const e of eintraege(m, l)) expect(e.text).not.toContain("Mat-Bot");
+it("öffnet Mat-Bot über das Hilfe-Menü", () => {
+  expect(eintraege("hilfe", LEER)).toContainEqual({
+    text: "Mat-Bot fragen",
+    tu: "matbot",
+  });
 });
 
 describe("menueHtml", () => {

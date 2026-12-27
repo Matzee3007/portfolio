@@ -1969,8 +1969,8 @@ body #symbole .symbol.an .n {
   gap: 14px 0;
   max-width: 620px;
   margin: 0 auto;
-  /* unten Platz für die Leiste */
-  padding: 16px 10px calc(max(12px, env(safe-area-inset-bottom)) + 128px);
+  /* unten Platz für die Leiste und Mat-Bot darüber */
+  padding: 16px 10px calc(max(12px, env(safe-area-inset-bottom)) + 192px);
 }
 .handy .symbol {
   position: static;
