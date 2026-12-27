@@ -133,6 +133,24 @@ it("nimmt überholte ADRs nicht auf", () => {
   ).toEqual([]);
 });
 
+it("lässt ausgeschlossene ADRs weg, auch Stücke, die auf sie verweisen", () => {
+  const kopf = "---\nstatus: akzeptiert\n---\n\n";
+  const adr = (pfad: string, text: string) => ({
+    repo: "musik-app",
+    pfad: `docs/adr/${pfad}.md`,
+    text: kopf + text,
+  });
+  const texte = repoStuecke([
+    adr("0009-spotify-regeln-bewusst-privat", "Geheimnis"),
+    adr(
+      "0008-online-modus",
+      `## Kontext\n\n${satz.repeat(6)}\n\n## Folgen\n\nSiehe [[0009-spotify-regeln-bewusst-privat|ADR 0009]].`,
+    ),
+  ]).map((s) => s.text);
+  expect(texte).toHaveLength(1);
+  expect(texte[0]).toContain("## Kontext");
+});
+
 /** Ersatz für GitHub: Dateiliste und Inhalte, ohne Netz. */
 function github(pfade: string[], fehlt?: string) {
   const anfragen: Request[] = [];

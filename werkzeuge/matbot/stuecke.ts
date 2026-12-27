@@ -118,12 +118,18 @@ export function seitenStuecke(): Stueck[] {
   ];
 }
 
+/** ADRs, die ohne ihren Zusammenhang missverständlich wären. Im Repo bleiben sie öffentlich. */
+const AUSGESCHLOSSEN = ["0009-spotify-regeln-bewusst-privat"];
+const ausgeschlossen = (text: string) =>
+  AUSGESCHLOSSEN.some((name) => text.includes(name));
+
 const istAdr = (pfad: string) => /^docs\/adr\/[^/]+\.md$/.test(pfad);
 
 /** READMEs und gültige ADRs aus den Repos. */
 export function repoStuecke(dateien: readonly Datei[]): Stueck[] {
   return dateien
     .filter((d) => !istAdr(d.pfad) || giltNoch(d.text))
+    .filter((d) => !ausgeschlossen(d.pfad))
     .flatMap(({ repo, pfad, text }) => {
       const projekt = projekte.find((p) => p.id === repo);
       const titel = istAdr(pfad)
@@ -135,7 +141,7 @@ export function repoStuecke(dateien: readonly Datei[]): Stueck[] {
         { art: "link", titel: `${projekt?.name ?? repo}: ${titel}`, url },
         text,
         datum && rueckblick(datum, projekt),
-      );
+      ).filter((s) => !ausgeschlossen(s.text));
     });
 }
 
