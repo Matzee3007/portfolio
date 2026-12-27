@@ -75,6 +75,12 @@ test("lässt sich über das Spiel hinweg ziehen", async ({ page }) => {
   const y = vorher.y + 12;
   await page.mouse.move(x, y);
   await page.mouse.down();
+  // Schon ab dem Drücken nimmt das Spiel dem Desktop die Maus nicht mehr weg
+  const getroffen = await page.evaluate(
+    ([x, y]) => document.elementFromPoint(x, y)!.tagName,
+    [x, y + 200],
+  );
+  expect(getroffen).not.toBe("IFRAME");
   await page.mouse.move(x, y + 200);
   await page.mouse.up();
   const nachher = (await f.boundingBox())!;

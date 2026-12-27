@@ -192,6 +192,8 @@ function fensterStarten(
   let ansicht: Ansicht | null = null;
   let zuletztGeoeffnet = -Infinity;
   let gezogen = false;
+  /** Ein Programm wird gerade geschlossen, siehe `verlasse`. */
+  let verlaesst = false;
   let hintergrund: Hintergrund = "berg";
   /** Beim Laden, Abmelden und beim Wechsel zwischen PC und Handy stehen die Fenster sofort an ihrem Platz. */
   let bewegt = false;
@@ -351,9 +353,33 @@ function fensterStarten(
     fokussiere();
   }
 
+  /** Schließt am Handy ein Programm. Die eingebettete Seite kann eigene Schritte in den Verlauf gelegt haben, deshalb
+      geht es so lange zurück, bis der eigene Eintrag erreicht ist. Nur dann meldet sich `popstate`, und
+      `folgeVerlauf` schließt das Fenster. Der iframe bleibt bis dahin stehen: Ohne ihn überspringt Safari seine
+      Schritte und verlässt die Seite. */
+  async function verlasse(id: AppId): Promise<void> {
+    if (verlaesst) return;
+    verlaesst = true;
+    const el = elemente.get(id)!;
+    el.style.visibility = "hidden";
+    for (let n = 0; n < 30 && fensterVon(id); n++)
+      await new Promise<void>((weiter) => {
+        const fertig = () => {
+          clearTimeout(uhr);
+          removeEventListener("popstate", fertig);
+          weiter();
+        };
+        const uhr = setTimeout(fertig, 400);
+        addEventListener("popstate", fertig);
+        history.back();
+      });
+    if (fensterVon(id)) el.style.visibility = "";
+    verlaesst = false;
+  }
+
   function zu(id: AppId): void {
     // Am Handy geht auch Schließen über den Verlauf, sonst bliebe dort ein Eintrag ohne App zurück
-    if (!pc()) return history.back();
+    if (!pc()) return programm(id) ? void verlasse(id) : history.back();
     setze(schliesse(zustand, id));
     fokussiere(ausloeser.get(id), leistenplatz(id));
   }
