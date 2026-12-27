@@ -168,8 +168,11 @@ const bildVon = (el: HTMLElement | null | undefined) =>
 
 /** Fenster, Symbole und Leisten. Jede Handlung ändert den Zustand über fenster.ts, `zeichne` zeigt ihn an. Am Handy ist
     es derselbe Zustand, nur füllt jedes Fenster den Bildschirm (desktop.css) und der Verlauf des Browsers führt.
-    Liefert eine Funktion, die alles auf Anfang setzt. */
-function fensterStarten(wurzel: HTMLElement, abmelden: () => void): () => void {
+    `aufAnfang` schließt alles, `zeichne` gleicht nach dem Freigeben ab, was erreichbar ist. */
+function fensterStarten(
+  wurzel: HTMLElement,
+  abmelden: () => void,
+): { aufAnfang(): void; zeichne(): void } {
   const flaeche = finde<HTMLElement>(wurzel, ".flaeche");
   const symbole = finde<HTMLElement>(wurzel, "#symbole");
   const leiste = finde<HTMLElement>(wurzel, ".dock");
@@ -199,7 +202,14 @@ function fensterStarten(wurzel: HTMLElement, abmelden: () => void): () => void {
   const fensterVon = (id: AppId) => zustand.fenster.find((f) => f.id === id);
   const titel = (id: AppId) =>
     id === "bild" && ansicht ? ansicht.titel : app(id).name;
-  const eintrag = (stapel: AppId[]) => ({ stapel, ansicht });
+  const gesperrt = () => wurzel.classList.contains("gesperrt");
+  /** So viele Schritte im Verlauf gehören seit dem Anfang zu geöffneten Apps. */
+  const tiefe = (): number => history.state?.tiefe ?? 0;
+  const eintrag = (stapel: AppId[], tiefe: number) => ({
+    stapel,
+    ansicht,
+    tiefe,
+  });
   const leistenplatz = (id: AppId) =>
     leiste.querySelector<HTMLElement>(`[data-dock="${id}"]`);
 
@@ -294,7 +304,7 @@ function fensterStarten(wurzel: HTMLElement, abmelden: () => void): () => void {
       }
     });
     // Am Handy verdeckt eine App alles dahinter, auch für Tastatur und Screenreader
-    const verdeckt = !pc() && zustand.aktiv !== null;
+    const verdeckt = gesperrt() || (!pc() && zustand.aktiv !== null);
     for (const el of [kopf, symbole, handyleiste]) el.inert = verdeckt;
     zeichneLeiste();
   }
@@ -326,7 +336,8 @@ function fensterStarten(wurzel: HTMLElement, abmelden: () => void): () => void {
       ausloeser.set(id, von);
       if (pc()) zeigeWarten(wurzel);
     }
-    if (!pc()) history.pushState(eintrag(legeAuf(offen(), id)), "");
+    if (!pc())
+      history.pushState(eintrag(legeAuf(offen(), id), tiefe() + 1), "");
     setze(oeffne(zustand, id, mass()));
     const el = elemente.get(id)!;
     if (reiter) zeigeReiter(el, reiter);
@@ -400,6 +411,7 @@ function fensterStarten(wurzel: HTMLElement, abmelden: () => void): () => void {
     const weg =
       ziel.getBoundingClientRect().top - rolle.getBoundingClientRect().top;
     rolle.scrollBy({ top: weg - 16, behavior });
+    return ziel as HTMLElement;
   }
 
   function filtere(el: HTMLElement, filter: Filter): void {
@@ -597,7 +609,8 @@ function fensterStarten(wurzel: HTMLElement, abmelden: () => void): () => void {
         e,
         `g-${kante}`,
         () => {},
-        (dx, dy) => setze(aendereGroesse(zustand, id, kante, start, dx, dy)),
+        (dx, dy) =>
+          setze(aendereGroesse(zustand, id, kante, start, dx, dy, mass())),
       );
     } else if (id) {
       if (ziel.closest(".titel") && !ziel.closest("button"))
@@ -645,7 +658,10 @@ function fensterStarten(wurzel: HTMLElement, abmelden: () => void): () => void {
     const { station, muell, gross, bild } = b.dataset;
     const wand = b.dataset.hintergrund;
     if (!(b instanceof HTMLElement)) {
-      if (el) springe(el, Number(sprung), ruhig() ? "instant" : "smooth");
+      if (el)
+        springe(el, Number(sprung), ruhig() ? "instant" : "smooth").focus({
+          preventScroll: true,
+        });
     } else if (muell) {
       if (pc()) waehle(b);
       else zeigeBild(ansichtVonEntwurf(Number(muell)), b);
@@ -700,12 +716,19 @@ function fensterStarten(wurzel: HTMLElement, abmelden: () => void): () => void {
   });
 
   wurzel.addEventListener("keydown", (e) => {
+    if (gesperrt()) return;
     if (e.key === "Escape") {
       const oberstes = zustand.fenster.findLast((f) => !f.minimiert);
       if (oberstes) zu(oberstes.id);
       return;
     }
     const ziel = e.target as HTMLElement;
+    // Stationen der Wegkarte sind SVG, für sie löst der Browser bei Enter keinen Klick aus
+    if (ziel.dataset.sprung && (e.key === "Enter" || e.key === " ")) {
+      e.preventDefault();
+      ziel.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+      return;
+    }
     const tab = ziel.closest<HTMLElement>("[role=tab]");
     if (tab && (e.key === "ArrowLeft" || e.key === "ArrowRight")) {
       // Es gibt genau zwei Reiter, beide Richtungen führen also zum anderen
@@ -758,8 +781,8 @@ function fensterStarten(wurzel: HTMLElement, abmelden: () => void): () => void {
       zustand = nachVorn(zustand, bleibt);
       // Von einem früheren Wechsel kann schon ein Eintrag da sein, der nicht mehr stimmt
       if (history.state?.stapel?.length)
-        history.replaceState(eintrag(offen()), "");
-      else if (bleibt) history.pushState(eintrag(offen()), "");
+        history.replaceState(eintrag(offen(), tiefe()), "");
+      else if (bleibt) history.pushState(eintrag(offen(), tiefe() + 1), "");
     }
     richteEin();
     begruesse();
@@ -777,7 +800,7 @@ function fensterStarten(wurzel: HTMLElement, abmelden: () => void): () => void {
     setze(passeEin(zustand, mass()));
   });
   addEventListener("popstate", () => {
-    if (!pc()) folgeVerlauf();
+    if (!pc() && !gesperrt()) folgeVerlauf();
   });
 
   zeigerSetzen(wurzel);
@@ -792,16 +815,17 @@ function fensterStarten(wurzel: HTMLElement, abmelden: () => void): () => void {
   if (!pc()) folgeVerlauf();
   bewegt = true;
 
-  return () => {
+  const aufAnfang = () => {
     bewegt = false;
-    // Sonst öffnete Neuladen am Handy die letzte App wieder
-    if (!pc()) history.replaceState(null, "");
+    // Sonst öffneten Neuladen und die Zurück-Geste am Handy die alten Apps wieder
+    if (!pc() && tiefe()) history.go(-tiefe());
     ansicht = null;
     zustand = LEER;
     richteEin();
     begruesse();
     bewegt = true;
   };
+  return { aufAnfang, zeichne };
 }
 
 const RICHTUNG: Record<string, [number, number]> = {
@@ -843,7 +867,6 @@ export function desktopStarten(wurzel: HTMLElement): void {
     flaeche,
     finde<HTMLElement>(wurzel, ".menuezeile"),
     finde<HTMLElement>(wurzel, ".dock"),
-    finde<HTMLElement>(wurzel, ".handyleiste"),
   ];
   const gesperrt = () => wurzel.classList.contains("gesperrt");
 
@@ -852,6 +875,7 @@ export function desktopStarten(wurzel: HTMLElement): void {
     wurzel.classList.remove("gesperrt", "meldet-an");
     for (const b of bereiche) b.inert = false;
     sperre.inert = true;
+    zeichne();
   };
   const fokussiere = () => {
     const vorn = flaeche.querySelector<HTMLElement>(".fenster.vorn");
@@ -886,7 +910,7 @@ export function desktopStarten(wurzel: HTMLElement): void {
 
   wurzel.insertAdjacentHTML("afterbegin", symbolVorrat());
   uhrStarten(wurzel);
-  const aufAnfang = fensterStarten(wurzel, abmelden);
+  const { aufAnfang, zeichne } = fensterStarten(wurzel, abmelden);
   if (!gesperrt()) {
     freigeben();
     sperre.hidden = true;

@@ -91,6 +91,8 @@ export function menuesStarten(
   });
   // Ist ein Menü offen, genügt es, über den Nachbarn zu fahren
   leiste.addEventListener("pointerover", (e) => {
+    // Beim Tippen käme gleich danach der Klick und schlösse es wieder
+    if (e.pointerType !== "mouse") return;
     const b = (e.target as Element).closest<HTMLElement>("[data-menue]");
     if (b && knopf && knopf !== b) oeffne(b, false);
   });

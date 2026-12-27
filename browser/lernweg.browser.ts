@@ -53,3 +53,17 @@ test("alle Bilder des Lernwegs laden", async ({ page }) => {
       .toBeGreaterThan(0);
   }
 });
+
+test("die Wegkarte lässt sich mit der Tastatur bedienen", async ({ page }) => {
+  await fenster(page, "Lernweg")
+    .getByRole("button", { name: /^Dieses Portfolio/ })
+    .click();
+  const f = fenster(page, "Dieses Portfolio");
+  const ziel = f.getByRole("button", { name: /^Drei Anläufe/ });
+  await ziel.focus();
+  await expect(ziel).toBeFocused();
+  await page.keyboard.press("Enter");
+  const station = f.locator(".strahl > li").nth(4);
+  await expect(station).toBeFocused();
+  await expect(station.locator("h4")).toBeInViewport();
+});

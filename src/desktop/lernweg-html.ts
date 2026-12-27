@@ -53,12 +53,12 @@ export function wegkarteSvg(
     const form = `<svg x="${x - 9}" y="${y - 9}" width="18" height="18" viewBox="0 0 24 24" class="a-${s.art}">${FORM[s.art]}</svg>`;
     knoten += klein
       ? form
-      : `<g data-sprung="${i}"><title>${maskiert(s.titel)}</title><rect x="${x - 20}" y="${y - 14}" width="40" height="28" fill="transparent"/>${form}</g>`;
+      : `<g data-sprung="${i}" role="button" tabindex="0" aria-label="${maskiert(s.titel)}"><title>${maskiert(s.titel)}</title><rect x="${x - 20}" y="${y - 14}" width="40" height="28" fill="transparent"/>${form}</g>`;
   });
   const breite = 14 + (stationen.length - 1) * schritt + 14;
   const hoehe = linieY + tiefe + 14;
   const beginn = stationen[0].art === "verworfen" ? 0 : 14;
-  return `<svg class="karte-weg" width="${breite}" height="${hoehe}" viewBox="0 0 ${breite} ${hoehe}" fill="none" role="img" aria-label="Weg mit ${stationen.length} Stationen, davon ${anzahlVerworfen(stationen)} verworfen"><path d="M${beginn} ${linieY}H${breite - 14}" stroke="currentColor" stroke-width="3"/>${abzweige}${knoten}</svg>`;
+  return `<svg class="karte-weg" width="${breite}" height="${hoehe}" viewBox="0 0 ${breite} ${hoehe}" fill="none" role="${klein ? "img" : "group"}" aria-label="Weg mit ${stationen.length} Stationen, davon ${anzahlVerworfen(stationen)} verworfen"><path d="M${beginn} ${linieY}H${breite - 14}" stroke="currentColor" stroke-width="3"/>${abzweige}${knoten}</svg>`;
 }
 
 /** Adresse eines Bildes der Lernwege und Entwürfe. */
@@ -79,7 +79,7 @@ function stationHtml(s: Station): string {
   const gelernt = s.gelernt
     ? `<p class="gelernt">Gelernt: ${maskiert(s.gelernt)}</p>`
     : "";
-  return `<li data-art="${s.art}"><div class="datum">${maskiert(s.datum)}</div><div class="punkt">${zeichen(s.art)}</div><div class="inhalt"><h4>${maskiert(s.titel)}</h4><div class="art a-${s.art}">${NAME[s.art]}</div><p>${maskiert(s.text)}</p>${gelernt}${bilder}</div></li>`;
+  return `<li data-art="${s.art}" tabindex="-1"><div class="datum">${maskiert(s.datum)}</div><div class="punkt">${zeichen(s.art)}</div><div class="inhalt"><h4>${maskiert(s.titel)}</h4><div class="art a-${s.art}">${NAME[s.art]}</div><p>${maskiert(s.text)}</p>${gelernt}${bilder}</div></li>`;
 }
 
 /** Der ganze Lernweg eines Projekts: Wegkarte, Legende und Stationen als Zeitstrahl. */

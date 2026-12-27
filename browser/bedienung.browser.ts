@@ -1,4 +1,5 @@
 import { expect, type Locator, type Page, test } from "@playwright/test";
+import { projekte } from "../src/projekte";
 
 const fenster = (page: Page, name: string) =>
   page.getByRole("dialog", { name });
@@ -213,6 +214,7 @@ test.describe("mit Bewegung", () => {
 test("ein ganzer Durchlauf lädt nichts von fremden Servern", async ({
   page,
 }) => {
+  test.slow();
   const fremd: string[] = [];
   const fehler: string[] = [];
   page.on("request", (r) => {
@@ -223,29 +225,53 @@ test("ein ganzer Durchlauf lädt nichts von fremden Servern", async ({
     if (m.type() === "error") fehler.push(m.text());
   });
   page.on("pageerror", (e) => fehler.push(e.message));
+  await page.evaluate(() => {
+    sessionStorage.setItem("abgemeldet", "1");
+    sessionStorage.removeItem("angemeldet");
+  });
   await page.reload();
-  const ids = [
-    ...["ich", "projekte", "lernweg", "terminal", "kontakt", "papierkorb"],
-    ...["portfolio", "ueber"],
-  ];
-  for (const id of ids) {
-    const ort = page
-      .locator(`:is([data-id="${id}"], [data-dock="${id}"]):visible`)
-      .first();
-    if (await ort.count()) await ort.click();
-    else {
-      await knopf(page, "MD, Systemmenü").click();
-      await punkt(page, "Über diesen Desktop").click();
-    }
-    const f = page.locator(`.fenster[data-id="${id}"]`);
-    await expect(f).toBeVisible();
-    if (id === "ueber")
-      for (const hg of ["3D-Stadt", "Hell"])
-        await f.getByRole("button", { name: hg }).click();
+  await page.getByRole("button", { name: "Als Gast anmelden" }).click();
+
+  const app = (id: string) => page.locator(`.fenster[data-id="${id}"]`);
+  const schliesse = async (id: string) => {
     if (amHandy(page)) await page.goBack();
-    else await f.getByRole("button", { name: "Schließen" }).click();
-    await expect(f).toHaveCount(0);
+    else await app(id).getByRole("button", { name: "Schließen" }).click();
+    await expect(app(id)).toHaveCount(0);
+  };
+  for (const id of ["ich", "lernweg", "terminal", "kontakt", "papierkorb"]) {
+    await page
+      .locator(`:is([data-id="${id}"], [data-dock="${id}"]):visible`)
+      .first()
+      .click();
+    await expect(app(id)).toBeVisible();
+    await schliesse(id);
   }
+
+  await page
+    .locator('[data-id="projekte"]:visible, [data-dock="projekte"]:visible')
+    .first()
+    .click();
+  for (const { id } of projekte) {
+    await app("projekte").locator(`[data-auf="${id}"]`).click();
+    await expect(app(id)).toBeVisible();
+    await app(id).getByRole("tab", { name: "Lernweg" }).click();
+    if (id === "portfolio") {
+      await app(id).locator(".bild").first().click();
+      await expect(app("bild")).toBeVisible();
+      await schliesse("bild");
+    }
+    await schliesse(id);
+  }
+  await schliesse("projekte");
+
+  if (amHandy(page)) await page.locator('#symbole [data-id="ueber"]').click();
+  else {
+    await knopf(page, "MD, Systemmenü").click();
+    await punkt(page, "Über diesen Desktop").click();
+  }
+  for (const hg of ["3D-Stadt", "Hell"])
+    await app("ueber").getByRole("button", { name: hg }).click();
+  await schliesse("ueber");
   await page.waitForLoadState("networkidle");
   expect(fremd).toEqual([]);
   expect(fehler).toEqual([]);
@@ -318,3 +344,74 @@ for (const hg of ["Bergkette", "Hell", "3D-Stadt"])
     for (const [name, wert] of Object.entries(await kontrast(page)))
       expect(wert, name).toBeGreaterThanOrEqual(4.5);
   });
+
+test("Escape auf der Anmeldung schließt „Willkommen“ dahinter nicht", async ({
+  page,
+}) => {
+  nurPc(page);
+  await knopf(page, "MD, Systemmenü").click();
+  await punkt(page, "Abmelden").click();
+  await page.keyboard.press("Escape");
+  await page.keyboard.press("Enter");
+  await expect(fenster(page, "Willkommen")).toBeVisible();
+});
+
+test("Abmelden am Handy führt im Verlauf an den Anfang zurück", async ({
+  page,
+}) => {
+  test.skip(!amHandy(page), "am PC führt der Verlauf keine Apps");
+  const amAnfang = () => page.evaluate(() => history.state?.anfang);
+  const abmelden = async () => {
+    await fenster(page, "Über diesen Desktop")
+      .getByRole("button", { name: "Abmelden" })
+      .click();
+    await expect.poll(amAnfang).toBe(true);
+  };
+  const anmelden = async () => {
+    await page.getByRole("button", { name: "Als Gast anmelden" }).click();
+    await expect(page.locator(".sperre")).toBeHidden();
+    await expect(page.locator(".fenster")).toHaveCount(0);
+  };
+  await page.evaluate(() => history.replaceState({ anfang: true }, ""));
+
+  // „Info“ liegt über „Projekte“, der Verlauf ist also zwei Schritte tief
+  await page.locator('.handyleiste [data-id="projekte"]').click();
+  await page
+    .locator('#symbole [data-id="ueber"]')
+    .evaluate((b: HTMLElement) => b.click());
+  await abmelden();
+  await anmelden();
+
+  // Auch vorwärts geht hinter der Anmeldung nichts auf
+  await page.locator('#symbole [data-id="ueber"]').click();
+  await abmelden();
+  await page.goForward();
+  await anmelden();
+});
+
+test("nach dem Neuladen am Handy bleibt die Leiste hinter der App gesperrt", async ({
+  page,
+}) => {
+  test.skip(!amHandy(page), "am PC ist die Leiste immer erreichbar");
+  const leiste = page.locator(".handyleiste");
+  await leiste.locator('[data-id="projekte"]').click();
+  await page.reload();
+  await expect(fenster(page, "Projekte")).toBeVisible();
+  await expect(leiste).toHaveAttribute("inert");
+  await page.goBack();
+  await expect(leiste).not.toHaveAttribute("inert");
+});
+
+test("ein Tippen auf dem Touchscreen wechselt ins Nachbarmenü", async ({
+  page,
+}) => {
+  nurPc(page);
+  await knopf(page, "Ablage").click();
+  // Beim Tippen meldet der Browser erst „darüber“, dann den Klick. Mit `hasTouch` käme die Handy-Ansicht
+  await knopf(page, "Ansicht").evaluate((b: HTMLElement) => {
+    const daten = { bubbles: true, pointerType: "touch" };
+    b.dispatchEvent(new PointerEvent("pointerover", daten));
+    b.click();
+  });
+  await expect(punkt(page, "Symbole ordnen")).toBeVisible();
+});

@@ -24,6 +24,9 @@ const LEISTE_H = 76;
 /** Höhe der Menüleiste über der Fläche. */
 const MENUE_H = 28;
 const MIN: Mass = { w: 340, h: 220 };
+/** So viel vom Fenster bleibt am Rand mindestens zu sehen. Links mehr: Am rechten Ende der Titelleiste sitzen die
+    Knöpfe, daran lässt sich nichts ziehen. */
+const RAND = { links: 200, rechts: 120, unten: 30 };
 
 /** Begrenzt `wert`. Ist kein Platz (`bis` < `von`), gilt `von`. */
 const grenze = (wert: number, von: number, bis: number) =>
@@ -120,14 +123,14 @@ export function verschiebe(
   return aendere(z, id, ({ lage }) => ({
     lage: {
       ...lage,
-      // Links bleibt mehr stehen: Am rechten Ende der Titelleiste sitzen die Knöpfe, daran lässt sich nichts ziehen
-      x: grenze(x, 200 - lage.w, flaeche.w - 120),
-      y: grenze(y, 0, flaeche.h - LEISTE_H - 30),
+      x: grenze(x, RAND.links - lage.w, flaeche.w - RAND.rechts),
+      y: grenze(y, 0, flaeche.h - LEISTE_H - RAND.unten),
     },
   }));
 }
 
-/** Zieht an einer Kante oder Ecke. `start` ist die Lage zu Beginn des Ziehens, `dx`/`dy` der Weg der Maus seitdem. */
+/** Zieht an einer Kante oder Ecke. `start` ist die Lage zu Beginn des Ziehens, `dx`/`dy` der Weg der Maus seitdem.
+    Ein Stück der Titelleiste bleibt wie beim Verschieben erreichbar. */
 export function aendereGroesse(
   z: Zustand,
   id: AppId,
@@ -135,17 +138,22 @@ export function aendereGroesse(
   start: Lage,
   dx: number,
   dy: number,
+  flaeche: Mass,
 ): Zustand {
   const lage = { ...start };
-  if (kante.includes("o")) lage.w = Math.max(MIN.w, start.w + dx);
+  const rechts = start.x + start.w;
+  const unten = start.y + start.h;
+  if (kante.includes("o"))
+    lage.w = Math.max(MIN.w, RAND.links - start.x, start.w + dx);
   if (kante.includes("s")) lage.h = Math.max(MIN.h, start.h + dy);
   if (kante.includes("w")) {
-    lage.w = Math.max(MIN.w, start.w - dx);
-    lage.x = start.x + start.w - lage.w;
+    lage.w = Math.max(MIN.w, rechts - (flaeche.w - RAND.rechts), start.w - dx);
+    lage.x = rechts - lage.w;
   }
   if (kante.includes("n")) {
-    lage.h = grenze(start.h - dy, MIN.h, start.y + start.h);
-    lage.y = start.y + start.h - lage.h;
+    const tiefstes = flaeche.h - LEISTE_H - RAND.unten;
+    lage.h = grenze(start.h - dy, Math.max(MIN.h, unten - tiefstes), unten);
+    lage.y = unten - lage.h;
   }
   return aendere(z, id, () => ({ lage }));
 }

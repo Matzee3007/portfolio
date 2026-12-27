@@ -94,7 +94,7 @@ describe("Lage", () => {
   it("wird nie kleiner als 340 × 220 und hält die Gegenkante fest", () => {
     const z = mehrere("ich");
     const s = z.fenster[0].lage;
-    const l = aendereGroesse(z, "ich", "nw", s, 5000, 5000).fenster[0].lage;
+    const l = aendereGroesse(z, "ich", "nw", s, 5000, 5000, F).fenster[0].lage;
     expect(l).toEqual({
       w: 340,
       h: 220,
@@ -106,7 +106,9 @@ describe("Lage", () => {
   it("zieht rechts unten größer, ohne das Fenster zu bewegen", () => {
     const z = mehrere("ich");
     const s = z.fenster[0].lage;
-    expect(aendereGroesse(z, "ich", "so", s, 40, 25).fenster[0].lage).toEqual({
+    expect(
+      aendereGroesse(z, "ich", "so", s, 40, 25, F).fenster[0].lage,
+    ).toEqual({
       ...s,
       w: s.w + 40,
       h: s.h + 25,
@@ -117,8 +119,24 @@ describe("Lage", () => {
     const z = mehrere("ich");
     const s = z.fenster[0].lage;
     expect(
-      aendereGroesse(z, "ich", "n", s, 0, -5000).fenster[0].lage,
+      aendereGroesse(z, "ich", "n", s, 0, -5000, F).fenster[0].lage,
     ).toMatchObject({ y: 0, h: s.y + s.h });
+  });
+
+  it("lässt beim Ziehen an einer Kante ein Stück Titelleiste im Bild", () => {
+    const amRand = (x: number, y: number) => {
+      const z = verschiebe(mehrere("ich"), "ich", x, y, F);
+      return { z, s: z.fenster[0].lage };
+    };
+    const links = amRand(-5000, 100);
+    const o = aendereGroesse(links.z, "ich", "o", links.s, -5000, 0, F);
+    expect(o.fenster[0].lage.x + o.fenster[0].lage.w).toBe(200);
+    const rechts = amRand(5000, 100);
+    const w = aendereGroesse(rechts.z, "ich", "w", rechts.s, 5000, 0, F);
+    expect(w.fenster[0].lage.x).toBe(F.w - 120);
+    const unten = amRand(100, 5000);
+    const n = aendereGroesse(unten.z, "ich", "n", unten.s, 0, 5000, F);
+    expect(n.fenster[0].lage.y).toBe(F.h - 76 - 30);
   });
 
   it("passt Fenster in eine kleinere Fläche ein", () => {
