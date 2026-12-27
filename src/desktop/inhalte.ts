@@ -14,8 +14,8 @@ import { bildAdresse, lernwegHtml, lernwegListe } from "./lernweg-html";
 import { type Bild, LERNWEGE } from "./lernwege";
 import { zeigerHtml } from "./mauszeiger";
 import { HINTERGRUENDE } from "./menues";
-import { programm, programmHtml } from "./programme";
-import { farbton, FILTERZEICHEN, symbol } from "./symbole";
+import { programm, programmHtml, programmVon } from "./programme";
+import { farbton, FILTERZEICHEN, STARTZEICHEN, symbol } from "./symbole";
 
 export type Filter = "alle" | "fertig" | "arbeit";
 export type Reiter = "ueberblick" | "lernweg";
@@ -112,15 +112,19 @@ function ueberblick(p: Projekt): string {
   const bild = p.bild
     ? `<img class="foto" src="${bildPfad(p)}" alt="Bildschirmfoto von ${maskiert(p.name)}">`
     : `<div class="ohnebild" style="--f:${farbton(p.id)}">${symbol(p.id)}${p.id === "portfolio" ? "<span>Den Weg hierher zeigt der Reiter Lernweg.</span>" : ""}</div>`;
+  const g = programmVon(p.id);
+  const start = g
+    ? `<button type="button" class="haupt" data-auf="${g.id}">${STARTZEICHEN}${g.knopf}</button>`
+    : "";
   const live = p.live
-    ? `<a class="haupt" href="${maskiert(p.live)}" target="_blank" rel="noopener">Live ausprobieren</a>`
+    ? `<a class="${g ? "zweit" : "haupt"}" href="${maskiert(p.live)}" target="_blank" rel="noopener">${g ? "In neuem Tab öffnen" : "Live ausprobieren"}</a>`
     : "";
   const code = p.repo
     ? link(p.repo, "Code auf GitHub")
     : `<span class="mut">${maskiert(p.codeHinweis)}</span>`;
   return `<h3 class="gross">${maskiert(p.name)}</h3>
 <p class="vor">${maskiert(p.kurzinfo)}</p>
-<div class="wege">${live}${code}<span class="mut">${maskiert(p.liveHinweis)}</span></div>
+<div class="wege">${start}${live}${code}<span class="mut">${maskiert(p.liveHinweis)}</span></div>
 ${bild}
 <div class="zwei"><div><h3 class="m">Problem und Lösung</h3><p>${maskiert(p.problemUndLoesung)}</p></div><div><h3 class="m">Was ich gelernt habe</h3><p>${maskiert(p.gelernt)}</p></div></div>
 <h3 class="m">Technik</h3><p class="mut">${maskiert(p.stack.join(", "))}</p>`;

@@ -1363,6 +1363,119 @@ body #symbole .symbol.an .n {
   }
 }
 
+/* Programme: laufen in eigenen Fenstern, der Rahmen gehört dem Desktop */
+.spiel {
+  width: 1em;
+  height: 1em;
+  flex: none;
+}
+.haupt .spiel {
+  margin-right: 7px;
+}
+.progleiste {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 42px;
+  padding: 5px 8px 5px 14px;
+  border-bottom: 1px solid var(--linie);
+  background: var(--blatt);
+  font-size: 13.5px;
+  color: var(--mut);
+}
+.progleiste > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.progleiste .zweit {
+  margin-left: auto;
+  flex: none;
+  min-height: 30px;
+  padding: 4px 12px;
+  font-size: 13.5px;
+  color: var(--ink);
+}
+.buehne {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  overflow: hidden;
+  background: #0d1015;
+}
+.buehne iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  display: block;
+  transform-origin: 0 0;
+  opacity: 0;
+  transition: opacity 0.35s;
+}
+.buehne.da iframe {
+  opacity: 1;
+}
+.laden {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 24px;
+  text-align: center;
+  color: #dbe4e7;
+  transition: opacity 0.3s;
+}
+.laden > svg {
+  width: 64px;
+  height: 64px;
+}
+.laden p {
+  font-size: 14.5px;
+}
+.buehne.da .laden {
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.3s,
+    visibility 0s 0.3s;
+}
+.balken {
+  width: 150px;
+  height: 3px;
+  border-radius: 2px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.16);
+}
+.balken::after {
+  content: "";
+  display: block;
+  width: 45%;
+  height: 100%;
+  border-radius: 2px;
+  background: #7fd6e2;
+  animation: laedt 1.2s ease-in-out infinite alternate;
+}
+@keyframes laedt {
+  from {
+    transform: translateX(-30%);
+  }
+  to {
+    transform: translateX(150%);
+  }
+}
+/* Beim Ziehen und in hinteren Fenstern bekommt der Desktop die Maus, nicht das eingebettete Programm */
+.haelt iframe,
+.pc .fenster:not(.vorn) iframe {
+  pointer-events: none;
+}
+
 .platz {
   border: 1px dashed var(--warn);
   padding: 9px 13px;

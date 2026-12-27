@@ -49,6 +49,8 @@ import { konsoleStarten } from "./konsole";
 import { zeigerSetzen, zeigeWarten } from "./mauszeiger";
 import { menuesStarten } from "./menueleiste";
 import type { Eintrag, Hintergrund, Lagebild } from "./menues";
+import { programm } from "./programme";
+import { programmStarten } from "./programm-fenster";
 import { KNOPF, symbol, symbolVorrat } from "./symbole";
 import { gleicheAb, legeAuf } from "./verlauf";
 
@@ -120,7 +122,8 @@ function neuesFenster(id: AppId): HTMLElement {
 }
 
 /** Meldet Mausbewegungen, bis die Taste losgelassen wird. Unter 5 px gilt es noch als Klick, erst dann beginnt es.
-    Solange gezogen wird, trägt die Seite `klasse`: Sie hält den Mauszeiger fest. */
+    Solange gezogen wird, trägt die Seite `klasse`: Sie hält den Mauszeiger fest. `haelt` gilt schon ab dem Drücken,
+    sonst nähme ein eingebettetes Programm dem Desktop die Maus weg. */
 function ziehe(
   start: PointerEvent,
   klasse: string,
@@ -131,6 +134,7 @@ function ziehe(
   const ende = new AbortController();
   const { signal } = ende;
   let laeuft = false;
+  document.body.classList.add("haelt");
   addEventListener(
     "pointermove",
     (e) => {
@@ -151,7 +155,7 @@ function ziehe(
       art,
       () => {
         ende.abort();
-        document.body.classList.remove(klasse);
+        document.body.classList.remove(klasse, "haelt");
         if (laeuft) beende?.();
       },
       { signal },
@@ -269,6 +273,8 @@ function fensterStarten(
         }
         flaeche.append(el);
         if (f.id === "ueber") zeigeWahl();
+        const g = programm(f.id);
+        if (g) programmStarten(el, g);
       }
       el.inert = f.minimiert || (!pc() && zustand.aktiv !== f.id);
       el.classList.toggle("vorn", zustand.aktiv === f.id);
