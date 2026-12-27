@@ -1,15 +1,7 @@
-/** Die Viertel der Stadt, in denen die Projekthäuser stehen. */
-export type Viertel = "spieleabend" | "ki-news" | "sport";
-
-export const VIERTEL_NAME: Record<Viertel, string> = {
-  spieleabend: "Spieleabend",
-  "ki-news": "KI & News",
-  sport: "Sport",
-};
-
-/** Angaben zu einem Projekt. Insel und Textliste lesen beide aus dieser einen Quelle. */
+/** Angaben zu einem Projekt. Desktop und Textfassung lesen beide aus dieser einen Quelle. */
 export type Projekt = {
   id:
+    | "portfolio"
     | "quiz-poker"
     | "musik-app"
     | "karten-app"
@@ -20,17 +12,14 @@ export type Projekt = {
     | "claude-ecosystem";
   /** Anzeigename für Besucher. Der Repo-Name steht nur klein beim GitHub-Link. */
   name: string;
-  hausthema: string;
-  /** Das Viertel der Stadt, in dem das Haus steht. */
-  viertel: Viertel;
-  /** Noch nicht fertig: Schild, Wegweiser, Buch und Textliste zeigen „in Arbeit“. */
+  /** Noch nicht fertig: Desktop und Textfassung zeigen „in Arbeit“. */
   inArbeit: boolean;
-  /** Ein Satz für das ausgeklappte Schild. */
+  /** Ein Satz: worum es geht. */
   kurzinfo: string;
-  /** Problem und Lösung: wofür es da ist und was es kann (Station Regal). */
+  /** Problem und Lösung: wofür es da ist und was es kann. */
   problemUndLoesung: string;
   stack: string[];
-  /** Was ich gelernt habe, mit dem eigenen KI-Teil des Projekts (Station Schreibtisch). */
+  /** Was ich gelernt habe, mit dem eigenen KI-Teil des Projekts. */
   gelernt: string;
   /** Adresse des Repos, `null`, wenn es privat ist oder noch nicht steht. */
   repo: string | null;
@@ -42,20 +31,33 @@ export type Projekt = {
   liveHinweis: string;
   /** Gibt es ein Bild unter `public/haus/bilder/<id>.jpg`? */
   bild: boolean;
-  /**
-   * Fun Fact auf dem Banner am Haus (ADR 0009), `null`, solange der Entwickler keinen geliefert hat. `farben` zeigt
-   * Vereinsfarben als Streifen, keine Logos.
-   */
-  funFact: { text: string; farben: string[] } | null;
+  /** Etwas Privates zum Projekt für „Über mich“, `null`, solange der Entwickler nichts geliefert hat. */
+  funFact: string | null;
 };
 
 export const projekte: readonly Projekt[] = [
   {
+    id: "portfolio",
+    name: "Dieses Portfolio",
+    inArbeit: false,
+    kurzinfo:
+      "Meine Projekte als Desktop zum Durchklicken, samt den Wegen, die dorthin geführt haben.",
+    problemUndLoesung:
+      "Ein Portfolio zeigt meist nur fertige Ergebnisse. Hier hat jedes Projekt zusätzlich einen Lernweg mit Entscheidungen, verworfenen Entwürfen und Stolpersteinen.",
+    stack: ["TypeScript", "Vite", "Vitest", "Cloudflare Workers"],
+    gelernt:
+      "Diese Seite war zuerst eine Pixel-Insel und danach eine vorgerenderte 3D-Stadt. Beides war gebaut und online, bevor ich mich dagegen entschieden habe.",
+    repo: "https://github.com/Matzee3007/portfolio",
+    codeHinweis: "",
+    live: null,
+    liveHinweis: "Du bist gerade hier",
+    bild: false,
+    funFact: null,
+  },
+  {
     id: "quiz-poker",
     name: "Quiz-Poker",
-    viertel: "spieleabend",
     inArbeit: false,
-    hausthema: "Spielsalon",
     kurzinfo:
       "Quiz für Spieleabende: Alle setzen Pokerchips auf ihr Wissen, bevor die Frage kommt.",
     problemUndLoesung:
@@ -79,14 +81,12 @@ export const projekte: readonly Projekt[] = [
     live: "https://quiz-poker.matzee3007.workers.dev",
     liveHinweis: "Beispiel-Quiz ohne Anmeldung",
     bild: true,
-    funFact: { text: "Darts-WM ist bei mir Pflichtprogramm.", farben: [] },
+    funFact: "Darts-WM ist bei mir Pflichtprogramm.",
   },
   {
     id: "musik-app",
     name: "Musik-Bingo",
-    viertel: "spieleabend",
     inArbeit: false,
-    hausthema: "Musikhaus",
     kurzinfo:
       "Musik-Bingo für Spieleabende: Ein Rad wählt die Kategorie, ein Song läuft, wer richtig liegt, hakt ein Feld ab.",
     problemUndLoesung:
@@ -116,9 +116,7 @@ export const projekte: readonly Projekt[] = [
   {
     id: "karten-app",
     name: "Sammelkartenspiel",
-    viertel: "spieleabend",
     inArbeit: true,
-    hausthema: "Kartenstube",
     kurzinfo:
       "Ein Sammelkartenspiel für den Desktop mit eigenen Karten und eigenem Regelwerk.",
     problemUndLoesung:
@@ -136,9 +134,7 @@ export const projekte: readonly Projekt[] = [
   {
     id: "launcher",
     name: "Spiele-Launcher",
-    viertel: "spieleabend",
     inArbeit: true,
-    hausthema: "Startrampe",
     kurzinfo:
       "Eine Mac-App, die meine Spiele auf einer Startfläche zeigt und per Klick startet.",
     problemUndLoesung:
@@ -156,9 +152,7 @@ export const projekte: readonly Projekt[] = [
   {
     id: "sport-fantasy",
     name: "Sport-Fantasy",
-    viertel: "sport",
     inArbeit: true,
-    hausthema: "Stadionkiosk",
     kurzinfo:
       "Fantasy-Sport für Bundesliga, Premier League, NFL und Formel 1: eigene Teams aufstellen, Punkte aus echten Spielen sammeln.",
     problemUndLoesung:
@@ -181,17 +175,12 @@ export const projekte: readonly Projekt[] = [
     live: null,
     liveHinweis: "Noch nicht online",
     bild: false,
-    funFact: {
-      text: "Mein Herz schlägt für den FC Arsenal und den FC Bayern München.",
-      farben: ["#cc080a", "#f2f2f2", "#cc080a", "#f2f2f2", "#0d4099"],
-    },
+    funFact: "Mein Herz schlägt für den FC Arsenal und den FC Bayern München.",
   },
   {
     id: "football-sim-27",
     name: "Football Sim 27",
-    viertel: "sport",
     inArbeit: true,
-    hausthema: "Vereinsheim",
     kurzinfo:
       "Ein 3D-Aufbau- und Managementspiel: einen erfundenen Fußballclub aufbauen und zu Titeln führen.",
     problemUndLoesung:
@@ -204,21 +193,16 @@ export const projekte: readonly Projekt[] = [
     live: null,
     liveHinweis: "Noch nicht veröffentlicht, Ziel ist Steam",
     bild: false,
-    funFact: {
-      text: "In der NFL bin ich Fan der Seattle Seahawks.",
-      farben: ["#02122b", "#61bf26", "#80858c"],
-    },
+    funFact: "In der NFL bin ich Fan der Seattle Seahawks.",
   },
   {
     id: "tages-dashboard",
     name: "Tages-Dashboard",
-    viertel: "ki-news",
     inArbeit: false,
-    hausthema: "Nachrichtenzentrum",
     kurzinfo:
-      "Mein Live-Dashboard für KI-News, Sport und Schritte, mit Zusammenfassungen von einem lokalen Sprachmodell.",
+      "Mein Live-Dashboard für KI-News und Sport, mit Zusammenfassungen von einem lokalen Sprachmodell.",
     problemUndLoesung:
-      "Nachrichten, Spielstände und Gesundheitsdaten lagen in vielen Apps verteilt. Das Dashboard zeigt alles auf einer Seite, als Web-App auf iPhone und iPad und als Mac-App. Jeder Bereich ist eine eigene Kachel mit eigener Datenquelle. Ein Sprachmodell läuft lokal auf dem Mac, fasst neue KI-Artikel zusammen und schreibt Spielberichte zu beendeten Partien.",
+      "Nachrichten und Spielstände lagen in vielen Apps verteilt. Das Dashboard zeigt alles auf einer Seite, als Web-App auf iPhone und iPad und als Mac-App. Jeder Bereich ist eine eigene Kachel mit eigener Datenquelle. Ein Sprachmodell läuft lokal auf dem Mac, fasst neue KI-Artikel zusammen und schreibt Spielberichte zu beendeten Partien.",
     stack: [
       "Next.js",
       "TypeScript",
@@ -238,14 +222,12 @@ export const projekte: readonly Projekt[] = [
     live: null,
     liveHinweis: "Live-Seite privat (mit Anmeldung)",
     bild: true,
-    funFact: { text: "Sonntags läuft bei mir Formel 1.", farben: [] },
+    funFact: "Sonntags läuft bei mir Formel 1.",
   },
   {
     id: "claude-ecosystem",
     name: "KI-Werkstatt",
-    viertel: "ki-news",
     inArbeit: false,
-    hausthema: "Werkstatt",
     kurzinfo:
       "Mein Betriebssystem für die Arbeit mit KI-Agents: Regeln, Abläufe und Prüfungen, die jedes meiner Projekte nutzt.",
     problemUndLoesung:
@@ -270,8 +252,9 @@ export const projekte: readonly Projekt[] = [
   },
 ];
 
-/** Die fertigen Projekte, die Begrüßung und Textliste hervorheben, in dieser Reihenfolge. */
+/** Die fertigen Projekte, die Desktop und Textfassung hervorheben, in dieser Reihenfolge. */
 export const VORZEIGE: readonly Projekt["id"][] = [
+  "portfolio",
   "claude-ecosystem",
   "tages-dashboard",
   "quiz-poker",

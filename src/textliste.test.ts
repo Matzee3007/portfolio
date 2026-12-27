@@ -29,7 +29,7 @@ describe("textlisteHtml", () => {
   });
 
   it("maskiert HTML-Zeichen in Texten", () => {
-    const p = { ...projekte[0], kurzinfo: "<b>Tom & Jerry</b>" };
+    const p = { ...projekte[1], kurzinfo: "<b>Tom & Jerry</b>" };
     expect(textlisteHtml([p], PROFIL)).toContain(
       "&lt;b&gt;Tom &amp; Jerry&lt;/b&gt;",
     );
@@ -70,6 +70,7 @@ describe("textlisteHtml", () => {
   it("zeigt die Vorzeigeprojekte als Fallstudien in fester Reihenfolge vor den weiteren Projekten", () => {
     const html = textlisteHtml(projekte, PROFIL);
     const lage = [
+      "liste-portfolio",
       "liste-claude-ecosystem",
       "liste-tages-dashboard",
       "liste-quiz-poker",
@@ -79,7 +80,7 @@ describe("textlisteHtml", () => {
     ].map((a) => html.indexOf(`id="${a}"`));
     expect(lage.every((i) => i > 0)).toBe(true);
     expect([...lage].sort((a, b) => a - b)).toEqual(lage);
-    expect(html.match(/class="fall"/g)).toHaveLength(4);
+    expect(html.match(/class="fall"/g)).toHaveLength(5);
   });
 
   it("markiert nur die Überschrift der weiteren Projekte mit „in Arbeit“", () => {
