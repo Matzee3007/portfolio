@@ -25,13 +25,19 @@ import {
   type Zustand,
 } from "./fenster";
 import {
+  type Ansicht,
+  ansichtVonBild,
+  ansichtVonEntwurf,
+  bildHtml,
   type Filter,
   galerieHtml,
   inhaltHtml,
   projektHtml,
   type Reiter,
   vorneHtml,
+  vorschauHtml,
 } from "./inhalte";
+import { konsoleStarten } from "./konsole";
 import { KNOPF, symbol, symbolVorrat } from "./symbole";
 import { gleicheAb, legeAuf } from "./verlauf";
 
@@ -143,6 +149,8 @@ function fensterStarten(wurzel: HTMLElement): void {
   const elemente = new Map<AppId, HTMLElement>();
   /** Womit eine App geöffnet wurde. Safari setzt beim Klick keinen Fokus, `document.activeElement` reicht nicht. */
   const ausloeser = new Map<AppId, HTMLElement>();
+  /** Was das Fenster „Bild“ zeigt. Davon gibt es nur eines, das nächste Bild ersetzt das vorige. */
+  let ansicht: Ansicht | null = null;
   let zuletztGeoeffnet = -Infinity;
   let gezogen = false;
 
@@ -154,6 +162,9 @@ function fensterStarten(wurzel: HTMLElement): void {
       : { w: 1280, h: 772 };
   const offen = () => zustand.fenster.map((f) => f.id);
   const fensterVon = (id: AppId) => zustand.fenster.find((f) => f.id === id);
+  const titel = (id: AppId) =>
+    id === "bild" && ansicht ? ansicht.titel : app(id).name;
+  const eintrag = (stapel: AppId[]) => ({ stapel, ansicht });
   const leistenplatz = (id: AppId) =>
     leiste.querySelector<HTMLElement>(`[data-dock="${id}"]`);
 
@@ -174,7 +185,8 @@ function fensterStarten(wurzel: HTMLElement): void {
       b.classList.toggle("vorn", !!f && zustand.aktiv === id);
       b.classList.toggle("weg", !!f?.minimiert);
       const stand = !f ? "" : f.minimiert ? ", minimiert" : ", geöffnet";
-      b.setAttribute("aria-label", app(id).name + stand);
+      b.setAttribute("aria-label", titel(id) + stand);
+      finde(b, ".schildchen").textContent = titel(id);
     }
   }
 
@@ -190,6 +202,13 @@ function fensterStarten(wurzel: HTMLElement): void {
       if (!el) {
         el = neuesFenster(f.id);
         elemente.set(f.id, el);
+        if (f.id === "bild") fuelleBild(el);
+        if (f.id === "terminal") {
+          const konsole = finde<HTMLElement>(el, ".konsole");
+          konsoleStarten(konsole, (ziel) =>
+            auf(ziel.app, konsole, ziel.reiter),
+          );
+        }
         flaeche.append(el);
       }
       el.hidden = f.minimiert;
@@ -224,7 +243,8 @@ function fensterStarten(wurzel: HTMLElement): void {
 
   /** Setzt den Fokus auf das aktive Fenster, sonst auf den ersten Ersatz, den es noch gibt. */
   function fokussiere(...ersatz: (HTMLElement | null | undefined)[]): void {
-    const aktiv = zustand.aktiv && elemente.get(zustand.aktiv);
+    const vorn = zustand.aktiv && elemente.get(zustand.aktiv);
+    const aktiv = vorn && (vorn.querySelector("input") ?? vorn);
     const ziel = [aktiv, ...ersatz].find((el) => el && el.isConnected);
     (ziel || flaeche).focus({ preventScroll: true });
   }
@@ -238,7 +258,7 @@ function fensterStarten(wurzel: HTMLElement): void {
   ): void {
     zuletztGeoeffnet = performance.now();
     if (!fensterVon(id)) ausloeser.set(id, von);
-    if (!pc()) history.pushState({ stapel: legeAuf(offen(), id) }, "");
+    if (!pc()) history.pushState(eintrag(legeAuf(offen(), id)), "");
     setze(oeffne(zustand, id, mass()));
     const el = elemente.get(id)!;
     if (reiter) zeigeReiter(el, reiter);
@@ -261,11 +281,38 @@ function fensterStarten(wurzel: HTMLElement): void {
   /** Bringt die offenen Apps auf den Stand, den sich der Verlauf gemerkt hat. */
   function folgeVerlauf(): void {
     const ziel: AppId[] = history.state?.stapel ?? [];
+    ansicht = history.state?.ansicht ?? null;
+    const bild = elemente.get("bild");
+    if (bild && ansicht) fuelleBild(bild);
     const { schliessen, oeffnen } = gleicheAb(offen(), ziel);
     let neu = schliessen.reduce(schliesse, zustand);
     if (oeffnen) neu = oeffne(neu, oeffnen, mass());
     setze(nachVorn(neu, ziel.at(-1) ?? null));
     fokussiere(...schliessen.map((id) => ausloeser.get(id)));
+  }
+
+  function fuelleBild(el: HTMLElement): void {
+    if (!ansicht) return;
+    finde(el, ".koerper").innerHTML = bildHtml(ansicht);
+    finde(el, ".titel h2 span").textContent = ansicht.titel;
+    el.setAttribute("aria-label", ansicht.titel);
+  }
+
+  function zeigeBild(neu: Ansicht, von: HTMLElement): void {
+    ansicht = neu;
+    const el = elemente.get("bild");
+    if (el) fuelleBild(el);
+    auf("bild", von);
+  }
+
+  /** Wählt im Papierkorb einen Entwurf und zeigt rechts, warum er dort liegt. */
+  function waehle(s: HTMLElement): void {
+    const el = s.closest<HTMLElement>(".fenster")!;
+    for (const b of el.querySelectorAll<HTMLElement>("[data-muell]")) {
+      b.classList.toggle("an", b === s);
+      b.setAttribute("aria-pressed", String(b === s));
+    }
+    finde(el, ".vorschau").innerHTML = vorschauHtml(Number(s.dataset.muell));
   }
 
   function zeigeReiter(el: HTMLElement, reiter: Reiter): void {
@@ -379,17 +426,25 @@ function fensterStarten(wurzel: HTMLElement): void {
     const el = b.closest<HTMLElement>(".fenster");
     const eigenes = el?.dataset.id as AppId | undefined;
     const { id, dock, auf: ziel, tu, zoom, filter, reiter, sprung } = b.dataset;
+    const { station, muell, gross, bild } = b.dataset;
     if (!(b instanceof HTMLElement)) {
       const ruhig = matchMedia("(prefers-reduced-motion: reduce)").matches;
       if (el) springe(el, Number(sprung), ruhig ? "instant" : "smooth");
-    } else if (b.matches(".symbol")) {
+    } else if (muell) {
+      if (pc()) waehle(b);
+      else zeigeBild(ansichtVonEntwurf(Number(muell)), b);
+    } else if (gross) zeigeBild(ansichtVonEntwurf(Number(gross)), b);
+    else if (bild) zeigeBild(ansichtVonBild(bild), b);
+    else if (b.matches(".symbol")) {
       // Nach dem Ziehen kommt beim Loslassen auch ein Klick. Enter (detail 0) öffnet immer
       if (!(gezogen && e.detail)) auf(id as AppId, b);
     } else if (dock) {
       if (zustand.aktiv === dock) ablegen(dock);
       else auf(dock as AppId, b);
-    } else if (ziel) auf(ziel as AppId, b, reiter as Reiter | undefined);
-    else if (eigenes && tu === "mini") ablegen(eigenes);
+    } else if (ziel) {
+      const nr = station === undefined ? undefined : Number(station);
+      auf(ziel as AppId, b, reiter as Reiter | undefined, nr);
+    } else if (eigenes && tu === "mini") ablegen(eigenes);
     else if (eigenes && tu === "maxi") maximieren(eigenes);
     else if (eigenes && (tu === "zu" || tu === "zurueck")) zu(eigenes);
     else if (el && reiter) wechsleReiter(el, reiter as Reiter);
@@ -407,7 +462,10 @@ function fensterStarten(wurzel: HTMLElement): void {
     const ziel = e.target as HTMLElement;
     const el = ziel.closest<HTMLElement>(".fenster");
     if (!el || !pc() || ausDoppelklick(e)) return;
-    if (ziel.closest(".titel") && !ziel.closest("button"))
+    const entwurf = ziel.closest<HTMLElement>("[data-muell]");
+    if (entwurf)
+      zeigeBild(ansichtVonEntwurf(Number(entwurf.dataset.muell)), entwurf);
+    else if (ziel.closest(".titel") && !ziel.closest("button"))
       maximieren(el.dataset.id as AppId);
   });
 
@@ -435,11 +493,14 @@ function fensterStarten(wurzel: HTMLElement): void {
     const s = ziel.closest<HTMLElement>(".symbol");
     if (!s || !e.key.startsWith("Arrow")) return;
     e.preventDefault();
-    naechstes(
+    const raum = s.closest(".ablage") ?? symbole;
+    const n = naechstes(
       s,
       e.key,
-      symbole.querySelectorAll<HTMLElement>(".symbol"),
-    )?.focus();
+      raum.querySelectorAll<HTMLElement>(".symbol"),
+    );
+    n?.focus();
+    if (n?.dataset.muell && pc()) waehle(n);
   });
 
   /** Stellt die Symbole der jeweiligen Ansicht auf und passt am PC die Fenster ein. */
@@ -470,10 +531,10 @@ function fensterStarten(wurzel: HTMLElement): void {
       for (const id of offen())
         if (id !== bleibt) zustand = schliesse(zustand, id);
       zustand = nachVorn(zustand, bleibt);
-      const eintrag = { stapel: offen() };
       // Von einem früheren Wechsel kann schon ein Eintrag da sein, der nicht mehr stimmt
-      if (history.state?.stapel?.length) history.replaceState(eintrag, "");
-      else if (bleibt) history.pushState(eintrag, "");
+      if (history.state?.stapel?.length)
+        history.replaceState(eintrag(offen()), "");
+      else if (bleibt) history.pushState(eintrag(offen()), "");
     }
     richteEin();
     begruesse();

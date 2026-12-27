@@ -9,11 +9,21 @@ import {
   weitereProjekte,
 } from "../projekte";
 import { app, type AppId } from "./apps";
-import { lernwegHtml, lernwegListe } from "./lernweg-html";
+import { ENTWUERFE } from "./entwuerfe";
+import { bildAdresse, lernwegHtml, lernwegListe } from "./lernweg-html";
+import { type Bild, LERNWEGE } from "./lernwege";
 import { farbton, FILTERZEICHEN, symbol } from "./symbole";
 
 export type Filter = "alle" | "fertig" | "arbeit";
 export type Reiter = "ueberblick" | "lernweg";
+
+/** Was der Bildbetrachter zeigt. `station` führt zur Stelle im Lernweg dieses Portfolios. */
+export type Ansicht = {
+  bild: Bild;
+  titel: string;
+  text: string;
+  station?: number;
+};
 
 /** Projekte, mit denen die Seite beginnt: fertig und mit echtem Bild. */
 const VORNE: readonly Projekt["id"][] = ["quiz-poker", "tages-dashboard"];
@@ -122,9 +132,46 @@ export function projektHtml(p: Projekt, reiter: Reiter): string {
 <div class="rolle" role="tabpanel" tabindex="0" aria-labelledby="${p.id}-${reiter}">${inhalt}</div>`;
 }
 
+const zurStelle = (station: number) =>
+  `<button type="button" class="text" data-auf="portfolio" data-reiter="lernweg" data-station="${station}">Zur Stelle im Lernweg</button>`;
+
+/** Rechts im Papierkorb: der gewählte Entwurf mit dem Grund, warum er dort liegt. */
+export function vorschauHtml(nr: number): string {
+  const e = ENTWUERFE[nr];
+  return `<button type="button" class="bild" data-gross="${nr}"><img src="${bildAdresse(e.bild)}" alt="" width="${e.bild.breite}" height="${e.bild.hoehe}" draggable="false"><span>Groß ansehen</span></button><h3>${maskiert(e.name)}</h3><p>${maskiert(e.text)}</p>${zurStelle(e.station)}`;
+}
+
+function papierkorb(): string {
+  const symbole = ENTWUERFE.map(
+    (e, i) =>
+      `<button type="button" class="symbol${i ? "" : " an"}" data-muell="${i}" aria-pressed="${i === 0}"><span class="bildchen foto-k"><img src="${bildAdresse(e.bild)}" alt="" draggable="false"></span><span class="n">${maskiert(e.name).replace(".", "<wbr>.")}</span></button>`,
+  );
+  return `<div class="dateien mit-vorschau"><div class="ablage">${symbole.join("")}</div><div class="vorschau" aria-live="polite">${vorschauHtml(0)}</div></div><div class="fuss"><span>${ENTWUERFE.length} verworfene Entwürfe dieses Portfolios</span></div>`;
+}
+
+export function ansichtVonEntwurf(nr: number): Ansicht {
+  const { bild, name, text, station } = ENTWUERFE[nr];
+  return { bild, titel: name, text, station };
+}
+
+/** Sucht ein Bild der Lernwege über seine Datei. */
+export function ansichtVonBild(datei: string): Ansicht {
+  const bild = Object.values(LERNWEGE)
+    .flatMap((w) => w.stationen.flatMap((s) => s.bilder))
+    .find((b) => b.datei === datei)!;
+  return { bild, titel: bild.titel, text: bild.alt };
+}
+
+/** Der Bildbetrachter. */
+export function bildHtml({ bild, text, station }: Ansicht): string {
+  return `<div class="betrachter"><img src="${bildAdresse(bild)}" alt="${maskiert(bild.alt)}" width="${bild.breite}" height="${bild.hoehe}" draggable="false"></div><div class="unterschrift"><span>${maskiert(text)}</span>${station === undefined ? "" : zurStelle(station)}</div>`;
+}
+
+const TERMINAL = `<div class="konsole"><pre>Tippe help und drücke Enter.</pre><form><label for="eingabe">besucher@md ~ </label><input id="eingabe" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Befehl"></form></div>`;
+
 const FOLGT = '<p class="mut">Dieser Inhalt folgt.</p>';
 
-/** HTML für das Innere eines Fensters. */
+/** HTML für das Innere eines Fensters. Das Fenster „Bild“ füllt `bildHtml`. */
 export function inhaltHtml(id: AppId): string {
   const projekt = projekte.find((p) => p.id === id);
   if (projekt) return projektHtml(projekt, "ueberblick");
@@ -133,6 +180,8 @@ export function inhaltHtml(id: AppId): string {
   if (id === "lernweg") return rolle(lernwegListe());
   if (id === "ich") return ueberMich();
   if (id === "kontakt") return kontakt();
-  // Die übrigen Apps folgen mit den Aufgaben 7 und 8 (docs/plaene/2026-12-27-desktop.md)
+  if (id === "papierkorb") return papierkorb();
+  if (id === "terminal") return TERMINAL;
+  // „Über diesen Desktop“ folgt mit Aufgabe 8 (docs/plaene/2026-12-27-desktop.md)
   return rolle(FOLGT);
 }

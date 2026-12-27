@@ -2,7 +2,18 @@ import { describe, expect, it } from "vitest";
 import { KONTAKT } from "../kontakt";
 import { PROFIL } from "../profil";
 import { projekte } from "../projekte";
-import { type Filter, galerieHtml, inhaltHtml, projektHtml } from "./inhalte";
+import { ENTWUERFE } from "./entwuerfe";
+import {
+  ansichtVonBild,
+  ansichtVonEntwurf,
+  bildHtml,
+  type Filter,
+  galerieHtml,
+  inhaltHtml,
+  projektHtml,
+  vorschauHtml,
+} from "./inhalte";
+import { LERNWEGE } from "./lernwege";
 
 describe("Über mich", () => {
   const html = inhaltHtml("ich");
@@ -149,5 +160,30 @@ describe("Projektfenster", () => {
     expect(html).toMatch(/data-reiter="lernweg"[^>]*aria-selected="true"/);
     expect(html).toMatch(/data-reiter="ueberblick"[^>]*aria-selected="false"/);
     expect(html).not.toContain(projekt("quiz-poker").kurzinfo);
+  });
+});
+
+describe("Papierkorb und Bild", () => {
+  it("zeigt alle Entwürfe, der erste ist gewählt und begründet", () => {
+    const html = inhaltHtml("papierkorb");
+    expect(html.match(/data-muell="/g)).toHaveLength(ENTWUERFE.length);
+    expect(html.match(/aria-pressed="true"/g)).toHaveLength(1);
+    expect(html).toContain(ENTWUERFE[0].text);
+    expect(html).toContain("12 verworfene Entwürfe");
+  });
+
+  it("führt vom Entwurf zur Stelle im Lernweg", () => {
+    expect(vorschauHtml(3)).toMatch(
+      /data-auf="portfolio" data-reiter="lernweg" data-station="4"/,
+    );
+    expect(bildHtml(ansichtVonEntwurf(3))).toContain('data-station="4"');
+  });
+
+  it("zeigt Bilder aus Lernwegen mit Beschreibung, ohne Sprung", () => {
+    const b = LERNWEGE["musik-app"].stationen.flatMap((s) => s.bilder)[0];
+    const ansicht = ansichtVonBild(b.datei);
+    expect(ansicht.titel).toBe(b.titel);
+    expect(bildHtml(ansicht)).toContain(b.alt);
+    expect(bildHtml(ansicht)).not.toContain("data-station");
   });
 });

@@ -1357,8 +1357,161 @@ html.js .handy .rein {
   transform: scaleX(-1);
 }
 
+/* Papierkorb */
+.dateien.mit-vorschau {
+  grid-template-columns: minmax(0, 1fr) 290px;
+}
+.ablage {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 14px 12px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+  gap: 10px 4px;
+  grid-auto-rows: max-content;
+  align-content: start;
+  justify-items: center;
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--mut) 55%, transparent) transparent;
+}
+.ablage .symbol {
+  width: 100%;
+  max-width: 122px;
+  touch-action: manipulation;
+}
+.ablage .symbol.an .bildchen {
+  border-radius: 6px;
+  box-shadow:
+    0 0 0 4px var(--hebe),
+    0 0 0 5px var(--akz);
+}
+.ablage .foto-k {
+  width: 94px;
+  height: 59px;
+}
+.ablage .foto-k img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border: 3px solid #fff;
+  border-radius: 4px;
+}
+.ablage .n {
+  font-size: 12.5px;
+  padding: 1px 4px 2px;
+}
+.vorschau {
+  border-left: 1px solid var(--linie);
+  background: var(--neben);
+  padding: 16px;
+  overflow: auto;
+  font-size: 14.5px;
+  user-select: text;
+}
+.vorschau h3 {
+  font-size: 15px;
+  font-weight: 650;
+  margin-top: 12px;
+  overflow-wrap: anywhere;
+}
+.vorschau p {
+  margin-top: 5px;
+}
+.vorschau .text {
+  display: block;
+  margin-top: 12px;
+}
+
+/* Bildbetrachter */
+.betrachter {
+  flex: 1;
+  min-height: 0;
+  background: #14191c;
+  padding: 18px;
+}
+.betrachter img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.unterschrift {
+  flex: none;
+  padding: 11px 16px;
+  font-size: 14.5px;
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+  align-items: baseline;
+  border-top: 1px solid var(--linie);
+  user-select: text;
+}
+.unterschrift .text {
+  flex: none;
+}
+
+/* Terminal */
+.fenster[data-id="terminal"] .koerper {
+  background: #151d21;
+}
+.konsole {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  color: #dbe4e7;
+  font:
+    13.5px/1.6 "Geist Mono",
+    monospace;
+  padding: 12px 16px;
+  user-select: text;
+  scrollbar-width: thin;
+  scrollbar-color: #66757c transparent;
+}
+.konsole pre {
+  margin: 0;
+  font: inherit;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.konsole .ein {
+  color: #fff;
+}
+.konsole .ein::before {
+  content: "besucher@md ~ ";
+  color: #7fd6e2;
+}
+.konsole label {
+  color: #7fd6e2;
+}
+.konsole form {
+  display: flex;
+  white-space: pre;
+}
+.konsole input {
+  flex: 1;
+  min-width: 0;
+  font: inherit;
+  color: #fff;
+  background: none;
+  border: 0;
+  outline: 0;
+  padding: 0;
+  caret-color: #7fd6e2;
+}
+
 /* Inhalt richtet sich nach dem Fenster, nicht nach dem Bildschirm */
 @container fenster (max-width: 620px) {
+  .dateien.mit-vorschau .vorschau {
+    flex: 0 1 46%;
+    border-left: 0;
+    border-top: 1px solid var(--linie);
+  }
+  .unterschrift {
+    flex-direction: column;
+    gap: 6px;
+  }
   .strahl > li {
     grid-template-columns: 26px 1fr;
     column-gap: 12px;
@@ -1653,4 +1806,28 @@ html.js .handy .rein {
 }
 .handy .galerie {
   padding-bottom: calc(24px + env(safe-area-inset-bottom));
+}
+
+/* Am Handy öffnet ein Tippen im Papierkorb gleich das große Bild */
+.handy .vorschau {
+  display: none;
+}
+.handy .ablage .symbol.an .bildchen {
+  box-shadow: none;
+}
+.handy .ablage {
+  padding-bottom: calc(24px + env(safe-area-inset-bottom));
+}
+.handy .betrachter {
+  padding: 0;
+}
+.handy .unterschrift {
+  padding-bottom: calc(14px + env(safe-area-inset-bottom));
+}
+/* Unter 16 px zoomt iOS beim Tippen in das Feld */
+.handy .konsole {
+  font-size: 16px;
+}
+.handy .konsole pre {
+  font-size: 13px;
 }
