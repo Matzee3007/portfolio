@@ -10,6 +10,7 @@ import {
   type Filter,
   galerieHtml,
   inhaltHtml,
+  vorneHtml,
   projektHtml,
   vorschauHtml,
 } from "./inhalte";
@@ -54,8 +55,8 @@ const projekt = (id: string) => projekte.find((p) => p.id === id)!;
 const geoeffnet = (html: string) =>
   [...html.matchAll(/data-auf="([^"]+)"/g)].map((m) => m[1]);
 
-describe("Willkommen", () => {
-  const html = inhaltHtml("willkommen");
+describe("Startbildschirm am Handy", () => {
+  const html = vorneHtml();
 
   it("führt zu zwei Projekten und zu allen Projekten", () => {
     expect(geoeffnet(html)).toEqual([
@@ -65,7 +66,6 @@ describe("Willkommen", () => {
       "projekte",
     ]);
     expect(html).toContain("Alle Projekte");
-    expect(html).toContain(PROFIL.rolle);
   });
 
   it("verspricht nichts, was es noch nicht gibt", () => {

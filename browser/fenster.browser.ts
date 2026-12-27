@@ -49,8 +49,6 @@ test("ein Doppelklick öffnet auch nur eines und lässt es offen", async ({
 test("Ziehen eines Symbols verschiebt es und öffnet nichts", async ({
   page,
 }) => {
-  // „Willkommen“ läge sonst über der Stelle, an die das Symbol wandert
-  await page.keyboard.press("Escape");
   const s = symbol(page, "Projekte");
   const vorher = await mitte(s);
   await ziehe(page, vorher, -300, 120);

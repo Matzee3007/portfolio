@@ -26,9 +26,7 @@ test.beforeEach(async ({ page }) => {
 });
 
 async function starte(page: Page) {
-  await fenster(page, "Willkommen")
-    .getByRole("button", { name: /^Quiz-Poker Quiz/ })
-    .click();
+  await page.locator('#symbole [data-id="quiz-poker"]').click();
   await fenster(page, "Quiz-Poker")
     .getByRole("button", { name: "Starten" })
     .click();
@@ -36,9 +34,7 @@ async function starte(page: Page) {
 }
 
 test("lädt erst nach dem Klick auf „Starten“", async ({ page }) => {
-  await fenster(page, "Willkommen")
-    .getByRole("button", { name: /^Quiz-Poker Quiz/ })
-    .click();
+  await page.locator('#symbole [data-id="quiz-poker"]').click();
   const f = fenster(page, "Quiz-Poker");
   await expect(f.getByRole("button", { name: "Starten" })).toBeVisible();
   await expect(f.getByRole("img")).toHaveJSProperty("complete", true);
@@ -51,7 +47,8 @@ test("lädt erst nach dem Klick auf „Starten“", async ({ page }) => {
 });
 
 test("startet direkt von der Karte", async ({ page }) => {
-  await fenster(page, "Willkommen")
+  await page.locator('#symbole [data-id="projekte"]').click();
+  await fenster(page, "Projekte")
     .getByRole("button", { name: "Quiz-Poker: Starten" })
     .click();
   await expect(eingabe(page)).toBeVisible();

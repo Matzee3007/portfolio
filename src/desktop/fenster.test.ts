@@ -39,17 +39,6 @@ describe("öffnen", () => {
     const { lage } = oeffne(LEER, "projekte", klein).fenster[0];
     expect(lage).toEqual({ x: 8, y: 8, w: 880, h: 472 });
   });
-
-  it("zeigt Willkommen in der Mitte, ohne Einfluss auf den Versatz", () => {
-    const z = oeffne(LEER, "willkommen", F);
-    expect(z.fenster[0].lage).toEqual({ x: 292, y: 102, w: 696, h: 540 });
-    expect(oeffne(z, "ich", F).fenster[0].lage).toMatchObject({ x: 56, y: 16 });
-  });
-
-  it("räumt Willkommen weg, sobald etwas anderes aufgeht", () => {
-    const z = mehrere("willkommen", "ich");
-    expect(z.fenster.map((f) => f.id)).toEqual(["ich"]);
-  });
 });
 
 describe("Reihenfolge", () => {

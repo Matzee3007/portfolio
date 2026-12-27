@@ -16,7 +16,6 @@ describe("symbol", () => {
       ...LEISTE,
       ...HANDY_LEISTE,
       ...HANDY_RASTER,
-      "willkommen",
       "bild",
       "start-quiz-poker",
     ]);

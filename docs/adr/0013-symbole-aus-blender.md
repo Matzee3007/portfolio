@@ -14,7 +14,8 @@ einfach. Außerdem lag am PC nur ein Projekt direkt auf dem Desktop, die übrige
 
 ## Entscheidung
 
-- **Alle neun Projekte liegen am PC auf dem Desktop.** Ein Klick öffnet das Projektfenster, nicht gleich das Programm.
+- **Alle neun Projekte liegen am PC auf dem Desktop.** Ein Klick öffnet das Projektfenster, nicht gleich das Programm. Das Fenster
+  „Willkommen“ entfällt deshalb, nach der Anmeldung ist der Desktop frei. Am Handy bleibt der Startbildschirm.
 - **Die Symbole sind eigene 3D-Modelle**, realistisch wie Symbole von Windows und macOS, aber keine Kopien
   ([[projects/portfolio/docs/adr/0012-desktop-statt-stadt|ADR 0012]]): Gegenstände auf einer dunklen, abgerundeten
   Kachel. Die Kachel zeichnet das CSS (`.kachel`), die Bilder selbst sind durchsichtig.

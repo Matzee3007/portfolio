@@ -113,11 +113,9 @@ function neuesFenster(id: AppId): HTMLElement {
   el.tabIndex = -1;
   el.setAttribute("role", "dialog");
   el.setAttribute("aria-label", app(id).name);
-  // „Willkommen“ ist eine Begrüßung ohne Größe und Platz in der Leiste, dort gibt es nur Schließen
-  const voll = id !== "willkommen";
   const knopf = (tu: "mini" | "maxi" | "zu", text: string) =>
     `<button type="button" data-tu="${tu}" aria-label="${text}" title="${text}">${KNOPF[tu]}</button>`;
-  el.innerHTML = `<div class="titel"><button type="button" class="zurueck" data-tu="zurueck">${KNOPF.zurueck}Zurück</button><h2>${symbol(id)}<span>${app(id).name}</span></h2><div class="kn">${voll ? knopf("mini", "Minimieren") + knopf("maxi", "Maximieren") : ""}${knopf("zu", "Schließen")}</div></div><div class="koerper">${inhaltHtml(id)}</div>${voll ? KANTEN.map((k) => `<i data-kante="${k}"></i>`).join("") : ""}`;
+  el.innerHTML = `<div class="titel"><button type="button" class="zurueck" data-tu="zurueck">${KNOPF.zurueck}Zurück</button><h2>${symbol(id)}<span>${app(id).name}</span></h2><div class="kn">${knopf("mini", "Minimieren")}${knopf("maxi", "Maximieren")}${knopf("zu", "Schließen")}</div></div><div class="koerper">${inhaltHtml(id)}</div>${KANTEN.map((k) => `<i data-kante="${k}"></i>`).join("")}`;
   return el;
 }
 
@@ -227,9 +225,7 @@ function fensterStarten(
 
   function zeichneLeiste(): void {
     const mitte = finde(leiste, ".offen");
-    const weitere = offen().filter(
-      (id) => id !== "willkommen" && !LEISTE.includes(id),
-    );
+    const weitere = offen().filter((id) => !LEISTE.includes(id));
     for (const b of mitte.querySelectorAll<HTMLElement>("[data-dock]"))
       if (!weitere.includes(b.dataset.dock as AppId)) b.remove();
     for (const id of weitere)
@@ -458,7 +454,7 @@ function fensterStarten(
   }
 
   const maximieren = (id: AppId) => {
-    if (id !== "willkommen") setze(maximiere(zustand, id, mass()));
+    setze(maximiere(zustand, id, mass()));
   };
 
   /** Stellt die Symbole rechts oben untereinander, bei wenig Höhe in mehreren Spalten. */
@@ -503,8 +499,7 @@ function fensterStarten(
     return [...raum.querySelectorAll<HTMLElement>(".symbol.an")];
   };
 
-  const ablegbar = () =>
-    zustand.fenster.filter((f) => !f.minimiert && f.id !== "willkommen");
+  const ablegbar = () => zustand.fenster.filter((f) => !f.minimiert);
 
   function lagebild(): Lagebild {
     const vorn = zustand.aktiv;
@@ -796,12 +791,6 @@ function fensterStarten(
     zeichne();
   }
 
-  /** Am PC empfängt „Willkommen“ die Besucher. Am Handy steht dasselbe auf dem Startbildschirm. */
-  function begruesse(): void {
-    if (pc() && !zustand.fenster.length)
-      setze(oeffne(zustand, "willkommen", mass()));
-  }
-
   /** Wechselt zwischen PC und Handy, z. B. beim Drehen eines Tablets. Das vorderste Fenster bleibt offen. */
   function wechsleAnsicht(): void {
     bewegt = false;
@@ -810,7 +799,7 @@ function fensterStarten(
     wurzel.classList.toggle("pc", !schmal());
     if (!pc()) {
       const vorn = zustand.fenster.findLast((f) => !f.minimiert);
-      const bleibt = vorn && vorn.id !== "willkommen" ? vorn.id : null;
+      const bleibt = vorn?.id ?? null;
       for (const id of offen())
         if (id !== bleibt) zustand = schliesse(zustand, id);
       zustand = nachVorn(zustand, bleibt);
@@ -820,7 +809,6 @@ function fensterStarten(
       else if (bleibt) history.pushState(eintrag(offen(), tiefe() + 1), "");
     }
     richteEin();
-    begruesse();
     bewegt = true;
   }
 
@@ -845,7 +833,6 @@ function fensterStarten(
   handyleiste.innerHTML = HANDY_LEISTE.map(symbolHtml).join("");
   kopf.innerHTML = `<h1>${maskiert(PROFIL.name)}</h1><p>${maskiert(PROFIL.rolle)}</p>${vorneHtml()}`;
   richteEin();
-  begruesse();
   // Nach dem Neuladen liegt am Handy wieder dieselbe App oben
   if (!pc()) folgeVerlauf();
   bewegt = true;
@@ -857,7 +844,6 @@ function fensterStarten(
     ansicht = null;
     zustand = LEER;
     richteEin();
-    begruesse();
     bewegt = true;
   };
   return { aufAnfang, zeichne };

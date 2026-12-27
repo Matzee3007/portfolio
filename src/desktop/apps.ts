@@ -7,7 +7,6 @@ import {
 import { programm, type ProgrammId } from "./programme";
 
 type SystemApp =
-  | "willkommen"
   | "ich"
   | "projekte"
   | "lernweg"
@@ -22,7 +21,6 @@ export type AppId = SystemApp | Projekt["id"] | ProgrammId;
 export type App = { name: string; w: number; h: number; kurz?: string };
 
 const SYSTEM: Record<SystemApp, App> = {
-  willkommen: { name: "Willkommen", w: 696, h: 540 },
   ich: { name: "Über mich", w: 720, h: 600 },
   projekte: { name: "Projekte", w: 900, h: 640 },
   lernweg: { name: "Lernweg", w: 780, h: 600 },

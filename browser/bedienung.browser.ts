@@ -157,9 +157,8 @@ test("ohne Neuladen geht es nach dem Abmelden frisch weiter", async ({
   await knopf(page, "MD, Systemmenü").click();
   await punkt(page, "Abmelden").click();
   await page.keyboard.press("Enter");
-  await expect(fenster(page, "Willkommen")).toBeVisible();
-  await expect(fenster(page, "Willkommen")).toBeFocused();
-  await expect(fenster(page, "Kontakt")).toHaveCount(0);
+  await expect(page.locator(".flaeche")).toBeFocused();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
 });
 
 test("mit reduzierter Bewegung läuft keine Animation", async ({ page }) => {
@@ -344,17 +343,6 @@ for (const hg of ["Bergkette", "Hell", "3D-Stadt"])
     for (const [name, wert] of Object.entries(await kontrast(page)))
       expect(wert, name).toBeGreaterThanOrEqual(4.5);
   });
-
-test("Escape auf der Anmeldung schließt „Willkommen“ dahinter nicht", async ({
-  page,
-}) => {
-  nurPc(page);
-  await knopf(page, "MD, Systemmenü").click();
-  await punkt(page, "Abmelden").click();
-  await page.keyboard.press("Escape");
-  await page.keyboard.press("Enter");
-  await expect(fenster(page, "Willkommen")).toBeVisible();
-});
 
 test("Abmelden am Handy führt im Verlauf an den Anfang zurück", async ({
   page,

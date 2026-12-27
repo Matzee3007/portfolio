@@ -47,7 +47,6 @@ export type Lagebild = {
 };
 
 const UEBER: Eintrag = { text: "Über diesen Desktop", auf: "ueber" };
-const WILLKOMMEN: Eintrag = { text: "Willkommen zeigen", auf: "willkommen" };
 
 const hintergruende = (l: Lagebild, gruppe: string): Eintrag[] =>
   HINTERGRUENDE.map(([hintergrund, text], i) => ({
@@ -84,11 +83,10 @@ const MENUES: Record<MenueName, (l: Lagebild) => Eintrag[]> = {
           {
             text: `${l.titel} minimieren`,
             tu: "mini",
-            aus: l.vorn === "willkommen",
           },
           { text: `${l.titel} schließen`, tu: "zu", kuerzel: "Esc" },
         ]
-      : [WILLKOMMEN, UEBER],
+      : [UEBER],
   ablage: (l) => {
     const links = projektLinks(l.vorn);
     return [
@@ -124,7 +122,7 @@ const MENUES: Record<MenueName, (l: Lagebild) => Eintrag[]> = {
       {
         text: l.maximiert ? "Fenster verkleinern" : "Fenster maximieren",
         tu: "maxi",
-        aus: !l.vorn || l.vorn === "willkommen",
+        aus: !l.vorn,
         ...(istProjekt && { gruppe: "" }),
       },
       {
@@ -137,7 +135,6 @@ const MENUES: Record<MenueName, (l: Lagebild) => Eintrag[]> = {
   },
   hilfe: () => [
     { text: "Bedienung und Mauszeiger", auf: "ueber" },
-    WILLKOMMEN,
     {
       text: "E-Mail schreiben",
       link: `mailto:${KONTAKT.email}`,

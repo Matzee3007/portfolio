@@ -21,8 +21,6 @@ export const LEER: Zustand = { fenster: [], aktiv: null, versatz: 0 };
 
 /** Höhe, die unten für die App-Leiste frei bleibt. */
 const LEISTE_H = 76;
-/** Höhe der Menüleiste über der Fläche. */
-const MENUE_H = 28;
 const MIN: Mass = { w: 340, h: 220 };
 /** So viel vom Fenster bleibt am Rand mindestens zu sehen. Links mehr: Am rechten Ende der Titelleiste sitzen die
     Knöpfe, daran lässt sich nichts ziehen. */
@@ -55,11 +53,6 @@ function startLage(id: AppId, versatz: number, flaeche: Mass): Lage {
   const hoehe = flaeche.h - LEISTE_H;
   const w = Math.min(app(id).w, flaeche.w - 20);
   const h = Math.min(app(id).h, hoehe - 12);
-  if (id === "willkommen") {
-    // Mitte des ganzen Bildschirms, nicht nur der Fläche unter der Menüleiste
-    const mitte = (flaeche.h + MENUE_H - h) / 2 - MENUE_H;
-    return { w, h, x: (flaeche.w - w) / 2, y: grenze(mitte, 6, hoehe - h - 4) };
-  }
   const stufe = versatz % 6;
   return {
     w,
@@ -69,19 +62,18 @@ function startLage(id: AppId, versatz: number, flaeche: Mass): Lage {
   };
 }
 
-/** Öffnet eine App oder holt ihr Fenster zurück. „Willkommen“ verschwindet, sobald etwas anderes aufgeht. */
+/** Öffnet eine App oder holt ihr Fenster zurück. */
 export function oeffne(z: Zustand, id: AppId, flaeche: Mass): Zustand {
-  const basis = id === "willkommen" ? z : schliesse(z, "willkommen");
-  if (basis.fenster.some((f) => f.id === id))
+  if (z.fenster.some((f) => f.id === id))
     return nachVorn(
-      aendere(basis, id, () => ({ minimiert: false })),
+      aendere(z, id, () => ({ minimiert: false })),
       id,
     );
-  const lage = startLage(id, basis.versatz, flaeche);
+  const lage = startLage(id, z.versatz, flaeche);
   return {
-    fenster: [...basis.fenster, { id, lage, vorher: null, minimiert: false }],
+    fenster: [...z.fenster, { id, lage, vorher: null, minimiert: false }],
     aktiv: id,
-    versatz: basis.versatz + (id === "willkommen" ? 0 : 1),
+    versatz: z.versatz + 1,
   };
 }
 
