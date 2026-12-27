@@ -14,6 +14,7 @@ import { bildAdresse, lernwegHtml, lernwegListe } from "./lernweg-html";
 import { type Bild, LERNWEGE } from "./lernwege";
 import { zeigerHtml } from "./mauszeiger";
 import { HINTERGRUENDE } from "./menues";
+import { programm, programmHtml } from "./programme";
 import { farbton, FILTERZEICHEN, symbol } from "./symbole";
 
 export type Filter = "alle" | "fertig" | "arbeit";
@@ -190,6 +191,8 @@ function ueber(): string {
 export function inhaltHtml(id: AppId): string {
   const projekt = projekte.find((p) => p.id === id);
   if (projekt) return projektHtml(projekt, "ueberblick");
+  const g = programm(id);
+  if (g) return programmHtml(g);
   if (id === "willkommen") return willkommen();
   if (id === "projekte") return projekteFenster();
   if (id === "lernweg") return rolle(lernwegListe());

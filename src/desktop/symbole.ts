@@ -1,4 +1,8 @@
 import type { AppId } from "./apps";
+import type { ProgrammId } from "./programme";
+
+/** Alles mit eigener Zeichnung. Programme zeigen die ihres Projekts. */
+type Gezeichnet = Exclude<AppId, ProgrammId>;
 
 /* Alle Symbole sind eigens gezeichnet (docs/Grafiken und Lizenzen.md): ein 64er-Feld mit farbiger Kachel, das Motiv in
    der Mitte in Weiß und durchscheinendem Weiß. Die Projekte haben neun verschiedene Farben. */
@@ -27,7 +31,7 @@ const strich = (d: string, farbe: string, breite = 3.6) =>
 const MD = (a: string) =>
   strich("M15 42V22l8.5 10.5L32 22v20M32 22h3q14 0 14 10T35 42h-3", a, 4.4);
 
-const KACHELN: Record<AppId, [keyof typeof FARBE, Motiv]> = {
+const KACHELN: Record<Gezeichnet, [keyof typeof FARBE, Motiv]> = {
   ich: [
     "indigo",
     (a, b) =>
@@ -150,13 +154,16 @@ export function symbolVorrat(): string {
   return `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>${rand}${kacheln.join("")}</defs></svg>`;
 }
 
-/** Symbol einer App, passt sich der Größe des Rahmens an. */
+/** Symbol einer App, passt sich der Größe des Rahmens an. Programme zeigen das ihres Projekts mit Startzeichen. */
 export function symbol(id: AppId): string {
-  return `<svg viewBox="0 0 64 64" aria-hidden="true"><use href="#i-${id}"/></svg>`;
+  const start = id.startsWith("start-")
+    ? '<circle cx="50" cy="50" r="13" fill="#f4f8f9" stroke="#1b2428" stroke-width="2.5"/><path d="M46.5 43.5v13l10-6.5z" fill="#1b2428"/>'
+    : "";
+  return `<svg viewBox="0 0 64 64" aria-hidden="true"><use href="#i-${id.replace("start-", "")}"/>${start}</svg>`;
 }
 
 /** Farbe der Kachel, als Fläche hinter Projekten ohne Bildschirmfoto. */
-export function farbton(id: AppId): string {
+export function farbton(id: Gezeichnet): string {
   return FARBE[KACHELN[id][0]][1];
 }
 
@@ -179,6 +186,10 @@ export const KNOPF = {
     '<svg viewBox="0 0 14 14" aria-hidden="true"><rect x="1.5" y="4.5" width="8" height="8" rx="1.6"/><path d="M5 2h5.5q2 0 2 2v5.5"/></svg>',
   zu: '<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 3l8 8M11 3l-8 8"/></svg>',
 };
+
+/** Dreieck auf Startknöpfen. */
+export const STARTZEICHEN =
+  '<svg class="spiel" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.6v10.8q0 1 .9.5l8.6-5.2q.9-.6 0-1.2L4.9 2.1Q4 1.6 4 2.6z" fill="currentColor"/></svg>';
 
 /** Haken vor dem geltenden Eintrag eines Menüs. */
 export const HAKEN =

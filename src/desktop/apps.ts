@@ -4,6 +4,7 @@ import {
   vorzeigeprojekte,
   weitereProjekte,
 } from "../projekte";
+import { programm, type ProgrammId } from "./programme";
 
 type SystemApp =
   | "willkommen"
@@ -15,7 +16,7 @@ type SystemApp =
   | "papierkorb"
   | "bild"
   | "ueber";
-export type AppId = SystemApp | Projekt["id"];
+export type AppId = SystemApp | Projekt["id"] | ProgrammId;
 
 /** Name, Startgröße und Kurzname für enge Stellen (Symbol am Handy, Menüleiste). */
 export type App = { name: string; w: number; h: number; kurz?: string };
@@ -33,6 +34,8 @@ const SYSTEM: Record<SystemApp, App> = {
 };
 
 export function app(id: AppId): App {
+  const g = programm(id);
+  if (g) return { name: g.name, w: g.w, h: g.h };
   const projekt = projekte.find((p) => p.id === id);
   return projekt
     ? { name: projekt.name, w: 800, h: 610 }
