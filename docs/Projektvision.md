@@ -5,22 +5,21 @@ erstellt: 2026-12-01
 tags: [projektvision, roadmap, portfolio]
 ---
 
-# Projektvision: Portfolio – Projekt-Insel
+# Projektvision: Portfolio – Desktop
 
 ## Ziel
 
-Eine Stadt im Browser als Portfolio: Jedes Projekt ist ein Haus. Ein vorgerenderter Kameraflug führt vom Tor durch
-die Stadt und hält an jedem Projekthaus, dort zeigt eine Tafel das Projekt. Gesteuert wird per Scroll, Tasten oder
-Liniennetz. Stil: Miniatur-Stadt mit Lichtsäulen an den Projekthäusern, eigene Szene in Blender (seit 2026-12-23,
-[[projects/portfolio/docs/adr/0007-vorgerenderter-flug-durch-3d-stadt|ADR 0007]] und
-[[projects/portfolio/docs/adr/0008-stil-b6-miniatur-mit-lichtsaeulen|ADR 0008]]; bis dahin eine begehbare
-2D-Pixel-Insel in Phaser, am 2026-12-24 entfernt).
+Ein simulierter Desktop im Browser als Portfolio: Besucher melden sich als Gast an, öffnen Projekte in Fenstern und
+starten einige davon direkt als Programm. Zu jedem Projekt zeigt ein Lernweg Entscheidungen, Stolpersteine und
+verworfene Entwürfe (seit 2026-12-27, [[projects/portfolio/docs/adr/0012-desktop-statt-stadt|ADR 0012]]).
+Vorher: bis 2026-12-24 eine begehbare 2D-Pixel-Insel in Phaser, danach ein vorgerenderter Flug durch eine 3D-Stadt. Die
+Stadt bleibt online, bis der Desktop fertig ist.
 
 - **Ergebnis:** Hilft Besuchern, in wenigen Minuten zu sehen, was ich gebaut habe und wie ich mit KI arbeite,
-  erkennbar an Rückmeldungen statt Messung: Personalverantwortliche oder Bekannte sprechen ein Projekt von der Insel
-  an, und bei einem Test mit 2–3 Bekannten finden alle innerhalb von 2 Minuten das erste Hausinnere. Vorsicht: Eine verspielte Seite darf nicht schwer zu
-  bedienen oder langsam sein, sonst gehen Besucher vor dem ersten Hausinneren. Professionell heißt: Insel und
-  Website haben eine klare Struktur, und es ist direkt erkennbar, worum es geht (ergänzt am 2026-12-05).
+  erkennbar an Rückmeldungen statt Messung: Personalverantwortliche oder Bekannte sprechen ein Projekt von der Seite
+  an, und bei einem Test mit 2–3 Bekannten öffnen alle innerhalb von 2 Minuten das erste Projekt. Vorsicht: Eine verspielte Seite darf nicht schwer zu
+  bedienen oder langsam sein, sonst gehen Besucher vor dem ersten Projekt. Professionell heißt: Die
+  Website hat eine klare Struktur, und es ist direkt erkennbar, worum es geht (ergänzt am 2026-12-05).
 - **Für wen:** Wer sich meine Projekte ansehen will, und Personalverantwortliche bei einer Bewerbung, die den Link
   im Lebenslauf anklicken, oft am Laptop, manchmal am Handy. Die Bewerbungen zielen auf AI Engineer und Project
   Manager (ergänzt am 2026-12-05).
@@ -29,8 +28,8 @@ Liniennetz. Stil: Miniatur-Stadt mit Lichtsäulen an den Projekthäusern, eigene
 - **Nicht-Ziele:** kein Privatleben, kein Login, nur Informationen über meine Arbeit. Keine Grafiken, Figuren oder
   Musik aus Stardew Valley oder anderen Spielen.
 
-Gewählter Entwurf: Flug B6 in `docs/mocks/2026-12-21-flug-b6.html` (freigegeben am 2026-12-23). Bis dahin galt
-Variante A „Projekt-Insel“ in `docs/mocks/2026-12-01-portfolio-verspielt.html`.
+Gewählter Entwurf: `docs/mocks/2026-12-27-desktop-programme.html` (freigegeben am 2026-12-27). Vorher galten Flug B6 in
+`docs/mocks/2026-12-21-flug-b6.html` und die „Projekt-Insel“ in `docs/mocks/2026-12-01-portfolio-verspielt.html`.
 
 Weitere Notizen: [[projects/portfolio/docs/Arbeitsumgebung|Arbeitsumgebung]] (was der Rechner braucht), [[projects/portfolio/docs/Nächste Session|Nächste Session]] (womit es weitergeht),
 [[projects/portfolio/docs/Tools für später|Tools für später]] (vorgemerkte Werkzeuge).
@@ -40,6 +39,8 @@ Weitere Notizen: [[projects/portfolio/docs/Arbeitsumgebung|Arbeitsumgebung]] (wa
 - Eine Szene in 3D bauen und vorrendern: Blender per Python-Skript, Cycles auf der GPU, Kamerawege, Videos mit
   ffmpeg, dazu Scroll-Steuerung und Text-Overlay im Browser (seit 2026-12-23; vorher Phaser mit Szenen, Tilemaps,
   Figur und Kamera).
+- Eine Oberfläche mit Fenstern in TypeScript bauen: Zustand, Bedienung mit Maus, Touch und Tastatur, Einbetten anderer
+  Apps per iframe (seit 2026-12-27).
 - Eine Website selbst veröffentlichen: Hosting bei Cloudflare, eigene Domain kaufen und verbinden.
 
 Arbeitsweise (aus der globalen `CLAUDE.md`):
@@ -55,7 +56,7 @@ Begründung und Alternativen: [[projects/portfolio/docs/adr/0001-stack|ADR 0001]
 | Aufgabe | Werkzeug |
 |---|---|
 | Sprache | TypeScript |
-| Stadt | vorgerenderte Videos aus Blender 5.3 (Cycles), Abspieler in TypeScript ([[projects/portfolio/docs/adr/0007-vorgerenderter-flug-durch-3d-stadt|ADR 0007]]) |
+| Desktop | HTML, CSS und TypeScript, Hintergrundbild aus Blender 5.3 ([[projects/portfolio/docs/adr/0012-desktop-statt-stadt\|ADR 0012]]) |
 | Bauen und lokal starten | Vite |
 | Tests | Vitest |
 | Prüfen und Formatieren | ESLint, Prettier |
@@ -65,16 +66,17 @@ Begründung und Alternativen: [[projects/portfolio/docs/adr/0001-stack|ADR 0001]
 ## Architekturentscheidungen
 
 1. **Statische Seite:** nur Dateien, kein Server-Code und keine Datenbank. Ein Kontaktformular oder eine API wäre
-   eine neue Entscheidung. Gilt bis Phase 4: Der Inselbewohner braucht Server-Code (bewusst so gewählt am
+   eine neue Entscheidung. Gilt bis Phase 4: Mat-Bot (früher „Inselbewohner“) braucht Server-Code (bewusst so gewählt am
    2026-12-01).
-2. **Bedienbar vor verspielt:** Jede Szene hat einen kurzen Hinweis, was zu tun ist, und eine Textliste aller
-   Projekte als Ausweg (auch für Handy und Screenreader). Wege der Figur bleiben kurz.
+2. **Bedienbar vor verspielt:** Der Desktop erklärt sich selbst, es gibt keine zweite Ansicht für Besucher. Alles ist mit
+   Maus, Touch, Tastatur und Screenreader bedienbar. Die Projekttexte stehen zusätzlich unsichtbar im HTML, für
+   Suchmaschinen und Browser ohne JavaScript.
 3. **Eigene oder frei lizenzierte Grafiken:** Jede fremde Grafik mit Lizenz und Quelle in `docs/`. Nichts aus
-   bestehenden Spielen. Keine echten Gebäude oder Marken. Ausnahme seit 2026-12-23: Vereinslogos in den Fun-Fact-Bannern, nur
-   als HTML-Overlay und auf Wunsch des Entwicklers ([[projects/portfolio/docs/adr/0009-text-als-html-overlay|ADR 0009]]).
+   bestehenden Spielen. Keine echten Gebäude oder Marken. Ausnahme auf Wunsch
+   des Entwicklers: Vereinswappen bei Fun Facts und in Projektbildern ([[projects/portfolio/docs/adr/0012-desktop-statt-stadt|ADR 0012]]).
 4. **Schnell laden:** Grafiken klein halten, die erste Szene steht schnell.
 5. **Kein Datenversand an Dritte:** kein Tracking, die Telemetrie der Phaser-Vorlage (`log.js`) wird nicht
-   übernommen. Ab Phase 4 gehen Fragen an den Inselbewohner an einen KI-Anbieter, mit Hinweis für Besucher.
+   übernommen. Eigene Apps laden im Fenster erst nach einem Klick. Ab Phase 4 gehen Fragen an Mat-Bot an einen KI-Anbieter, mit Hinweis für Besucher.
 
 ## Roadmap
 
@@ -91,10 +93,10 @@ abgeschlossen (Regel „Phasenwechsel“ in der globalen `CLAUDE.md`).
 - [x] **Phase 2 – Ganze Welt:** alle Projekte als Häuser mit echten Inhalten aus ihren Repos (bald 7–10 Projekte),
   `claude-ecosystem` als Werkstatt, Kontakt. „Über mich“ entfällt vorerst (entschieden am 2026-12-02).
 - [ ] **Phase 3 – Auftritt und Domain:** in dieser Reihenfolge: Inhalte (siehe „Auftritt“) → Schrift und Bedienung →
-  Grafik → eigene Domain kaufen und verbinden. Fertig, wenn die Seite unter der Domain erreichbar ist und
+  Grafik → Umbau zum Desktop (ergänzt am 2026-12-27, ohne Mat-Bot) → eigene Domain kaufen und verbinden. Fertig, wenn die Seite unter der Domain erreichbar ist und
   professionell wirkt (siehe „Ergebnis“). Geändert am 2026-12-05: Die Seite soll für Bewerbungen professioneller
   wirken, und der Feinschliff rückt hinter den Inselbewohner (jetzt Phase 5).
-- [ ] **Phase 4 – Inselbewohner** (vor den Feinschliff gezogen am 2026-12-05, weil er zeigt, dass ich KI in Produkte
+- [ ] **Phase 4 – Mat-Bot** (bis 2026-12-27 „Inselbewohner“; vor den Feinschliff gezogen am 2026-12-05, weil er zeigt, dass ich KI in Produkte
   einbaue, wichtig für Bewerbungen als AI Engineer): Der Inselbewohner beantwortet Besucherfragen zu den Projekten aus deren
   öffentlichen READMEs und ADRs, mit Link zur Quelle (RAG), siehe [[projects/portfolio/docs/adr/0003-inselbewohner-mit-rag|ADR 0003]].
   Lernziele: RAG-Pipeline, Embeddings, Chunking, Suche, Kosten. Fertig, wenn der Inselbewohner online Fragen zu den
@@ -108,6 +110,9 @@ Häuser ([[projects/portfolio/docs/adr/0002-grafiken-cc0-dann-eigene|ADR 0002]])
 Grafik in Phase 3 (siehe „Auftritt“).
 
 ## Aufbau der Insel
+
+Geschichte: Seit dem Desktop ([[projects/portfolio/docs/adr/0012-desktop-statt-stadt|ADR 0012]]) gelten hier nur noch Projekttexte, Projektauswahl und
+Kontakt.
 
 Galt für die Phaser-Insel, die mit der Stadt am 2026-12-24 entfernt wurde. Inhalte (Häuser, Projekttexte, Kontakt,
 Textliste) gelten für die Stadt weiter, Grundriss, Inseln, Spielfigur und Steuerung nicht
@@ -182,7 +187,8 @@ aus Phase 1. Ab Phase 2 gilt „Welt und Inseln“ weiter unten.
 ## Auftritt
 
 Festgelegt bei der Befragung am 2026-12-05. Das Aussehen (Schrift, Farben, Anordnung) entscheidet ein Mock mit
-Varianten, hier steht nur, was zu sehen ist.
+Varianten, hier steht nur, was zu sehen ist. Seit 2026-12-27 gilt für Aussehen und Aufbau der Desktop
+([[projects/portfolio/docs/adr/0012-desktop-statt-stadt|ADR 0012]]). Begrüßung, Grafik und Textliste unten sind Geschichte.
 
 - **Profil:** ein gemeinsames Profil für AI Engineer und Project Manager mit einem Leitsatz, den der Entwickler
   selbst formuliert. Dieselben Projekte zeigen beides: Code und KI-Werkzeuge das Bauen, Roadmap, ADRs und Phasen das

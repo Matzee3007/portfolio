@@ -1,6 +1,6 @@
 ---
 titel: "ADR 0007: Vorgerenderter Kameraflug durch eine 3D-Stadt statt Phaser-Inseln"
-status: akzeptiert
+status: ersetzt durch ADR 0012
 erstellt: 2026-12-23
 tags: [adr, architektur, welt, grafik, stack]
 ---

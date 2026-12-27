@@ -1,6 +1,6 @@
 ---
 titel: "ADR 0011: Videos des Flugs ganz per fetch laden und als Blob abspielen"
-status: akzeptiert
+status: ersetzt durch ADR 0012
 erstellt: 2026-12-24
 tags: [adr, architektur, hosting, abspieler]
 ---

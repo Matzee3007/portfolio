@@ -7,10 +7,30 @@ tags: [glossar, fachbegriffe]
 
 # Glossar
 
-Fachbegriffe der Projekt-Insel: einer begehbaren Pixel-Welt, in der Besucher meine Projekte entdecken.
+Fachbegriffe des Portfolios. Begriffe zu Welt, Insel und Haus stammen aus der Pixel-Insel und sind Geschichte.
 Technische Abkürzungen stehen in [[Abkürzungen]].
 
 ## Begriffe
+
+**Desktop**:
+Die simulierte Arbeitsoberfläche im Browser, die das Portfolio zeigt, mit Menüleiste, App-Leiste, Symbolen und Fenstern.
+_Nicht verwenden_: Betriebssystem, Schreibtisch
+
+**Programm**:
+Ein Projekt, das in einem Fenster des Desktops wirklich läuft, eingebettet oder als Demo.
+_Nicht verwenden_: Vorschau
+
+**Demo**:
+Nachbildung eines privaten Projekts mit erfundenen Beispieldaten, immer sichtbar gekennzeichnet.
+_Nicht verwenden_: Live-Version
+
+**Lernweg**:
+Die Stationen eines Projekts mit Entscheidungen, Stolpersteinen und verworfenen Entwürfen.
+_Nicht verwenden_: Zeitstrahl, Verlauf
+
+**Mat-Bot**:
+Der Roboter, der Fragen von Besuchern zu den Projekten beantwortet (ab Phase 4), früher „Inselbewohner“.
+_Nicht verwenden_: Assistent, NPC
 
 **Welt**:
 Die ganze begehbare Pixel-Welt, die das Portfolio zeigt. Sie besteht aus mehreren Inseln.
