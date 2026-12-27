@@ -155,6 +155,20 @@ export function symbol(id: AppId): string {
   return `<svg viewBox="0 0 64 64" aria-hidden="true"><use href="#i-${id}"/></svg>`;
 }
 
+/** Farbe der Kachel, als Fläche hinter Projekten ohne Bildschirmfoto. */
+export function farbton(id: AppId): string {
+  return FARBE[KACHELN[id][0]][1];
+}
+
+/** Zeichen vor den Filtern im Fenster „Projekte“. */
+export const FILTERZEICHEN = {
+  alle: '<svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M2 5q0-1.5 1.5-1.5H7L9 5.5h5.5Q16 5.5 16 7v6q0 1.5-1.5 1.5h-11Q2 14.5 2 13z"/></svg>',
+  fertig:
+    '<svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="9" r="7"/><path d="M6 9.3l2.2 2.2L12.2 7"/></svg>',
+  arbeit:
+    '<svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="9" r="7"/><path d="M9 5v4.2l2.7 1.6"/></svg>',
+};
+
 /** Zeichen auf den Knöpfen der Titelleiste. */
 export const KNOPF = {
   zurueck:

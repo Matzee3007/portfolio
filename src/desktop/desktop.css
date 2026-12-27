@@ -834,8 +834,384 @@ html.js .handy .rein {
   overflow-wrap: anywhere;
 }
 
+.leiste-oben.mitte {
+  justify-content: center;
+}
+.rolle h3.gross {
+  font:
+    640 27px/1.2 Geist,
+    sans-serif;
+  letter-spacing: -0.022em;
+}
+.rolle h3.m {
+  font:
+    600 15px/1.4 Geist,
+    sans-serif;
+  margin: 28px 0 5px;
+}
+.wege {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 20px;
+  align-items: center;
+  margin-top: 20px;
+}
+.foto {
+  width: 100%;
+  aspect-ratio: 16/8.4;
+  object-fit: cover;
+  object-position: 50% 0;
+  display: block;
+  margin-top: 20px;
+  border-radius: 9px;
+  box-shadow: 0 0 0 1px var(--linie);
+}
+.ohnebild {
+  margin-top: 20px;
+  height: 128px;
+  background: color-mix(in srgb, var(--f) 26%, var(--blatt));
+  border-radius: 9px;
+  box-shadow: inset 0 0 0 1px var(--linie);
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 0 24px;
+  font-size: 14px;
+}
+.ohnebild svg {
+  width: 78px;
+  height: 78px;
+  flex: none;
+}
+.zwei {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 30px;
+}
+
+/* Umschalter für die Reiter */
+.umschalter {
+  display: inline-flex;
+  padding: 2px;
+  border-radius: 9px;
+  background: var(--hebe);
+}
+.umschalter button {
+  min-height: 28px;
+  padding: 2px 16px;
+  border-radius: 7px;
+  font-size: 14px;
+  font-weight: 550;
+  color: var(--mut);
+  display: flex;
+  align-items: center;
+}
+.umschalter button[aria-selected="true"] {
+  color: var(--ink);
+  background: var(--feld);
+  box-shadow:
+    0 0 0 1px var(--linie),
+    0 1px 2px rgba(10, 30, 38, 0.08);
+}
+
+/* Dateimanager (Projekte) */
+.dateien {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 178px minmax(0, 1fr);
+}
+.seite {
+  background: var(--neben);
+  overflow: auto;
+  border-right: 1px solid var(--linie);
+  padding: 12px 9px;
+  font-size: 14px;
+}
+.seite p {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--mut);
+  padding: 0 9px 3px;
+}
+.seite button + p {
+  margin-top: 16px;
+}
+.seite button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 4px 9px;
+  border-radius: 7px;
+  min-height: 30px;
+}
+.seite button svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  color: var(--akz);
+}
+.seite button span {
+  margin-left: auto;
+  color: var(--mut);
+  font-variant-numeric: tabular-nums;
+}
+.seite button:hover {
+  background: var(--hebe);
+}
+.seite button[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--akz) 13%, transparent);
+  font-weight: 560;
+}
+.seite :focus-visible {
+  outline-offset: -2px;
+}
+
+/* Willkommen */
+.willk {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 24px 32px 28px;
+  text-align: center;
+}
+.willk h3 {
+  font:
+    640 30px/1.15 Geist,
+    sans-serif;
+  letter-spacing: -0.025em;
+}
+.willk .r {
+  font-size: 16px;
+  color: var(--mut);
+  margin: 4px 0 20px;
+}
+.willk .wege {
+  margin-top: 18px;
+  justify-content: center;
+}
+
+/* Projekte mit Vorschaubild: in Willkommen, im Fenster „Projekte“ und am Handy */
+.vorne {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin: 0 -10px;
+}
+.projekt {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  padding: 10px 10px 12px;
+  border-radius: 12px;
+  min-width: 0;
+}
+.projekt:focus-visible {
+  outline-offset: -2px;
+}
+.vorschaubild {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 16/10;
+  flex: none;
+  overflow: hidden;
+  border-radius: 8px;
+  background: var(--neben);
+  box-shadow:
+    0 0 0 1px var(--rahmen),
+    0 5px 14px rgba(0, 0, 0, 0.2);
+}
+.vorschaubild img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.vorschaubild.leer {
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--f) 30%, var(--blatt));
+}
+.leer svg {
+  width: 34%;
+}
+.vorschaubild :is(img, svg) {
+  transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.vorschaubild::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 2px var(--fokus);
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+.angaben {
+  min-width: 0;
+  flex: 1;
+}
+.kopfzeile {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.kopfzeile svg {
+  width: 22px;
+  height: 22px;
+  flex: none;
+}
+.projekt b {
+  font-size: 15.5px;
+  font-weight: 640;
+  line-height: 1.3;
+}
+.projekt small {
+  margin-left: auto;
+  font-size: 12.5px;
+  color: var(--mut);
+  white-space: nowrap;
+}
+.satz {
+  display: block;
+  margin-top: 4px;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--mut);
+}
+.projekt:is(.pc *:hover, :focus-visible) {
+  background: var(--hebe);
+}
+.projekt:is(.pc *:hover, :focus-visible) .vorschaubild::after {
+  opacity: 1;
+}
+.projekt:is(.pc *:hover, :focus-visible) .satz {
+  color: var(--ink);
+}
+.projekt:is(.pc *:hover, :focus-visible) .vorschaubild :is(img, svg) {
+  transform: scale(1.035);
+}
+.projekt:active {
+  background: color-mix(in srgb, var(--akz) 18%, transparent);
+}
+.galerie {
+  min-height: 0;
+  overflow: auto;
+  padding: 16px 14px 24px;
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--mut) 55%, transparent) transparent;
+}
+.galerie h3 {
+  font:
+    640 17px/1.3 Geist,
+    sans-serif;
+  padding: 0 10px 4px;
+}
+.galerie div + h3 {
+  margin-top: 18px;
+}
+/* oben zwei große, darunter drei kleinere Karten */
+.gross-klein {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 6px 2px;
+}
+.gross-klein .projekt {
+  grid-column: span 2;
+}
+.gross-klein .projekt:nth-child(-n + 2) {
+  grid-column: span 3;
+}
+.kompakt {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2px;
+}
+.kompakt .projekt {
+  flex-direction: row;
+  gap: 13px;
+}
+.kompakt .vorschaubild {
+  width: 84px;
+  height: 62px;
+  aspect-ratio: auto;
+}
+.kompakt .leer svg {
+  width: 38px;
+}
+/* Unter der Überschrift „In Arbeit“ wäre der Hinweis doppelt */
+.kompakt small {
+  display: none;
+}
+@media (max-height: 660px) {
+  .willk {
+    padding: 14px 32px 16px;
+  }
+  .willk .r {
+    margin-bottom: 12px;
+  }
+  .willk .vorschaubild {
+    aspect-ratio: 16/7.5;
+  }
+  .willk img {
+    object-position: 50% 0;
+  }
+}
+
 /* Inhalt richtet sich nach dem Fenster, nicht nach dem Bildschirm */
 @container fenster (max-width: 620px) {
+  .zwei {
+    display: block;
+  }
+  .rolle h3.gross {
+    font-size: 26px;
+  }
+  .dateien {
+    display: flex;
+    flex-direction: column;
+  }
+  .galerie {
+    flex: 1;
+  }
+  .seite {
+    flex: none;
+    display: flex;
+    border-right: 0;
+    border-bottom: 1px solid var(--linie);
+    padding: 7px;
+    gap: 4px;
+  }
+  .seite p,
+  .seite [data-auf] {
+    display: none;
+  }
+  .seite button {
+    justify-content: center;
+  }
+  .seite button span {
+    margin: 0;
+  }
+  .gross-klein,
+  .kompakt {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .gross-klein .projekt:nth-child(n) {
+    grid-column: 1;
+  }
+  .gross-klein .ohne {
+    flex-direction: row;
+    gap: 13px;
+  }
+  .gross-klein .ohne .vorschaubild {
+    width: 84px;
+    height: 62px;
+    aspect-ratio: auto;
+  }
+  .gross-klein .ohne .leer svg {
+    width: 38px;
+  }
   .rolle {
     padding: 20px 20px 36px;
   }
@@ -991,4 +1367,67 @@ html.js .handy .rein {
 .handy .zoom button {
   width: 44px;
   height: 44px;
+}
+
+.handy .kopf-handy > .vorne {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+  margin: 18px -8px 0;
+  padding: 4px;
+  border-radius: 18px;
+  background: var(--leiste);
+  border: 1px solid var(--rahmen);
+  box-shadow: var(--tief-1);
+  color: var(--ink);
+  text-shadow: none;
+}
+.kopf-handy .projekt {
+  flex-direction: row;
+  align-items: center;
+  gap: 13px;
+}
+.kopf-handy .vorschaubild {
+  width: 124px;
+}
+.kopf-handy .wege {
+  margin: 12px -8px 0;
+  text-shadow: none;
+}
+.kopf-handy .wege button {
+  flex: 1;
+}
+@media (orientation: portrait) and (max-height: 720px) {
+  .handy .kopf-handy {
+    padding-top: max(14px, env(safe-area-inset-top));
+  }
+  .handy .kopf-handy > .vorne {
+    margin-top: 12px;
+  }
+  .kopf-handy .projekt {
+    padding: 8px 10px;
+  }
+  .kopf-handy .projekt b {
+    font-size: 14.5px;
+  }
+  .kopf-handy .satz {
+    font-size: 13px;
+    line-height: 1.4;
+  }
+  .kopf-handy .vorschaubild {
+    width: 100px;
+  }
+}
+.handy .umschalter {
+  flex: 1;
+}
+.handy .umschalter button {
+  flex: 1;
+  justify-content: center;
+  min-height: 44px;
+}
+.handy .seite button {
+  min-height: 44px;
+}
+.handy .galerie {
+  padding-bottom: calc(24px + env(safe-area-inset-bottom));
 }

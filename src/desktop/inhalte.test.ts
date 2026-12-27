@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { KONTAKT } from "../kontakt";
 import { PROFIL } from "../profil";
 import { projekte } from "../projekte";
-import { inhaltHtml } from "./inhalte";
+import { type Filter, galerieHtml, inhaltHtml, projektHtml } from "./inhalte";
 
 describe("Über mich", () => {
   const html = inhaltHtml("ich");
@@ -36,5 +36,118 @@ describe("Kontakt", () => {
     expect(html).toMatch(
       /href="https:\/\/github\.com\/Matzee3007" target="_blank" rel="noopener"/,
     );
+  });
+});
+
+const projekt = (id: string) => projekte.find((p) => p.id === id)!;
+const geoeffnet = (html: string) =>
+  [...html.matchAll(/data-auf="([^"]+)"/g)].map((m) => m[1]);
+
+describe("Willkommen", () => {
+  const html = inhaltHtml("willkommen");
+
+  it("führt zu zwei Projekten und zu allen Projekten", () => {
+    expect(geoeffnet(html)).toEqual([
+      "quiz-poker",
+      "tages-dashboard",
+      "projekte",
+    ]);
+    expect(html).toContain("Alle Projekte");
+    expect(html).toContain(PROFIL.rolle);
+  });
+
+  it("verspricht nichts, was es noch nicht gibt", () => {
+    expect(html).not.toMatch(/Mat-Bot|Starten|Demo/);
+  });
+});
+
+describe("Projekte", () => {
+  const karten = (filter: Filter) => geoeffnet(galerieHtml(filter));
+
+  it("zeigt fünf fertige Projekte, die mit Bild zuerst", () => {
+    expect(karten("fertig")).toEqual([
+      "tages-dashboard",
+      "quiz-poker",
+      "musik-app",
+      "portfolio",
+      "claude-ecosystem",
+    ]);
+  });
+
+  it("zeigt vier Projekte in Arbeit", () => {
+    expect(karten("arbeit")).toEqual([
+      "karten-app",
+      "launcher",
+      "sport-fantasy",
+      "football-sim-27",
+    ]);
+  });
+
+  it("zeigt unter „Alle“ beide Gruppen und die Anzahl je Filter", () => {
+    expect(karten("alle")).toEqual([...karten("fertig"), ...karten("arbeit")]);
+    const seite = inhaltHtml("projekte");
+    for (const [filter, name, anzahl] of [
+      ["alle", "Alle", 9],
+      ["fertig", "Fertig", 5],
+      ["arbeit", "In Arbeit", 4],
+    ])
+      expect(seite).toMatch(
+        new RegExp(
+          `data-filter="${filter}"[^>]*>.*?${name}<span>${anzahl}</span>`,
+        ),
+      );
+  });
+});
+
+describe("Projektfenster", () => {
+  it("nennt alle Angaben zum Projekt", () => {
+    const p = projekt("quiz-poker");
+    const html = projektHtml(p, "ueberblick");
+    for (const text of [p.name, p.kurzinfo, p.problemUndLoesung, p.gelernt])
+      expect(html).toContain(text);
+    expect(html).toContain(p.stack.join(", "));
+    expect(html).toContain(`href="${p.live}"`);
+    expect(html).toContain(`href="${p.repo}"`);
+    expect(html).toContain('src="/haus/bilder/quiz-poker.jpg"');
+  });
+
+  it("verrät bei privatem Code kein Repo, nur den Hinweis", () => {
+    const privat = projekte.filter((p) => !p.repo);
+    expect(privat.length).toBeGreaterThan(0);
+    for (const p of privat) {
+      const html = inhaltHtml(p.id);
+      expect(html).toContain(p.codeHinweis);
+      expect(html).not.toContain("github.com");
+    }
+  });
+
+  it("behält bei Musik-Bingo den Live-Link", () => {
+    expect(inhaltHtml("musik-app")).toContain(
+      'href="https://musik-bingo.vercel.app"',
+    );
+  });
+
+  it("zeigt Texte als Text, nicht als HTML", () => {
+    const boese = {
+      ...projekt("launcher"),
+      name: "<b>n</b>",
+      kurzinfo: "<b>k</b>",
+      problemUndLoesung: "<b>p</b>",
+      gelernt: "<b>g</b>",
+      stack: ["<b>s</b>"],
+      codeHinweis: "<b>c</b>",
+      liveHinweis: "<b>l</b>",
+    };
+    const html = projektHtml(boese, "ueberblick");
+    expect(html).not.toContain("<b>");
+    for (const z of "nkpgscl")
+      expect(html).toContain(`&lt;b&gt;${z}&lt;/b&gt;`);
+  });
+
+  it("wählt den Reiter und beschriftet den Inhalt danach", () => {
+    const html = projektHtml(projekt("quiz-poker"), "lernweg");
+    expect(html).toMatch(/data-reiter="lernweg"[^>]*aria-selected="true"/);
+    expect(html).toMatch(/data-reiter="ueberblick"[^>]*aria-selected="false"/);
+    expect(html).not.toContain(projekt("quiz-poker").kurzinfo);
   });
 });

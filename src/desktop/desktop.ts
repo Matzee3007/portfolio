@@ -1,3 +1,6 @@
+import { maskiert } from "../html";
+import { PROFIL } from "../profil";
+import { projekte } from "../projekte";
 import { merker } from "./anmeldung";
 import {
   app,
@@ -21,9 +24,14 @@ import {
   verschiebe,
   type Zustand,
 } from "./fenster";
-import { PROFIL } from "../profil";
-import { maskiert } from "../html";
-import { inhaltHtml } from "./inhalte";
+import {
+  type Filter,
+  galerieHtml,
+  inhaltHtml,
+  projektHtml,
+  type Reiter,
+  vorneHtml,
+} from "./inhalte";
 import { KNOPF, symbol, symbolVorrat } from "./symbole";
 import { gleicheAb, legeAuf } from "./verlauf";
 
@@ -251,6 +259,20 @@ function fensterStarten(wurzel: HTMLElement): void {
     fokussiere(...schliessen.map((id) => ausloeser.get(id)));
   }
 
+  function zeigeReiter(el: HTMLElement, reiter: Reiter): void {
+    const p = projekte.find((x) => x.id === el.dataset.id)!;
+    finde(el, ".koerper").innerHTML = projektHtml(p, reiter);
+    finde<HTMLElement>(el, "[aria-selected=true]").focus();
+  }
+
+  function filtere(el: HTMLElement, filter: Filter): void {
+    for (const b of el.querySelectorAll<HTMLElement>("[data-filter]"))
+      b.setAttribute("aria-pressed", String(b.dataset.filter === filter));
+    const galerie = finde(el, ".galerie");
+    galerie.innerHTML = galerieHtml(filter);
+    galerie.scrollTop = 0;
+  }
+
   const maximieren = (id: AppId) => {
     if (id !== "willkommen") setze(maximiere(zustand, id, mass()));
   };
@@ -332,7 +354,7 @@ function fensterStarten(wurzel: HTMLElement): void {
     if (!b) return;
     const el = b.closest<HTMLElement>(".fenster");
     const eigenes = el?.dataset.id as AppId | undefined;
-    const { id, dock, auf: ziel, tu, zoom } = b.dataset;
+    const { id, dock, auf: ziel, tu, zoom, filter, reiter } = b.dataset;
     if (b.matches(".symbol")) {
       // Nach dem Ziehen kommt beim Loslassen auch ein Klick. Enter (detail 0) öffnet immer
       if (!(gezogen && e.detail)) auf(id as AppId, b);
@@ -343,6 +365,8 @@ function fensterStarten(wurzel: HTMLElement): void {
     else if (eigenes && tu === "mini") ablegen(eigenes);
     else if (eigenes && tu === "maxi") maximieren(eigenes);
     else if (eigenes && (tu === "zu" || tu === "zurueck")) zu(eigenes);
+    else if (el && reiter) zeigeReiter(el, reiter as Reiter);
+    else if (el && filter) filtere(el, filter as Filter);
     else if (el && zoom) {
       const anzeige = finde(el, "output");
       const neu = parseInt(anzeige.textContent) + Number(zoom);
@@ -373,7 +397,15 @@ function fensterStarten(wurzel: HTMLElement): void {
       if (oberstes) zu(oberstes.id);
       return;
     }
-    const s = (e.target as HTMLElement).closest<HTMLElement>(".symbol");
+    const ziel = e.target as HTMLElement;
+    const tab = ziel.closest<HTMLElement>("[role=tab]");
+    if (tab && (e.key === "ArrowLeft" || e.key === "ArrowRight")) {
+      // Es gibt genau zwei Reiter, beide Richtungen führen also zum anderen
+      const anderer =
+        tab.dataset.reiter === "lernweg" ? "ueberblick" : "lernweg";
+      return zeigeReiter(tab.closest<HTMLElement>(".fenster")!, anderer);
+    }
+    const s = ziel.closest<HTMLElement>(".symbol");
     if (!s || !e.key.startsWith("Arrow")) return;
     e.preventDefault();
     naechstes(
@@ -395,6 +427,12 @@ function fensterStarten(wurzel: HTMLElement): void {
     zeichne();
   }
 
+  /** Am PC empfängt „Willkommen“ die Besucher. Am Handy steht dasselbe auf dem Startbildschirm. */
+  function begruesse(): void {
+    if (pc() && !zustand.fenster.length)
+      setze(oeffne(zustand, "willkommen", mass()));
+  }
+
   /** Wechselt zwischen PC und Handy, z. B. beim Drehen eines Tablets. Das vorderste Fenster bleibt offen. */
   function wechsleAnsicht(): void {
     wurzel.classList.toggle("handy", schmal());
@@ -411,6 +449,7 @@ function fensterStarten(wurzel: HTMLElement): void {
       else if (bleibt) history.pushState(eintrag, "");
     }
     richteEin();
+    begruesse();
   }
 
   const pruefeAnsicht = () => {
@@ -430,8 +469,9 @@ function fensterStarten(wurzel: HTMLElement): void {
   const feste = LEISTE.filter((id) => id !== "papierkorb");
   leiste.innerHTML = `${feste.map(leistenKnopf).join("")}<div class="offen"></div><hr>${leistenKnopf("papierkorb")}`;
   handyleiste.innerHTML = HANDY_LEISTE.map(symbolHtml).join("");
-  kopf.innerHTML = `<h1>${maskiert(PROFIL.name)}</h1><p>${maskiert(PROFIL.rolle)}</p>`;
+  kopf.innerHTML = `<h1>${maskiert(PROFIL.name)}</h1><p>${maskiert(PROFIL.rolle)}</p>${vorneHtml()}`;
   richteEin();
+  begruesse();
   // Nach dem Neuladen liegt am Handy wieder dieselbe App oben
   if (!pc()) folgeVerlauf();
 }
@@ -488,7 +528,8 @@ export function desktopStarten(wurzel: HTMLElement): void {
     if (!gesperrt()) return;
     anmeldung.setze(true);
     freigeben();
-    flaeche.focus({ preventScroll: true });
+    const vorn = flaeche.querySelector<HTMLElement>(".fenster.vorn");
+    (vorn ?? flaeche).focus({ preventScroll: true });
   };
 
   wurzel.insertAdjacentHTML("afterbegin", symbolVorrat());

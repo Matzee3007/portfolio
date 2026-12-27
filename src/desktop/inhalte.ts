@@ -1,9 +1,21 @@
 import { link, maskiert } from "../html";
 import { KONTAKT } from "../kontakt";
 import { PROFIL } from "../profil";
-import { projekte } from "../projekte";
-import type { AppId } from "./apps";
-import { symbol } from "./symbole";
+import {
+  bildPfad,
+  type Projekt,
+  projekte,
+  vorzeigeprojekte,
+  weitereProjekte,
+} from "../projekte";
+import { app, type AppId } from "./apps";
+import { farbton, FILTERZEICHEN, symbol } from "./symbole";
+
+export type Filter = "alle" | "fertig" | "arbeit";
+export type Reiter = "ueberblick" | "lernweg";
+
+/** Projekte, mit denen die Seite beginnt: fertig und mit echtem Bild. */
+const VORNE: readonly Projekt["id"][] = ["quiz-poker", "tages-dashboard"];
 
 /** Rollbarer Bereich eines Fensters, mit der Tastatur erreichbar. */
 const rolle = (html: string, klasse = "") =>
@@ -42,10 +54,84 @@ function kontakt(): string {
 ${rolle(`<div class="mailtext"><p>Hallo,</p><p>schreib mir gern an <a href="mailto:${mail}">${mail}</a>. „Antworten“ öffnet dein Mailprogramm.</p><p>Meinen Code findest du unter ${link(KONTAKT.github, "github.com/Matzee3007")}.</p><p>Viele Grüße<br>${name}</p></div>`)}`;
 }
 
+/** Ein Projekt als Karte. Ohne Bildschirmfoto steht sein Symbol auf einer Fläche in seiner Farbe. */
+function karte(p: Projekt): string {
+  const bild = p.bild
+    ? `<span class="vorschaubild"><img src="${bildPfad(p)}" alt="" draggable="false"></span>`
+    : `<span class="vorschaubild leer" style="--f:${farbton(p.id)}">${symbol(p.id)}</span>`;
+  const stand = p.inArbeit ? "<small>in Arbeit</small>" : "";
+  return `<button type="button" class="projekt${p.bild ? "" : " ohne"}" data-auf="${p.id}">${bild}<span class="angaben"><span class="kopfzeile">${p.bild ? symbol(p.id) : ""}<b>${maskiert(p.name)}</b>${stand}</span><span class="satz">${maskiert(p.kurzinfo)}</span></span></button>`;
+}
+
+/** Die wichtigsten Projekte und der Weg zu allen, für „Willkommen“ und den Startbildschirm am Handy. */
+export function vorneHtml(): string {
+  const karten = projekte.filter((p) => VORNE.includes(p.id)).map(karte);
+  return `<div class="vorne">${karten.join("")}</div><div class="wege"><button type="button" class="haupt" data-auf="projekte">Alle Projekte</button></div>`;
+}
+
+const willkommen = () =>
+  `<div class="willk"><h3>${maskiert(PROFIL.name)}</h3><p class="r">${maskiert(PROFIL.rolle)}</p>${vorneHtml()}</div>`;
+
+/** Die Karten im Fenster „Projekte“. */
+export function galerieHtml(filter: Filter): string {
+  const mitBildZuerst = vorzeigeprojekte(projekte).sort(
+    (a, b) => Number(b.bild) - Number(a.bild),
+  );
+  const fertig = `<h3>Fertig</h3><div class="gross-klein">${mitBildZuerst.map(karte).join("")}</div>`;
+  const arbeit = `<h3>In Arbeit</h3><div class="kompakt">${weitereProjekte(projekte).map(karte).join("")}</div>`;
+  return (
+    (filter === "arbeit" ? "" : fertig) + (filter === "fertig" ? "" : arbeit)
+  );
+}
+
+/** „Projekte“ als Dateimanager: links Filter und Orte, rechts die Karten. */
+function projekteFenster(): string {
+  const inArbeit = projekte.filter((p) => p.inArbeit).length;
+  const knopf = (filter: Filter, name: string, anzahl: number) =>
+    `<button type="button" data-filter="${filter}" aria-pressed="${filter === "alle"}">${FILTERZEICHEN[filter]}${name}<span>${anzahl}</span></button>`;
+  const ort = (id: AppId) =>
+    `<button type="button" data-auf="${id}">${symbol(id)}${app(id).name}</button>`;
+  return `<div class="dateien"><div class="seite"><p>Projekte</p>${knopf("alle", "Alle", projekte.length)}${knopf("fertig", "Fertig", projekte.length - inArbeit)}${knopf("arbeit", "In Arbeit", inArbeit)}<p>Orte</p>${ort("lernweg")}${ort("papierkorb")}</div><div class="galerie">${galerieHtml("alle")}</div></div>`;
+}
+
+function ueberblick(p: Projekt): string {
+  const bild = p.bild
+    ? `<img class="foto" src="${bildPfad(p)}" alt="Bildschirmfoto von ${maskiert(p.name)}">`
+    : `<div class="ohnebild" style="--f:${farbton(p.id)}">${symbol(p.id)}${p.id === "portfolio" ? "<span>Den Weg hierher zeigt der Reiter Lernweg.</span>" : ""}</div>`;
+  const live = p.live
+    ? `<a class="haupt" href="${maskiert(p.live)}" target="_blank" rel="noopener">Live ausprobieren</a>`
+    : "";
+  const code = p.repo
+    ? link(p.repo, "Code auf GitHub")
+    : `<span class="mut">${maskiert(p.codeHinweis)}</span>`;
+  return `<h3 class="gross">${maskiert(p.name)}</h3>
+<p class="vor">${maskiert(p.kurzinfo)}</p>
+<div class="wege">${live}${code}<span class="mut">${maskiert(p.liveHinweis)}</span></div>
+${bild}
+<div class="zwei"><div><h3 class="m">Problem und Lösung</h3><p>${maskiert(p.problemUndLoesung)}</p></div><div><h3 class="m">Was ich gelernt habe</h3><p>${maskiert(p.gelernt)}</p></div></div>
+<h3 class="m">Technik</h3><p class="mut">${maskiert(p.stack.join(", "))}</p>`;
+}
+
+/** Das Innere eines Projektfensters mit den Reitern „Überblick“ und „Lernweg“. */
+export function projektHtml(p: Projekt, reiter: Reiter): string {
+  const knopf = (r: Reiter, name: string) =>
+    `<button type="button" role="tab" id="${p.id}-${r}" data-reiter="${r}" aria-selected="${r === reiter}" tabindex="${r === reiter ? 0 : -1}">${name}</button>`;
+  // Der Lernweg folgt mit Aufgabe 6
+  const inhalt = reiter === "ueberblick" ? ueberblick(p) : FOLGT;
+  return `<div class="leiste-oben mitte"><div class="umschalter" role="tablist">${knopf("ueberblick", "Überblick")}${knopf("lernweg", "Lernweg")}</div></div>
+<div class="rolle" role="tabpanel" tabindex="0" aria-labelledby="${p.id}-${reiter}">${inhalt}</div>`;
+}
+
+const FOLGT = '<p class="mut">Dieser Inhalt folgt.</p>';
+
 /** HTML für das Innere eines Fensters. */
 export function inhaltHtml(id: AppId): string {
+  const projekt = projekte.find((p) => p.id === id);
+  if (projekt) return projektHtml(projekt, "ueberblick");
+  if (id === "willkommen") return willkommen();
+  if (id === "projekte") return projekteFenster();
   if (id === "ich") return ueberMich();
   if (id === "kontakt") return kontakt();
-  // Die übrigen Apps folgen mit den Aufgaben 5 bis 8 (docs/plaene/2026-12-27-desktop.md)
-  return rolle('<p class="mut">Dieser Inhalt folgt.</p>');
+  // Die übrigen Apps folgen mit den Aufgaben 6 bis 8 (docs/plaene/2026-12-27-desktop.md)
+  return rolle(FOLGT);
 }
