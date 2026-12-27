@@ -17,6 +17,10 @@ bleiben als Geschichte stehen.
 Der Hintergrund des Desktops (Bergkette) ist ein eigenes Render aus `docs/mocks/2026-12-27-desktop-bergkette.py`, ohne
 fremde Dateien.
 
+Die Bilder der Lernwege und des Papierkorbs (`public/desktop/lernweg/`, `public/desktop/entwuerfe/`) sind Ausschnitte aus
+eigenen Mocks und Bildschirmfotos der eigenen Projekte. Auf zwei älteren Entwürfen (Startinsel, Hausinneres) sind Grafiken
+aus Ninja Adventure zu sehen (CC0, siehe unten).
+
 | Paket | Quelle | Lizenz | Benutzt für |
 |---|---|---|---|
 | Ninja Adventure (Pixel-Boy und AAA) | <https://pixel-boy.itch.io/ninja-adventure-asset-pack>, Beispielprojekt mit einem Teil der Grafiken auf GitHub: <https://github.com/pixel-boy/NinjaAdventure> | CC0 1.0 (Namensnennung nicht nötig, aber erwünscht) | Insel, Häuser, Spielfigur ([[projects/portfolio/docs/adr/0004-grafikpaket-ninja-adventure\|ADR 0004]]) |

@@ -229,11 +229,20 @@ function fensterStarten(wurzel: HTMLElement): void {
     (ziel || flaeche).focus({ preventScroll: true });
   }
 
-  function auf(id: AppId, von: HTMLElement): void {
+  /** Öffnet eine App. Bei Projekten auf Wunsch gleich einen Reiter und darin eine Station des Lernwegs. */
+  function auf(
+    id: AppId,
+    von: HTMLElement,
+    reiter?: Reiter,
+    station?: number,
+  ): void {
     zuletztGeoeffnet = performance.now();
     if (!fensterVon(id)) ausloeser.set(id, von);
     if (!pc()) history.pushState({ stapel: legeAuf(offen(), id) }, "");
     setze(oeffne(zustand, id, mass()));
+    const el = elemente.get(id)!;
+    if (reiter) zeigeReiter(el, reiter);
+    if (station !== undefined) springe(el, station, "instant");
     fokussiere();
   }
 
@@ -262,7 +271,20 @@ function fensterStarten(wurzel: HTMLElement): void {
   function zeigeReiter(el: HTMLElement, reiter: Reiter): void {
     const p = projekte.find((x) => x.id === el.dataset.id)!;
     finde(el, ".koerper").innerHTML = projektHtml(p, reiter);
+  }
+
+  function wechsleReiter(el: HTMLElement, reiter: Reiter): void {
+    zeigeReiter(el, reiter);
     finde<HTMLElement>(el, "[aria-selected=true]").focus();
+  }
+
+  /** Rollt im Lernweg zu einer Station. */
+  function springe(el: HTMLElement, nr: number, behavior: ScrollBehavior) {
+    const rolle = finde<HTMLElement>(el, ".rolle");
+    const ziel = el.querySelectorAll(".strahl > li")[nr];
+    const weg =
+      ziel.getBoundingClientRect().top - rolle.getBoundingClientRect().top;
+    rolle.scrollBy({ top: weg - 16, behavior });
   }
 
   function filtere(el: HTMLElement, filter: Filter): void {
@@ -350,22 +372,27 @@ function fensterStarten(wurzel: HTMLElement): void {
 
   wurzel.addEventListener("click", (e) => {
     if (ausDoppelklick(e)) return e.preventDefault();
-    const b = (e.target as HTMLElement).closest<HTMLElement>("button");
+    const b = (e.target as Element).closest<HTMLElement | SVGElement>(
+      "button, [data-sprung]",
+    );
     if (!b) return;
     const el = b.closest<HTMLElement>(".fenster");
     const eigenes = el?.dataset.id as AppId | undefined;
-    const { id, dock, auf: ziel, tu, zoom, filter, reiter } = b.dataset;
-    if (b.matches(".symbol")) {
+    const { id, dock, auf: ziel, tu, zoom, filter, reiter, sprung } = b.dataset;
+    if (!(b instanceof HTMLElement)) {
+      const ruhig = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (el) springe(el, Number(sprung), ruhig ? "instant" : "smooth");
+    } else if (b.matches(".symbol")) {
       // Nach dem Ziehen kommt beim Loslassen auch ein Klick. Enter (detail 0) öffnet immer
       if (!(gezogen && e.detail)) auf(id as AppId, b);
     } else if (dock) {
       if (zustand.aktiv === dock) ablegen(dock);
       else auf(dock as AppId, b);
-    } else if (ziel) auf(ziel as AppId, b);
+    } else if (ziel) auf(ziel as AppId, b, reiter as Reiter | undefined);
     else if (eigenes && tu === "mini") ablegen(eigenes);
     else if (eigenes && tu === "maxi") maximieren(eigenes);
     else if (eigenes && (tu === "zu" || tu === "zurueck")) zu(eigenes);
-    else if (el && reiter) zeigeReiter(el, reiter as Reiter);
+    else if (el && reiter) wechsleReiter(el, reiter as Reiter);
     else if (el && filter) filtere(el, filter as Filter);
     else if (el && zoom) {
       const anzeige = finde(el, "output");
@@ -403,7 +430,7 @@ function fensterStarten(wurzel: HTMLElement): void {
       // Es gibt genau zwei Reiter, beide Richtungen führen also zum anderen
       const anderer =
         tab.dataset.reiter === "lernweg" ? "ueberblick" : "lernweg";
-      return zeigeReiter(tab.closest<HTMLElement>(".fenster")!, anderer);
+      return wechsleReiter(tab.closest<HTMLElement>(".fenster")!, anderer);
     }
     const s = ziel.closest<HTMLElement>(".symbol");
     if (!s || !e.key.startsWith("Arrow")) return;

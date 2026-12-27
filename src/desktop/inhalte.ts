@@ -9,6 +9,7 @@ import {
   weitereProjekte,
 } from "../projekte";
 import { app, type AppId } from "./apps";
+import { lernwegHtml, lernwegListe } from "./lernweg-html";
 import { farbton, FILTERZEICHEN, symbol } from "./symbole";
 
 export type Filter = "alle" | "fertig" | "arbeit";
@@ -116,8 +117,7 @@ ${bild}
 export function projektHtml(p: Projekt, reiter: Reiter): string {
   const knopf = (r: Reiter, name: string) =>
     `<button type="button" role="tab" id="${p.id}-${r}" data-reiter="${r}" aria-selected="${r === reiter}" tabindex="${r === reiter ? 0 : -1}">${name}</button>`;
-  // Der Lernweg folgt mit Aufgabe 6
-  const inhalt = reiter === "ueberblick" ? ueberblick(p) : FOLGT;
+  const inhalt = reiter === "ueberblick" ? ueberblick(p) : lernwegHtml(p.id);
   return `<div class="leiste-oben mitte"><div class="umschalter" role="tablist">${knopf("ueberblick", "Überblick")}${knopf("lernweg", "Lernweg")}</div></div>
 <div class="rolle" role="tabpanel" tabindex="0" aria-labelledby="${p.id}-${reiter}">${inhalt}</div>`;
 }
@@ -130,8 +130,9 @@ export function inhaltHtml(id: AppId): string {
   if (projekt) return projektHtml(projekt, "ueberblick");
   if (id === "willkommen") return willkommen();
   if (id === "projekte") return projekteFenster();
+  if (id === "lernweg") return rolle(lernwegListe());
   if (id === "ich") return ueberMich();
   if (id === "kontakt") return kontakt();
-  // Die übrigen Apps folgen mit den Aufgaben 6 bis 8 (docs/plaene/2026-12-27-desktop.md)
+  // Die übrigen Apps folgen mit den Aufgaben 7 und 8 (docs/plaene/2026-12-27-desktop.md)
   return rolle(FOLGT);
 }
