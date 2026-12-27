@@ -31,8 +31,8 @@ Stand vom 2026-12-27. Gehört zu [[projects/portfolio/docs/Projektvision|Projekt
 ## Wartet auf dich
 
 - [ ] Live-Seite kurz auf dem iPhone in Safari prüfen, die letzten Korrekturen kamen nach deiner Abnahme (blockiert: nichts)
-  - Ort: <https://portfolio.matzee3007.workers.dev>, zwei Apps übereinander öffnen, über „Info“ abmelden, wieder anmelden
-  - Erwartet: Der Startbildschirm erscheint, die Zurück-Geste öffnet keine alte App
+  - Ort: <https://portfolio.matzee3007.workers.dev>: „Info“ öffnen, abmelden, wieder anmelden, dann zurückwischen
+  - Erwartet: Nach dem Anmelden erscheint der Startbildschirm, das Zurückwischen öffnet keine alte App
 - [ ] Fun Facts für Musik-Bingo, Sammelkarten, Launcher und KI-Werkstatt (blockiert: nichts, bis dahin fehlen sie auf der Seite)
   - Ort: einfach im Chat sagen
   - Erwartet: Claude trägt sie in `src/projekte.ts` ein (Feld `funFact`)
