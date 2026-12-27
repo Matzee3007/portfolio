@@ -306,6 +306,9 @@ html.js .rein {
   font-weight: 580;
   text-align: center;
 }
+.dunkel .rein {
+  text-shadow: none;
+}
 .rein:hover {
   filter: brightness(1.12);
 }
@@ -521,7 +524,8 @@ html.js .menue p {
 .pc #symbole .symbol {
   position: absolute;
 }
-:is(.dunkel, [data-wand="stadt"]) #symbole .symbol {
+:is(.dunkel, [data-wand="stadt"])
+  :is(#symbole .symbol, .sperr-zeit, .wer > div:last-child) {
   text-shadow:
     0 1px 2px rgba(2, 14, 20, 0.75),
     0 0 9px rgba(2, 14, 20, 0.55);
@@ -2158,6 +2162,9 @@ body #symbole .symbol.an .n {
   *::after {
     transition: none !important;
     animation: none !important;
+  }
+  .dock button:is(:hover, :focus-visible) > svg {
+    transform: none;
   }
 }
 @media (prefers-reduced-transparency: reduce) {
