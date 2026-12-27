@@ -17,6 +17,7 @@ export default defineConfig({
   projects: [
     {
       name: "pc",
+      testIgnore: "handy.browser.ts",
       use: {
         ...devices["Desktop Chrome"],
         viewport: { width: 1280, height: 800 },
@@ -24,6 +25,7 @@ export default defineConfig({
     },
     {
       name: "pc-safari",
+      testIgnore: "handy.browser.ts",
       use: {
         ...devices["Desktop Safari"],
         viewport: { width: 1280, height: 800 },

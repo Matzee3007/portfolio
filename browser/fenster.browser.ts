@@ -187,3 +187,55 @@ test("ein kleineres Browserfenster lässt jede Titelleiste im Bild", async ({
   for (const s of await page.locator("#symbole .symbol").all())
     await expect(s).toBeInViewport({ ratio: 1 });
 });
+
+test("ein Wechsel zur Handy-Ansicht und zurück behält das vorderste Fenster", async ({
+  page,
+}) => {
+  await symbol(page, "Über mich").click();
+  await inLeiste(page, "Kontakt").click();
+  const kontakt = fenster(page, "Kontakt");
+  const vorher = (await kontakt.boundingBox())!;
+
+  await page.setViewportSize({ width: 600, height: 800 });
+  await expect(page.locator("body")).toHaveClass(/handy/);
+  await expect(kontakt).toBeVisible();
+  expect((await kontakt.boundingBox())!.width).toBe(600);
+  await expect(page.getByRole("dialog")).toHaveCount(1);
+
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await expect(page.locator("body")).toHaveClass(/pc/);
+  expect(await kontakt.boundingBox()).toEqual(vorher);
+  await expect(page.locator(".dock")).toBeVisible();
+  await expect(symbol(page, "Lernweg")).toBeVisible();
+});
+
+test("am Handy geöffnet, hat ein Fenster am PC seine normale Größe", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 600, height: 800 });
+  await page.locator('.handyleiste [data-id="projekte"]').click();
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await expect(page.locator("body")).toHaveClass(/pc/);
+  const f = fenster(page, "Projekte");
+  const r = (await f.boundingBox())!;
+  expect([r.width, r.height]).toEqual([900, 640]);
+  await f.getByRole("button", { name: "Schließen" }).click();
+  await expect(f).toHaveCount(0);
+});
+
+test("nach mehreren Wechseln führt Zurück am Handy direkt zur Startseite", async ({
+  page,
+}) => {
+  const body = page.locator("body");
+  for (const name of ["Kontakt", "Über mich"]) {
+    await inLeiste(page, name).click();
+    await page.setViewportSize({ width: 600, height: 800 });
+    await expect(body).toHaveClass(/handy/);
+    await expect(fenster(page, name)).toBeVisible();
+    if (name === "Über mich") break;
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await expect(body).toHaveClass(/pc/);
+  }
+  await page.goBack();
+  await expect(page.locator(".fenster")).toHaveCount(0);
+});

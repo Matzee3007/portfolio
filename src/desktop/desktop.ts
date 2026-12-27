@@ -1,5 +1,12 @@
 import { merker } from "./anmeldung";
-import { app, type AppId, DESKTOP, LEISTE } from "./apps";
+import {
+  app,
+  type AppId,
+  DESKTOP,
+  HANDY_LEISTE,
+  HANDY_RASTER,
+  LEISTE,
+} from "./apps";
 import {
   aendereGroesse,
   type Kante,
@@ -14,8 +21,14 @@ import {
   verschiebe,
   type Zustand,
 } from "./fenster";
+import { PROFIL } from "../profil";
+import { maskiert } from "../html";
 import { inhaltHtml } from "./inhalte";
 import { KNOPF, symbol, symbolVorrat } from "./symbole";
+import { gleicheAb, legeAuf } from "./verlauf";
+
+/** Wann die Handy-Ansicht gilt. Dieselbe Grenze steht im Vorab-Skript in index.html. */
+const SCHMAL = "(max-width: 899px), (hover: none) and (pointer: coarse)";
 
 const anmeldung = merker(() => sessionStorage);
 
@@ -54,8 +67,12 @@ function uhrStarten(wurzel: HTMLElement): void {
   setInterval(stelle, 1000);
 }
 
+/** Der einzige Name, der in keine Spalte am Handy passt, darf mit Trennstrich umbrechen. */
+const trennbar = (name: string) =>
+  name.replace("Sammelkarten", "Sammel&shy;karten&shy;");
+
 const symbolHtml = (id: AppId) =>
-  `<button type="button" class="symbol" data-id="${id}"><span class="bildchen">${symbol(id)}</span><span class="n">${app(id).kurz ?? app(id).name}</span></button>`;
+  `<button type="button" class="symbol" data-id="${id}"><span class="bildchen">${symbol(id)}</span><span class="n">${trennbar(app(id).kurz ?? app(id).name)}</span></button>`;
 
 const leistenKnopf = (id: AppId) =>
   `<button type="button" data-dock="${id}" aria-label="${app(id).name}">${symbol(id)}<span class="schildchen">${app(id).name}</span></button>`;
@@ -73,7 +90,7 @@ function neuesFenster(id: AppId): HTMLElement {
   const voll = id !== "willkommen";
   const knopf = (tu: "mini" | "maxi" | "zu", text: string) =>
     `<button type="button" data-tu="${tu}" aria-label="${text}" title="${text}">${KNOPF[tu]}</button>`;
-  el.innerHTML = `<div class="titel"><h2>${symbol(id)}<span>${app(id).name}</span></h2><div class="kn">${voll ? knopf("mini", "Minimieren") + knopf("maxi", "Maximieren") : ""}${knopf("zu", "Schließen")}</div></div><div class="koerper">${inhaltHtml(id)}</div>${voll ? KANTEN.map((k) => `<i data-kante="${k}"></i>`).join("") : ""}`;
+  el.innerHTML = `<div class="titel"><button type="button" class="zurueck" data-tu="zurueck">${KNOPF.zurueck}Zurück</button><h2>${symbol(id)}<span>${app(id).name}</span></h2><div class="kn">${voll ? knopf("mini", "Minimieren") + knopf("maxi", "Maximieren") : ""}${knopf("zu", "Schließen")}</div></div><div class="koerper">${inhaltHtml(id)}</div>${voll ? KANTEN.map((k) => `<i data-kante="${k}"></i>`).join("") : ""}`;
   return el;
 }
 
@@ -104,11 +121,16 @@ function ziehe(
     addEventListener(art, () => ende.abort(), { signal });
 }
 
-/** Fenster, Symbole und App-Leiste am PC. Jede Handlung ändert den Zustand über fenster.ts, `zeichne` zeigt ihn an. */
+/** Fenster, Symbole und Leisten. Jede Handlung ändert den Zustand über fenster.ts, `zeichne` zeigt ihn an. Am Handy ist
+    es derselbe Zustand, nur füllt jedes Fenster den Bildschirm (desktop.css) und der Verlauf des Browsers führt. */
 function fensterStarten(wurzel: HTMLElement): void {
   const flaeche = finde<HTMLElement>(wurzel, ".flaeche");
   const symbole = finde<HTMLElement>(wurzel, "#symbole");
   const leiste = finde<HTMLElement>(wurzel, ".dock");
+  const kopf = finde<HTMLElement>(wurzel, ".kopf-handy");
+  const handyleiste = finde<HTMLElement>(wurzel, ".handyleiste");
+  /** Jedes Mal frisch gefragt: Beim Ereignis `resize` steht in einer gespeicherten Abfrage in Safari noch der alte Wert. */
+  const schmal = () => matchMedia(SCHMAL).matches;
   let zustand: Zustand = LEER;
   const elemente = new Map<AppId, HTMLElement>();
   /** Womit eine App geöffnet wurde. Safari setzt beim Klick keinen Fokus, `document.activeElement` reicht nicht. */
@@ -116,16 +138,22 @@ function fensterStarten(wurzel: HTMLElement): void {
   let zuletztGeoeffnet = -Infinity;
   let gezogen = false;
 
-  const mass = () => ({ w: flaeche.clientWidth, h: flaeche.clientHeight });
+  const pc = () => wurzel.classList.contains("pc");
+  /** Am Handy zählt die Lage nicht. Dort gilt ein üblicher Bildschirm, falls das Fenster später am PC zu sehen ist. */
+  const mass = () =>
+    pc()
+      ? { w: flaeche.clientWidth, h: flaeche.clientHeight }
+      : { w: 1280, h: 772 };
+  const offen = () => zustand.fenster.map((f) => f.id);
   const fensterVon = (id: AppId) => zustand.fenster.find((f) => f.id === id);
   const leistenplatz = (id: AppId) =>
     leiste.querySelector<HTMLElement>(`[data-dock="${id}"]`);
 
   function zeichneLeiste(): void {
     const mitte = finde(leiste, ".offen");
-    const weitere = zustand.fenster
-      .map((f) => f.id)
-      .filter((id) => id !== "willkommen" && !LEISTE.includes(id));
+    const weitere = offen().filter(
+      (id) => id !== "willkommen" && !LEISTE.includes(id),
+    );
     for (const b of mitte.querySelectorAll<HTMLElement>("[data-dock]"))
       if (!weitere.includes(b.dataset.dock as AppId)) b.remove();
     for (const id of weitere)
@@ -157,6 +185,7 @@ function fensterStarten(wurzel: HTMLElement): void {
         flaeche.append(el);
       }
       el.hidden = f.minimiert;
+      el.inert = !pc() && zustand.aktiv !== f.id;
       el.classList.toggle("vorn", zustand.aktiv === f.id);
       Object.assign(el.style, {
         left: `${f.lage.x}px`,
@@ -174,6 +203,9 @@ function fensterStarten(wurzel: HTMLElement): void {
         b.setAttribute("aria-label", b.title);
       }
     });
+    // Am Handy verdeckt eine App alles dahinter, auch für Tastatur und Screenreader
+    const verdeckt = !pc() && zustand.aktiv !== null;
+    for (const el of [kopf, symbole, handyleiste]) el.inert = verdeckt;
     zeichneLeiste();
   }
 
@@ -192,11 +224,14 @@ function fensterStarten(wurzel: HTMLElement): void {
   function auf(id: AppId, von: HTMLElement): void {
     zuletztGeoeffnet = performance.now();
     if (!fensterVon(id)) ausloeser.set(id, von);
+    if (!pc()) history.pushState({ stapel: legeAuf(offen(), id) }, "");
     setze(oeffne(zustand, id, mass()));
     fokussiere();
   }
 
   function zu(id: AppId): void {
+    // Am Handy geht auch Schließen über den Verlauf, sonst bliebe dort ein Eintrag ohne App zurück
+    if (!pc()) return history.back();
     setze(schliesse(zustand, id));
     fokussiere(ausloeser.get(id), leistenplatz(id));
   }
@@ -204,6 +239,16 @@ function fensterStarten(wurzel: HTMLElement): void {
   function ablegen(id: AppId): void {
     setze(minimiere(zustand, id));
     fokussiere(leistenplatz(id));
+  }
+
+  /** Bringt die offenen Apps auf den Stand, den sich der Verlauf gemerkt hat. */
+  function folgeVerlauf(): void {
+    const ziel: AppId[] = history.state?.stapel ?? [];
+    const { schliessen, oeffnen } = gleicheAb(offen(), ziel);
+    let neu = schliessen.reduce(schliesse, zustand);
+    if (oeffnen) neu = oeffne(neu, oeffnen, mass());
+    setze(nachVorn(neu, ziel.at(-1) ?? null));
+    fokussiere(...schliessen.map((id) => ausloeser.get(id)));
   }
 
   const maximieren = (id: AppId) => {
@@ -254,6 +299,7 @@ function fensterStarten(wurzel: HTMLElement): void {
 
   flaeche.addEventListener("pointerdown", (e) => {
     gezogen = false;
+    if (!pc()) return;
     const ziel = e.target as HTMLElement;
     const el = ziel.closest<HTMLElement>(".fenster");
     const id = el?.dataset.id as AppId | undefined;
@@ -296,7 +342,7 @@ function fensterStarten(wurzel: HTMLElement): void {
     } else if (ziel) auf(ziel as AppId, b);
     else if (eigenes && tu === "mini") ablegen(eigenes);
     else if (eigenes && tu === "maxi") maximieren(eigenes);
-    else if (eigenes && tu === "zu") zu(eigenes);
+    else if (eigenes && (tu === "zu" || tu === "zurueck")) zu(eigenes);
     else if (el && zoom) {
       const anzeige = finde(el, "output");
       const neu = parseInt(anzeige.textContent) + Number(zoom);
@@ -309,7 +355,7 @@ function fensterStarten(wurzel: HTMLElement): void {
   flaeche.addEventListener("dblclick", (e) => {
     const ziel = e.target as HTMLElement;
     const el = ziel.closest<HTMLElement>(".fenster");
-    if (!el || ausDoppelklick(e)) return;
+    if (!el || !pc() || ausDoppelklick(e)) return;
     if (ziel.closest(".titel") && !ziel.closest("button"))
       maximieren(el.dataset.id as AppId);
   });
@@ -337,16 +383,57 @@ function fensterStarten(wurzel: HTMLElement): void {
     )?.focus();
   });
 
+  /** Stellt die Symbole der jeweiligen Ansicht auf und passt am PC die Fenster ein. */
+  function richteEin(): void {
+    symbole.innerHTML = (pc() ? DESKTOP : HANDY_RASTER)
+      .map(symbolHtml)
+      .join("");
+    if (pc()) {
+      ordne();
+      zustand = passeEin(zustand, mass());
+    }
+    zeichne();
+  }
+
+  /** Wechselt zwischen PC und Handy, z. B. beim Drehen eines Tablets. Das vorderste Fenster bleibt offen. */
+  function wechsleAnsicht(): void {
+    wurzel.classList.toggle("handy", schmal());
+    wurzel.classList.toggle("pc", !schmal());
+    if (!pc()) {
+      const vorn = zustand.fenster.findLast((f) => !f.minimiert);
+      const bleibt = vorn && vorn.id !== "willkommen" ? vorn.id : null;
+      for (const id of offen())
+        if (id !== bleibt) zustand = schliesse(zustand, id);
+      zustand = nachVorn(zustand, bleibt);
+      const eintrag = { stapel: offen() };
+      // Von einem früheren Wechsel kann schon ein Eintrag da sein, der nicht mehr stimmt
+      if (history.state?.stapel?.length) history.replaceState(eintrag, "");
+      else if (bleibt) history.pushState(eintrag, "");
+    }
+    richteEin();
+  }
+
+  const pruefeAnsicht = () => {
+    if (schmal() === pc()) wechsleAnsicht();
+  };
+  matchMedia(SCHMAL).addEventListener("change", pruefeAnsicht);
   addEventListener("resize", () => {
+    pruefeAnsicht();
+    if (!pc()) return;
     ordne();
     setze(passeEin(zustand, mass()));
   });
+  addEventListener("popstate", () => {
+    if (!pc()) folgeVerlauf();
+  });
 
   const feste = LEISTE.filter((id) => id !== "papierkorb");
-  symbole.innerHTML = DESKTOP.map(symbolHtml).join("");
   leiste.innerHTML = `${feste.map(leistenKnopf).join("")}<div class="offen"></div><hr>${leistenKnopf("papierkorb")}`;
-  ordne();
-  zeichne();
+  handyleiste.innerHTML = HANDY_LEISTE.map(symbolHtml).join("");
+  kopf.innerHTML = `<h1>${maskiert(PROFIL.name)}</h1><p>${maskiert(PROFIL.rolle)}</p>`;
+  richteEin();
+  // Nach dem Neuladen liegt am Handy wieder dieselbe App oben
+  if (!pc()) folgeVerlauf();
 }
 
 const RICHTUNG: Record<string, [number, number]> = {
@@ -388,6 +475,7 @@ export function desktopStarten(wurzel: HTMLElement): void {
     flaeche,
     finde<HTMLElement>(wurzel, ".menuezeile"),
     finde<HTMLElement>(wurzel, ".dock"),
+    finde<HTMLElement>(wurzel, ".handyleiste"),
   ];
   const gesperrt = () => wurzel.classList.contains("gesperrt");
 
@@ -405,7 +493,7 @@ export function desktopStarten(wurzel: HTMLElement): void {
 
   wurzel.insertAdjacentHTML("afterbegin", symbolVorrat());
   uhrStarten(wurzel);
-  if (wurzel.classList.contains("pc")) fensterStarten(wurzel);
+  fensterStarten(wurzel);
   if (!gesperrt()) freigeben();
   sperre.addEventListener("click", anmelden);
   document.addEventListener("keydown", (e) => {

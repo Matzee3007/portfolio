@@ -157,6 +157,8 @@ export function symbol(id: AppId): string {
 
 /** Zeichen auf den Knöpfen der Titelleiste. */
 export const KNOPF = {
+  zurueck:
+    '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.5 3.5L6 10l6.5 6.5"/></svg>',
   mini: '<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2.5 7.5h9"/></svg>',
   maxi: '<svg viewBox="0 0 14 14" aria-hidden="true"><rect x="2.5" y="2.5" width="9" height="9" rx="1.8"/></svg>',
   klein:

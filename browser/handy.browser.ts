@@ -1,0 +1,171 @@
+import { expect, type Page, test } from "@playwright/test";
+
+const symbol = (page: Page, name: string) =>
+  page.locator("#symbole").getByRole("button", { name });
+const inLeiste = (page: Page, name: string) =>
+  page
+    .getByRole("navigation", { name: "Wichtigste Apps" })
+    .getByRole("button", { name });
+const app = (page: Page, name: string) => page.getByRole("dialog", { name });
+
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => sessionStorage.setItem("angemeldet", "1"));
+  await page.goto("/");
+});
+
+test("Apps füllen den Bildschirm", async ({ page }) => {
+  await inLeiste(page, "Kontakt").tap();
+  const { width, height } = page.viewportSize()!;
+  expect(await app(page, "Kontakt").boundingBox()).toEqual({
+    x: 0,
+    y: 0,
+    width,
+    height,
+  });
+  // Nichts liegt darüber, auch nicht die untere Leiste
+  const unten = await page.evaluate(
+    ([x, y]) => !!document.elementFromPoint(x, y)?.closest(".fenster"),
+    [width / 2, height - 40],
+  );
+  expect(unten).toBe(true);
+});
+
+/** Öffnet „Über mich“ und daraus die KI-Werkstatt, die dann darüber liegt. */
+async function zweiApps(page: Page) {
+  await inLeiste(page, "Über mich").tap();
+  await app(page, "Über mich")
+    .getByRole("button", { name: "KI-Werkstatt öffnen" })
+    .tap();
+  await expect(app(page, "KI-Werkstatt")).toBeVisible();
+}
+
+async function aufStartseite(page: Page, adresse: string) {
+  await expect(page.locator(".fenster")).toHaveCount(0);
+  expect(page.url()).toBe(adresse);
+  await expect(page.locator(".sperre")).toBeHidden();
+  await expect(symbol(page, "Quiz-Poker")).toBeVisible();
+}
+
+test("Zurück schließt nur die oberste App", async ({ page }) => {
+  const adresse = page.url();
+  await zweiApps(page);
+  await page.goBack();
+  await expect(app(page, "KI-Werkstatt")).toHaveCount(0);
+  await expect(app(page, "Über mich")).toBeVisible();
+  await page.goBack();
+  await aufStartseite(page, adresse);
+});
+
+test("der Zurück-Knopf der App tut dasselbe", async ({ page }) => {
+  const adresse = page.url();
+  await zweiApps(page);
+  await app(page, "KI-Werkstatt").getByRole("button", { name: "Zurück" }).tap();
+  await expect(app(page, "KI-Werkstatt")).toHaveCount(0);
+  await app(page, "Über mich").getByRole("button", { name: "Zurück" }).tap();
+  await aufStartseite(page, adresse);
+});
+
+test("Escape tut dasselbe, danach genügt einmal Zurück", async ({ page }) => {
+  const adresse = page.url();
+  await zweiApps(page);
+  await page.keyboard.press("Escape");
+  await expect(app(page, "KI-Werkstatt")).toHaveCount(0);
+  await expect(app(page, "Über mich")).toBeVisible();
+  await page.goBack();
+  await aufStartseite(page, adresse);
+});
+
+test("Vorwärts öffnet die App wieder", async ({ page }) => {
+  await inLeiste(page, "Kontakt").tap();
+  await page.goBack();
+  await expect(app(page, "Kontakt")).toHaveCount(0);
+  await page.goForward();
+  await expect(app(page, "Kontakt")).toBeVisible();
+});
+
+test("Neuladen behält die offene App, Zurück schließt sie auch dann", async ({
+  page,
+}) => {
+  const adresse = page.url();
+  await inLeiste(page, "Kontakt").tap();
+  await page.reload();
+  await expect(app(page, "Kontakt")).toBeVisible();
+  await page.goBack();
+  await aufStartseite(page, adresse);
+});
+
+test("hinter einer offenen App ist nichts erreichbar", async ({ page }) => {
+  await inLeiste(page, "Kontakt").tap();
+  await expect(app(page, "Kontakt")).toBeFocused();
+  await expect(page.locator(".handyleiste")).toHaveAttribute("inert");
+  await expect(page.locator("#symbole")).toHaveAttribute("inert");
+  await page.goBack();
+  await expect(page.locator(".handyleiste")).not.toHaveAttribute("inert");
+  await expect(inLeiste(page, "Kontakt")).toBeFocused();
+});
+
+const alleApps = (page: Page) =>
+  page.evaluate(() =>
+    [
+      ...document.querySelectorAll<HTMLElement>(
+        "#symbole [data-id], .handyleiste [data-id]",
+      ),
+    ].map((b) => b.dataset.id!),
+  );
+
+/** Alles, was seitlich über den Bildschirm ragt, außer in Bereichen, die es bewusst abschneiden. */
+const ragtHeraus = (page: Page) =>
+  page.evaluate(() => {
+    const breit = [...document.querySelectorAll<HTMLElement>("body *")].filter(
+      (el) =>
+        el.checkVisibility() &&
+        getComputedStyle(el).overflowX !== "visible" &&
+        el.scrollWidth > el.clientWidth,
+    );
+    const seite = document.documentElement.scrollWidth - innerWidth;
+    return [
+      ...breit.map((el) => `${el.tagName}.${el.className}`),
+      ...(seite > 0 ? [`Seite: ${seite} px`] : []),
+    ];
+  });
+
+for (const breite of [390, 360])
+  test(`nichts ragt seitlich heraus bei ${breite} px`, async ({ page }) => {
+    await page.setViewportSize({ width: breite, height: 664 });
+    expect(await ragtHeraus(page), "Startseite").toEqual([]);
+    const ids = await alleApps(page);
+    expect(ids).toHaveLength(16);
+    for (const id of ids) {
+      await page.locator(`.symbol[data-id="${id}"]`).tap();
+      const offen = page.locator(`.fenster[data-id="${id}"]`);
+      await expect(offen).toBeVisible();
+      expect(await ragtHeraus(page), id).toEqual([]);
+      await page.goBack();
+      await expect(offen).toHaveCount(0);
+    }
+  });
+
+test("Schaltflächen sind mindestens 44 px hoch", async ({ page }) => {
+  /** Knöpfe mitten im Satz (`.text`) sind ausgenommen, sie richten sich nach der Zeile. */
+  const zuKlein = () =>
+    page.evaluate(() =>
+      [
+        ...document.querySelectorAll<HTMLElement>(
+          "button:not(.text), a.haupt, a.zweit",
+        ),
+      ]
+        .filter((el) => el.checkVisibility() && !el.closest("[inert]"))
+        .filter((el) => el.getBoundingClientRect().height < 44)
+        .map((el) => el.textContent || el.ariaLabel),
+    );
+  expect(await zuKlein(), "Startseite").toEqual([]);
+  const ids = await alleApps(page);
+  expect(ids).toHaveLength(16);
+  for (const id of ids) {
+    await page.locator(`.symbol[data-id="${id}"]`).tap();
+    await expect(page.locator(`.fenster[data-id="${id}"]`)).toBeVisible();
+    expect(await zuKlein(), id).toEqual([]);
+    await page.goBack();
+    await expect(page.locator(".fenster")).toHaveCount(0);
+  }
+});
