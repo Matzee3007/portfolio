@@ -30,13 +30,12 @@ test("ein Klick meldet an, Neuladen fragt nicht noch einmal", async ({
 
 test("Enter meldet an, der Fokus liegt danach auf dem Desktop", async ({
   page,
-}, { project }) => {
+}) => {
   await page.goto("/");
   await page.keyboard.press("Enter");
   await expect(page.locator(".sperre")).toBeHidden();
-  // Am PC liegt vorn gleich das Fenster „Willkommen“
-  const ziel = project.name === "handy" ? ".flaeche" : ".fenster.vorn";
-  await expect(page.locator(ziel)).toBeFocused();
+  await expect(page.locator(".flaeche")).toBeFocused();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
 });
 
 test("anmelden klappt auch, wenn der Browser den Speicher sperrt", async ({

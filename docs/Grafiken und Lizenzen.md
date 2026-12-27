@@ -20,6 +20,9 @@ fremde Dateien.
 Die beiden anderen Hintergründe sind ebenfalls eigene Arbeit: `stadt.jpg` ist ein Render der früheren 3D-Stadt, `hell.svg`
 ein gezeichneter Verlauf. Die Mauszeiger (`src/desktop/mauszeiger.ts`) sind eigens gezeichnet.
 
+Die Symbole (`public/desktop/symbole/`) sind eigene 3D-Modelle aus `werkzeuge/symbole/symbole.py`
+([[projects/portfolio/docs/adr/0013-symbole-aus-blender|ADR 0013]]). Einzige eingebundene Datei ist die eigene Bergkette.
+
 Die Bilder der Lernwege und des Papierkorbs (`public/desktop/lernweg/`, `public/desktop/entwuerfe/`) sind Ausschnitte aus
 eigenen Mocks und Bildschirmfotos der eigenen Projekte. Auf zwei älteren Entwürfen (Startinsel, Hausinneres) sind Grafiken
 aus Ninja Adventure zu sehen (CC0, siehe unten).

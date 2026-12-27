@@ -16,8 +16,24 @@ describe("apps", () => {
     });
   });
 
-  it("legt fest, was wo liegt", () => {
-    expect(DESKTOP).toEqual(["ich", "projekte", "lernweg", "portfolio"]);
+  it("legt am PC jedes Projekt auf den Desktop, fertige zuerst", () => {
+    expect(DESKTOP).toEqual([
+      "ich",
+      "projekte",
+      "lernweg",
+      "portfolio",
+      "claude-ecosystem",
+      "tages-dashboard",
+      "quiz-poker",
+      "musik-app",
+      "karten-app",
+      "launcher",
+      "sport-fantasy",
+      "football-sim-27",
+    ]);
+  });
+
+  it("legt fest, was in den Leisten liegt", () => {
     expect(LEISTE).toEqual([
       "ich",
       "projekte",

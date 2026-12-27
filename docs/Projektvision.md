@@ -205,7 +205,8 @@ Varianten, hier steht nur, was zu sehen ist. Seit 2026-12-27 gilt für Aussehen 
   `tages-dashboard` (enthält KI im Produkt), `quiz-poker`, `musik-app` (geändert am 2026-12-06). Sie stehen oben in der Textliste (die Begrüßung der Insel entfiel am 2026-12-24). „In Arbeit“ wird dezent und fehlt auf
   den Wegweisern. `claude-ecosystem` bekommt keine Marke „in Arbeit“, obwohl es sich ständig weiterentwickelt: Es ist
   das erste Vorzeigeprojekt und täglich im Einsatz (entschieden am 2026-12-24). Seit dem Desktop (2026-12-27) steht
-  `portfolio` als fünftes fertiges Projekt an erster Stelle. „Willkommen“ zeigt `quiz-poker` und `tages-dashboard`, das
+  `portfolio` als fünftes fertiges Projekt an erster Stelle. Am Handy stehen `quiz-poker` und `tages-dashboard` vorn (das
+  Fenster „Willkommen“ am PC entfiel am 2026-12-27), das
   Fenster „Projekte“ zuerst die Projekte mit Bild.
 - **Anzeigenamen:** Jedes Projekt hat einen vorzeigbaren Namen, der Repo-Name steht nur klein beim GitHub-Link.
   Claude schlägt die Namen vor, der Entwickler prüft sie.

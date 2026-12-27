@@ -1,4 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
+import { projekte } from "../src/projekte";
 
 const fenster = (page: Page, name: string) =>
   page.getByRole("dialog", { name });
@@ -9,23 +10,26 @@ test.beforeEach(async ({ page }) => {
   await page.keyboard.press("Enter");
 });
 
-/** Wo die zwei wichtigsten Projekte stehen: am PC im Fenster „Willkommen“, am Handy auf dem Startbildschirm. */
-const start = (page: Page) =>
-  amHandy(page) ? page.locator(".kopf-handy") : fenster(page, "Willkommen");
+const oeffne = (page: Page, id: string) =>
+  page.locator(`:is(#symbole, .handyleiste) [data-id="${id}"]:visible`).click();
 
-test("nach der Anmeldung sind die wichtigsten Projekte da", async ({
+test("am Handy stehen die wichtigsten Projekte auf dem Startbildschirm", async ({
   page,
 }) => {
-  await expect(start(page).getByText("Quiz-Poker")).toBeVisible();
+  test.skip(!amHandy(page), "am PC liegen alle Projekte auf dem Desktop");
+  const start = page.locator(".kopf-handy");
+  await expect(start.getByText("Quiz-Poker")).toBeVisible();
   await expect(
-    start(page).getByRole("button", { name: "Alle Projekte" }),
+    start.getByRole("button", { name: "Alle Projekte" }),
   ).toBeInViewport({ ratio: 1 });
-  if (amHandy(page)) await expect(page.getByRole("dialog")).toHaveCount(0);
-  else await expect(fenster(page, "Willkommen")).toBeFocused();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
 });
 
-test("Klick auf eine Karte öffnet das Projekt", async ({ page }) => {
-  await start(page)
+test("Klick auf eine Karte in „Projekte“ öffnet das Projekt", async ({
+  page,
+}) => {
+  await oeffne(page, "projekte");
+  await fenster(page, "Projekte")
     .getByRole("button", { name: /^Quiz-Poker Quiz/ })
     .click();
   const f = fenster(page, "Quiz-Poker");
@@ -36,11 +40,10 @@ test("Klick auf eine Karte öffnet das Projekt", async ({ page }) => {
   expect(
     await f.getByRole("img").evaluate((i: HTMLImageElement) => i.naturalWidth),
   ).toBeGreaterThan(0);
-  await expect(fenster(page, "Willkommen")).toHaveCount(0);
 });
 
 test("Filter „In Arbeit“ zeigt vier Karten", async ({ page }) => {
-  await start(page).getByRole("button", { name: "Alle Projekte" }).click();
+  await oeffne(page, "projekte");
   const f = fenster(page, "Projekte");
   await expect(f.locator(".projekt")).toHaveCount(9);
   const knopf = f.getByRole("button", { name: /^In Arbeit/ });
@@ -52,9 +55,7 @@ test("Filter „In Arbeit“ zeigt vier Karten", async ({ page }) => {
 });
 
 test("Reiter wechseln mit Klick und Pfeiltasten", async ({ page }) => {
-  await start(page)
-    .getByRole("button", { name: /^Quiz-Poker Quiz/ })
-    .click();
+  await oeffne(page, "quiz-poker");
   const f = fenster(page, "Quiz-Poker");
   const reiter = (name: string) => f.getByRole("tab", { name });
   await reiter("Lernweg").click();
@@ -69,4 +70,16 @@ test("Reiter wechseln mit Klick und Pfeiltasten", async ({ page }) => {
   await page.keyboard.press("ArrowLeft");
   await expect(reiter("Lernweg")).toBeFocused();
   await expect(f.getByRole("tabpanel", { name: "Lernweg" })).toBeVisible();
+});
+
+test("jedes Projekt liegt auf dem Desktop und öffnet mit einem Klick", async ({
+  page,
+}) => {
+  for (const p of projekte) {
+    await oeffne(page, p.id);
+    const f = fenster(page, p.name);
+    await expect(f.getByRole("tab", { name: "Überblick" })).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(f).toHaveCount(0);
+  }
 });

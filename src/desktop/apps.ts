@@ -7,7 +7,6 @@ import {
 import { programm, type ProgrammId } from "./programme";
 
 type SystemApp =
-  | "willkommen"
   | "ich"
   | "projekte"
   | "lernweg"
@@ -22,7 +21,6 @@ export type AppId = SystemApp | Projekt["id"] | ProgrammId;
 export type App = { name: string; w: number; h: number; kurz?: string };
 
 const SYSTEM: Record<SystemApp, App> = {
-  willkommen: { name: "Willkommen", w: 696, h: 540 },
   ich: { name: "Über mich", w: 720, h: 600 },
   projekte: { name: "Projekte", w: 900, h: 640 },
   lernweg: { name: "Lernweg", w: 780, h: 600 },
@@ -42,12 +40,18 @@ export function app(id: AppId): App {
     : SYSTEM[id as SystemApp];
 }
 
-/** Symbole auf dem Desktop, von oben nach unten. */
+/** Alle Projekte, fertige zuerst. */
+const PROJEKTE: readonly AppId[] = [
+  ...vorzeigeprojekte(projekte),
+  ...weitereProjekte(projekte),
+].map((p) => p.id);
+
+/** Symbole auf dem Desktop, von oben nach unten, dann in der nächsten Spalte links davon. */
 export const DESKTOP: readonly AppId[] = [
   "ich",
   "projekte",
   "lernweg",
-  "portfolio",
+  ...PROJEKTE,
 ];
 
 /** Feste Plätze in der App-Leiste. */
@@ -70,8 +74,7 @@ export const HANDY_LEISTE: readonly AppId[] = [
 
 /** Symbole auf dem Startbildschirm am Handy. */
 export const HANDY_RASTER: readonly AppId[] = [
-  ...vorzeigeprojekte(projekte).map((p) => p.id),
-  ...weitereProjekte(projekte).map((p) => p.id),
+  ...PROJEKTE,
   "terminal",
   "papierkorb",
   "ueber",

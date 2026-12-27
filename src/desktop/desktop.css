@@ -147,11 +147,11 @@ body[data-wand="stadt"] {
 /* rechts, wo die Symbole stehen, ruhiger und dunkler */
 .pc .wand::before {
   inset: 0 0 0 auto;
-  width: 420px;
+  width: 640px;
   background: linear-gradient(
     to left,
-    rgba(9, 24, 31, 0.62),
-    rgba(9, 24, 31, 0.52) 32%,
+    rgba(9, 24, 31, 0.64),
+    rgba(9, 24, 31, 0.6) 58%,
     transparent
   );
 }
@@ -473,6 +473,11 @@ html.js .menue p {
 }
 
 /* Symbole */
+.kachel {
+  border-radius: 22%;
+  background: linear-gradient(#39434a, #0c1113);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+}
 .symbol {
   width: 104px;
   min-height: 100px;
@@ -503,7 +508,7 @@ html.js .menue p {
 #symbole .bildchen > svg,
 .handyleiste .bildchen > svg,
 .dock button > svg {
-  filter: drop-shadow(0 1px 2px rgba(10, 30, 38, 0.13));
+  filter: drop-shadow(0 2px 3px rgba(6, 18, 24, 0.35));
 }
 .symbol .n {
   padding: 1px 7px 2px;
@@ -523,6 +528,14 @@ html.js .menue p {
 }
 .pc #symbole .symbol {
   position: absolute;
+  width: 120px;
+  min-height: 94px;
+  padding-inline: 0;
+}
+/* Der Abstand der Reihen lässt nur Platz für eine Zeile */
+.pc #symbole .symbol .n {
+  padding-inline: 3px;
+  white-space: nowrap;
 }
 :is(.dunkel, [data-wand="stadt"])
   :is(#symbole .symbol, .sperr-zeit, .wer > div:last-child) {
@@ -1171,31 +1184,7 @@ body #symbole .symbol.an .n {
   outline-offset: -2px;
 }
 
-/* Willkommen */
-.willk {
-  flex: 1;
-  min-height: 0;
-  overflow: auto;
-  padding: 24px 32px 28px;
-  text-align: center;
-}
-.willk h3 {
-  font:
-    640 30px/1.15 Geist,
-    sans-serif;
-  letter-spacing: -0.025em;
-}
-.willk .r {
-  font-size: 16px;
-  color: var(--mut);
-  margin: 4px 0 20px;
-}
-.willk .wege {
-  margin-top: 18px;
-  justify-content: center;
-}
-
-/* Projekte mit Vorschaubild: in Willkommen, im Fenster „Projekte“ und am Handy */
+/* Projekte mit Vorschaubild: im Fenster „Projekte“ und am Handy */
 .vorne {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -1348,21 +1337,6 @@ body #symbole .symbol.an .n {
 .kompakt small {
   display: none;
 }
-@media (max-height: 660px) {
-  .willk {
-    padding: 14px 32px 16px;
-  }
-  .willk .r {
-    margin-bottom: 12px;
-  }
-  .willk :is(.vorschaubild, .startplatz) {
-    aspect-ratio: 16/7.5;
-  }
-  .willk img {
-    object-position: 50% 0;
-  }
-}
-
 /* Karte und Startknopf liegen nebeneinander, ein Knopf im Knopf ist nicht erlaubt */
 .karte {
   position: relative;

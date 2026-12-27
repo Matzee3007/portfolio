@@ -28,7 +28,7 @@ export type Ansicht = {
   station?: number;
 };
 
-/** Projekte, mit denen die Seite beginnt: fertig und mit echtem Bild. */
+/** Projekte, mit denen der Startbildschirm am Handy beginnt: fertig und mit echtem Bild. */
 const VORNE: readonly Projekt["id"][] = ["quiz-poker", "tages-dashboard"];
 
 /** Rollbarer Bereich eines Fensters, mit der Tastatur erreichbar. */
@@ -81,14 +81,11 @@ function karte(p: Projekt): string {
   return `<div class="karte"><button type="button" class="projekt${p.bild ? "" : " ohne"}" data-auf="${p.id}">${bild}<span class="angaben"><span class="kopfzeile">${p.bild ? symbol(p.id) : ""}<b>${maskiert(p.name)}</b>${stand}</span><span class="satz">${maskiert(p.kurzinfo)}</span></span></button>${start}</div>`;
 }
 
-/** Die wichtigsten Projekte und der Weg zu allen, für „Willkommen“ und den Startbildschirm am Handy. */
+/** Die wichtigsten Projekte und der Weg zu allen, für den Startbildschirm am Handy. */
 export function vorneHtml(): string {
   const karten = projekte.filter((p) => VORNE.includes(p.id)).map(karte);
   return `<div class="vorne">${karten.join("")}</div><div class="wege"><button type="button" class="haupt" data-auf="projekte">Alle Projekte</button></div>`;
 }
-
-const willkommen = () =>
-  `<div class="willk"><h3>${maskiert(PROFIL.name)}</h3><p class="r">${maskiert(PROFIL.rolle)}</p>${vorneHtml()}</div>`;
 
 /** Die Karten im Fenster „Projekte“. */
 export function galerieHtml(filter: Filter): string {
@@ -201,7 +198,6 @@ export function inhaltHtml(id: AppId): string {
   if (projekt) return projektHtml(projekt, "ueberblick");
   const g = programm(id);
   if (g) return programmHtml(g);
-  if (id === "willkommen") return willkommen();
   if (id === "projekte") return projekteFenster();
   if (id === "lernweg") return rolle(lernwegListe());
   if (id === "ich") return ueberMich();
