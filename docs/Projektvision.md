@@ -102,6 +102,8 @@ abgeschlossen (Regel „Phasenwechsel“ in der globalen `CLAUDE.md`).
   Lernziele: RAG-Pipeline, Embeddings, Chunking, Suche, Kosten. Fertig, wenn der Inselbewohner online Fragen zu den
   öffentlichen Projekten beantwortet, jede Antwort einen Link zur Quelle hat, er als KI gekennzeichnet ist, ein
   Tageslimit gilt und Besucher vor der ersten Frage den Hinweis zum Datenversand sehen.
+  Beginnt am 2026-12-27 vor dem Kauf der Domain, Phase 3 bleibt dafür offen
+  ([[projects/portfolio/docs/adr/0014-mat-bot-mit-offenem-modell|ADR 0014]]).
 - [ ] **Phase 5 – Feinschliff:** Ladezeit, Geräusche, Barrierefreiheit, Umschalter für die ganze Seite auf Englisch.
   Fertig, wenn die Seite schnell lädt, mit Tastatur und Screenreader bedienbar ist und auf Englisch umschaltet.
 
@@ -263,5 +265,6 @@ Varianten, hier steht nur, was zu sehen ist. Seit 2026-12-27 gilt für Aussehen 
   die Stadt online läuft.
 - ~~Parkplatz: Soll man auch am Handy mit der Spielfigur laufen (durch Antippen eines Ziels)? Wieder aufgreifen,
   wenn Phase 4 abgeschlossen ist.~~ Entfällt mit ADR 0007.
-- Parkplatz: Technik des Inselbewohners (KI-Anbieter, Embedding-Modell, Schutz gegen Prompt Injection, Tageslimit,
-  Kosten). Wieder aufgreifen, wenn Phase 4 beginnt.
+- ~~Parkplatz: Technik des Inselbewohners (KI-Anbieter, Embedding-Modell, Schutz gegen Prompt Injection, Tageslimit,
+  Kosten). Wieder aufgreifen, wenn Phase 4 beginnt.~~ Entschieden am 2026-12-27:
+  [[projects/portfolio/docs/adr/0014-mat-bot-mit-offenem-modell|ADR 0014]].
