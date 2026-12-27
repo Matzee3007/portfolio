@@ -191,6 +191,10 @@ nachdem das neue Fenster in der Fläche liegt.
 - [x] **Schritt 4:** `npx playwright test handy` → PASS, auch „Schaltflächen sind mindestens 44 px hoch“
 - [x] **Schritt 5:** `bash checks.sh`, dann Commit „Close embedded apps with the back button“
 
+**Nachtrag (2026-12-27, nach `plan-pruefer`):** `zu(id)` nutzt zuerst `navigation.back()`. Es überspringt die Schritte des iframes in
+einem Sprung (Versuch: höchstens 4 ms, keine Rückfrage aus dem Quiz-Editor). Der Weg aus Schritt 3 gilt nur noch in Browsern
+ohne Navigation API.
+
 ### Aufgabe 4: Überall startbar
 
 **Dateien:** Ändern `inhalte.ts` (`karte`), `menues.ts` (`projektLinks`), `terminal.ts`, `desktop.css` und ihre Tests.

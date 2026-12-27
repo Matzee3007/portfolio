@@ -102,9 +102,31 @@ const ueberschrift = (page: Page) =>
   page.frameLocator("iframe").getByRole("heading");
 const laufend = (page: Page) => app(page, "Quiz-Poker läuft");
 
-test("der Zurück-Knopf schließt ein Programm mit eigenen Schritten im Verlauf", async ({
+test("der Zurück-Knopf schließt ein Programm sofort, ohne im Spiel zurückzugehen", async ({
   page,
 }) => {
+  await spielStarten(page);
+  // Quiz-Poker fragt bei einem Schritt zurück nach, wenn ein Quiz nicht gespeichert ist
+  const schritte: string[] = [];
+  page.on("console", (m) => schritte.push(m.text()));
+  await page
+    .frameLocator("iframe")
+    .locator("body")
+    .evaluate(() =>
+      addEventListener("popstate", () => console.log("Schritt im Spiel")),
+    );
+  await laufend(page).getByRole("button", { name: "Zurück" }).tap();
+  await expect(laufend(page)).toHaveCount(0, { timeout: 300 });
+  await expect(app(page, "Quiz-Poker")).toBeVisible();
+  expect(schritte).toEqual([]);
+});
+
+test("der Zurück-Knopf schließt ein Programm auch in älteren Browsern", async ({
+  page,
+}) => {
+  await page.addInitScript(() =>
+    Object.defineProperty(window, "navigation", { value: undefined }),
+  );
   await spielStarten(page);
   const adresse = page.url();
   // Doppelt getippt darf nicht zwei Apps schließen

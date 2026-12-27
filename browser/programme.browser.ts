@@ -97,6 +97,30 @@ test("lässt sich über das Spiel hinweg ziehen", async ({ page }) => {
   await expect(eingabe(page)).toBeFocused();
 });
 
+test("lässt sich über das Spiel hinweg verkleinern", async ({ page }) => {
+  await starte(page);
+  await expect(page.locator(".laden")).toBeHidden();
+  const f = fenster(page, "Quiz-Poker läuft");
+  const vorher = (await f.boundingBox())!;
+  const x = vorher.x + vorher.width - 2;
+  const y = vorher.y + vorher.height - 2;
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x - 200, y - 150, { steps: 8 });
+  await page.mouse.up();
+  const nachher = (await f.boundingBox())!;
+  expect(Math.abs(vorher.width - nachher.width - 200)).toBeLessThanOrEqual(1);
+  expect(Math.abs(vorher.height - nachher.height - 150)).toBeLessThanOrEqual(1);
+  // Das Spiel passt sich an
+  const buehne = (await page.locator(".buehne").boundingBox())!;
+  await expect
+    .poll(async () => {
+      const { width } = (await page.locator("iframe").boundingBox())!;
+      return Math.abs(width - buehne.width);
+    })
+    .toBeLessThanOrEqual(1);
+});
+
 test("ein Klick auf ein Spiel im Hintergrund holt es nach vorn", async ({
   page,
 }) => {

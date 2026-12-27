@@ -166,7 +166,9 @@ function ziehe(
 const bildVon = (el: HTMLElement | null | undefined) =>
   el?.isConnected
     ? (
-        el.querySelector(".vorschaubild, .bildchen") ?? el
+        el.querySelector(".vorschaubild, .bildchen") ??
+        el.closest(".karte")?.querySelector(".vorschaubild") ??
+        el
       ).getBoundingClientRect()
     : null;
 
@@ -353,11 +355,12 @@ function fensterStarten(
     fokussiere();
   }
 
-  /** Schließt am Handy ein Programm. Die eingebettete Seite kann eigene Schritte in den Verlauf gelegt haben, deshalb
-      geht es so lange zurück, bis der eigene Eintrag erreicht ist. Nur dann meldet sich `popstate`, und
-      `folgeVerlauf` schließt das Fenster. Der iframe bleibt bis dahin stehen: Ohne ihn überspringt Safari seine
-      Schritte und verlässt die Seite. */
+  /** Schließt am Handy ein Programm. Die eingebettete Seite kann eigene Schritte in den Verlauf gelegt haben.
+      `navigation.back` überspringt sie. Ältere Browser kennen das nicht: Dort geht es so lange zurück, bis der eigene
+      Eintrag erreicht ist. Nur dann meldet sich `popstate`, und `folgeVerlauf` schließt das Fenster. Der iframe bleibt
+      bis dahin stehen: Ohne ihn überspringt Safari seine Schritte und verlässt die Seite. */
   async function verlasse(id: AppId): Promise<void> {
+    if (window.navigation) return void navigation.back();
     if (verlaesst) return;
     verlaesst = true;
     const el = elemente.get(id)!;
