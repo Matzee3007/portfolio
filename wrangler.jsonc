@@ -7,4 +7,7 @@
     "directory": "./dist",
     "not_found_handling": "single-page-application",
   },
+  // Mat-Bot (ADR 0014): Modelle und Suchindex liegen bei Cloudflare, auch beim Entwickeln.
+  "ai": { "binding": "AI", "remote": true },
+  "vectorize": [{ "binding": "TEXTE", "index_name": "matbot", "remote": true }],
 }
