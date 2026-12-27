@@ -46,6 +46,16 @@
           <div class="wer">
             <div class="bildnis">
               <svg
+                class="kreisel"
+                viewBox="0 0 120 120"
+                fill="none"
+                stroke-width="4"
+                aria-hidden="true"
+              >
+                <circle cx="60" cy="60" r="57" stroke-opacity=".28" />
+                <path d="M60 3a57 57 0 0 1 57 57" stroke-linecap="round" />
+              </svg>
+              <svg
                 viewBox="0 0 50 30"
                 fill="none"
                 stroke="#fff"
@@ -69,8 +79,11 @@
       </div>
     </section>
     <header class="menuezeile" aria-label="Menüleiste" inert>
+      <nav class="links" aria-label="Menüs"></nav>
+      <nav class="rechts" aria-label="Kontakt"></nav>
       <div class="uhr"></div>
     </header>
+    <div class="menue" role="menu" hidden></div>
     <main class="flaeche" tabindex="-1" inert>
       <header class="kopf-handy"></header>
       <nav id="symbole" aria-label="Symbole auf dem Desktop"></nav>

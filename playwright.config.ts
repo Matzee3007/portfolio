@@ -9,7 +9,12 @@ export default defineConfig({
   // Kurz warten: Fehlt ein Element, soll der Test schnell rot werden.
   expect: { timeout: 3000 },
   reporter: "list",
-  use: { baseURL: "http://localhost:4180", actionTimeout: 4000 },
+  use: {
+    baseURL: "http://localhost:4180",
+    actionTimeout: 4000,
+    // Ohne Bewegung ist jedes Ergebnis sofort da. Die Animationen prüft bedienung.browser.ts eigens.
+    contextOptions: { reducedMotion: "reduce" },
+  },
   webServer: {
     command: "npm run preview -- --port 4180 --strictPort",
     url: "http://localhost:4180",

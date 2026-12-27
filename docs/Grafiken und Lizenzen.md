@@ -17,6 +17,9 @@ bleiben als Geschichte stehen.
 Der Hintergrund des Desktops (Bergkette) ist ein eigenes Render aus `docs/mocks/2026-12-27-desktop-bergkette.py`, ohne
 fremde Dateien.
 
+Die beiden anderen Hintergründe sind ebenfalls eigene Arbeit: `stadt.jpg` ist ein Render der früheren 3D-Stadt, `hell.svg`
+ein gezeichneter Verlauf. Die Mauszeiger (`src/desktop/mauszeiger.ts`) sind eigens gezeichnet.
+
 Die Bilder der Lernwege und des Papierkorbs (`public/desktop/lernweg/`, `public/desktop/entwuerfe/`) sind Ausschnitte aus
 eigenen Mocks und Bildschirmfotos der eigenen Projekte. Auf zwei älteren Entwürfen (Startinsel, Hausinneres) sind Grafiken
 aus Ninja Adventure zu sehen (CC0, siehe unten).

@@ -101,8 +101,40 @@ body.dunkel {
 html.js body.dunkel {
   color-scheme: dark;
 }
+body.hell {
+  --ink: #1b2428;
+  --mut: #586469;
+  --blatt: #fff;
+  --neben: #f6f8f8;
+  --linie: rgba(22, 42, 50, 0.1);
+  --rahmen: rgba(22, 42, 50, 0.16);
+  --akz: #0f6473;
+  --akz-t: #fff;
+  --fokus: #0f7a8c;
+  --rot: #a83c32;
+  --gut: #1b7145;
+  --warn: #865807;
+  --marke: #a9d3da;
+  --leiste: rgba(250, 252, 252, 0.92);
+  --tief-1:
+    0 2px 5px rgba(10, 30, 38, 0.07), 0 10px 26px rgba(10, 30, 38, 0.13);
+  --tief-2:
+    0 2px 6px rgba(10, 30, 38, 0.08), 0 18px 40px rgba(10, 30, 38, 0.14),
+    0 40px 80px rgba(10, 30, 38, 0.14);
+  --licht: inset 0 1px 0 #fff;
+  --kante: rgba(22, 42, 50, 0.18);
+  --hebe: rgba(22, 42, 50, 0.06);
+  --feld: #fff;
+  --tisch: #1b2428;
+}
+html.js body.hell {
+  color-scheme: light;
+}
+body[data-wand="stadt"] {
+  --tisch: #fff;
+}
 
-/* Hintergrund: Bergkette aus Blender, hochkant ein eigener Ausschnitt */
+/* Hintergrund: Bergkette aus Blender, hochkant ein eigener Ausschnitt. Andere wählt der Besucher (data-wand) */
 .wand {
   position: fixed;
   inset: 0;
@@ -134,8 +166,19 @@ html.js body.dunkel {
   }
 }
 
+body[data-wand="stadt"] .wand {
+  background-image: url("/desktop/stadt.jpg");
+}
+body[data-wand="hell"] .wand {
+  background: #dbe4e6 url("/desktop/hell.svg") 50% 50% / cover;
+}
+body[data-wand="hell"] .wand::before,
+body[data-wand="hell"] .schleier {
+  display: none;
+}
+
 /* Anmeldung */
-.gesperrt :is(.menuezeile, .flaeche, .dock, .handyleiste) {
+.gesperrt :is(.menuezeile, .menue, .flaeche, .dock, .handyleiste) {
   visibility: hidden;
 }
 .sperre {
@@ -195,6 +238,7 @@ html.js body.dunkel {
   gap: 16px;
 }
 .bildnis {
+  position: relative;
   display: grid;
   flex: none;
   place-items: center;
@@ -203,8 +247,46 @@ html.js body.dunkel {
   border-radius: 50%;
   background: #018994;
 }
+.hell .bildnis {
+  background: #0f6473;
+}
 .bildnis svg {
   width: 48px;
+}
+.bildnis .kreisel {
+  position: absolute;
+  inset: -7px;
+  width: auto;
+  opacity: 0;
+  stroke: var(--akz);
+}
+[data-wand="stadt"] .kreisel {
+  stroke: #fff;
+}
+.meldet-an .kreisel {
+  opacity: 1;
+  animation: dreh 0.8s linear infinite;
+}
+@keyframes dreh {
+  to {
+    transform: rotate(1turn);
+  }
+}
+.meldet-an .rein {
+  opacity: 0.5;
+}
+.sperr-zeit,
+.wer {
+  animation: aufgehen 0.9s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+.wer {
+  animation-delay: 0.12s;
+}
+@keyframes aufgehen {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
 }
 html.js .wer h1 {
   font-size: 25px;
@@ -223,7 +305,6 @@ html.js .rein {
   background: var(--akz);
   font-weight: 580;
   text-align: center;
-  cursor: pointer;
 }
 .rein:hover {
   filter: brightness(1.12);
@@ -258,7 +339,7 @@ html.js .handy .rein {
     width: 64px;
     height: 64px;
   }
-  .handy .bildnis svg {
+  .handy .bildnis svg:not(.kreisel) {
     width: 36px;
   }
   html.js .handy .wer p {
@@ -281,13 +362,105 @@ html.js .handy .rein {
   font-size: 13px;
   white-space: nowrap;
 }
-.uhr {
+.menuezeile nav {
+  display: flex;
+  align-items: center;
+  height: 100%;
+}
+.menuezeile .rechts {
   margin-left: auto;
+}
+.menuezeile :is(button, a) {
+  display: flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 10px;
+  border-radius: 5px;
+  text-decoration: none;
+}
+.menuezeile :is(button, a):hover,
+.menuezeile [aria-expanded="true"] {
+  background: var(--hebe);
+}
+.menuezeile :focus-visible {
+  outline-offset: -2px;
+}
+.menuezeile .sys {
+  padding: 0 8px;
+}
+.menuezeile .sys svg {
+  width: 21px;
+  height: 13px;
+}
+.menuezeile .appname {
+  font-weight: 620;
+}
+.uhr {
   padding: 0 6px 0 10px;
   font-variant-numeric: tabular-nums;
 }
 .uhr span {
   margin-right: 9px;
+}
+
+/* Menüs */
+.menue {
+  position: absolute;
+  z-index: 9100;
+  min-width: 232px;
+  padding: 5px;
+  border: 1px solid var(--rahmen);
+  border-radius: 9px;
+  background: var(--blatt);
+  box-shadow: var(--tief-1);
+  font-size: 13.5px;
+}
+.menue :is(button, a) {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  width: 100%;
+  min-height: 28px;
+  padding: 4px 12px 4px 7px;
+  border-radius: 5px;
+  text-decoration: none;
+}
+.menue i {
+  flex: none;
+  width: 14px;
+  height: 14px;
+}
+.menue i svg {
+  display: block;
+  width: 13px;
+}
+.menue kbd {
+  margin-left: auto;
+  padding-left: 24px;
+  color: var(--mut);
+  font: inherit;
+}
+.menue :is(button:enabled, a):is(:hover, :focus) {
+  outline: 0;
+  color: var(--akz-t);
+  background: var(--akz);
+}
+.menue :is(button:enabled, a):is(:hover, :focus) kbd {
+  color: inherit;
+}
+.menue button:disabled {
+  opacity: 0.42;
+}
+.menue hr {
+  margin: 5px 8px;
+  border: 0;
+  border-top: 1px solid var(--linie);
+}
+html.js .menue p {
+  padding: 3px 8px 2px 28px;
+  color: var(--mut);
+  font-size: 12.5px;
+  font-weight: 550;
 }
 
 .flaeche {
@@ -348,13 +521,35 @@ html.js .handy .rein {
 .pc #symbole .symbol {
   position: absolute;
 }
-.dunkel #symbole .symbol {
+:is(.dunkel, [data-wand="stadt"]) #symbole .symbol {
   text-shadow:
     0 1px 2px rgba(2, 14, 20, 0.75),
     0 0 9px rgba(2, 14, 20, 0.55);
 }
+.symbol.an .n,
+body #symbole .symbol.an .n {
+  color: var(--akz-t);
+  background: var(--akz);
+  text-shadow: none;
+}
+#symbole .symbol.an .bildchen {
+  border-radius: 13px;
+  background: var(--hebe);
+  box-shadow: 0 0 0 4px var(--hebe);
+}
 .symbol:focus-visible {
   outline-offset: -1px;
+}
+[data-wand="stadt"] #symbole .symbol:focus-visible {
+  outline-color: #fff;
+}
+#lasso {
+  position: absolute;
+  z-index: 5;
+  border: 1px solid var(--akz);
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--akz) 12%, transparent);
+  pointer-events: none;
 }
 .symbol .bildchen {
   transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1);
@@ -369,6 +564,9 @@ html.js .handy .rein {
   box-shadow: inset 0 0 0 1px rgba(228, 242, 248, 0.26);
   opacity: 0;
   transition: opacity 0.15s;
+}
+[data-wand="hell"].pc #symbole .symbol::before {
+  background: rgba(255, 255, 255, 0.5);
 }
 .pc #symbole .symbol {
   z-index: 0;
@@ -1619,7 +1817,7 @@ html.js .handy .rein {
   padding: max(34px, env(safe-area-inset-top)) 24px 0;
   color: var(--tisch);
 }
-.dunkel .kopf-handy {
+:is(.dunkel, [data-wand="stadt"]) .kopf-handy {
   text-shadow:
     0 1px 2px rgba(2, 14, 20, 0.75),
     0 0 9px rgba(2, 14, 20, 0.55);
@@ -1830,4 +2028,143 @@ html.js .handy .rein {
 }
 .handy .konsole pre {
   font-size: 13px;
+}
+
+/* Über diesen Desktop */
+.wahlreihe {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-top: 8px;
+}
+.wahlreihe button {
+  font-size: 14px;
+  font-weight: 550;
+  text-align: center;
+}
+.wahlreihe button::before {
+  content: "";
+  display: block;
+  aspect-ratio: 16/10;
+  margin-bottom: 6px;
+  border-radius: 8px;
+  background: 50% / cover;
+  box-shadow: 0 0 0 1px var(--rahmen);
+}
+.wahlreihe [data-hintergrund="berg"]::before {
+  background-image: url("/desktop/bergkette.jpg");
+}
+.wahlreihe [data-hintergrund="hell"]::before {
+  background-image: url("/desktop/hell.svg");
+}
+.wahlreihe [data-hintergrund="stadt"]::before {
+  background-image: url("/desktop/stadt.jpg");
+}
+.wahlreihe button[aria-pressed="true"]::before {
+  box-shadow:
+    0 0 0 2px var(--blatt),
+    0 0 0 4.5px var(--akz);
+}
+.rolle p.klein {
+  margin-top: 9px;
+  font-size: 14px;
+}
+.rolle h3.gross + p:not(.vor) {
+  margin-top: 8px;
+}
+.zeigerreihe {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+  margin-top: 10px;
+}
+.zeigerreihe div {
+  color: var(--mut);
+  font-size: 13px;
+  text-align: center;
+}
+.zeigerreihe img {
+  display: block;
+  width: 56px;
+  height: 56px;
+  margin: 0 auto 2px;
+}
+.rolle p.nur-handy {
+  margin-top: 20px;
+}
+.pc .nur-handy,
+.handy .nur-pc {
+  display: none;
+}
+
+/* Eigene Mauszeiger: --z-* setzt mauszeiger.ts */
+.pc,
+.pc * {
+  cursor: var(--z-zeiger), auto;
+}
+.pc :is(a, button, [data-sprung]),
+.pc :is(a, button, [data-sprung]) * {
+  cursor: var(--z-hand), pointer;
+}
+.pc .titel,
+.pc .titel :is(h2, h2 *) {
+  cursor: var(--z-greifen), grab;
+}
+.pc .rolle :is(h3, h4, p, li, strong, dd),
+.pc .konsole,
+.pc .konsole :is(input, pre) {
+  cursor: var(--z-text), text;
+}
+.pc .rolle :is(a, button),
+.pc .rolle :is(a, button) * {
+  cursor: var(--z-hand), pointer;
+}
+.pc.beschaeftigt,
+.pc.beschaeftigt * {
+  cursor: var(--z-warten), progress !important;
+}
+.pc.zieht,
+.pc.zieht * {
+  cursor: var(--z-gegriffen), grabbing !important;
+}
+.pc [data-kante="o"],
+.pc [data-kante="w"],
+.pc.g-o *,
+.pc.g-w * {
+  cursor: var(--z-ow), ew-resize !important;
+}
+.pc [data-kante="n"],
+.pc [data-kante="s"],
+.pc.g-n *,
+.pc.g-s * {
+  cursor: var(--z-ns), ns-resize !important;
+}
+.pc [data-kante="nw"],
+.pc [data-kante="so"],
+.pc.g-nw *,
+.pc.g-so * {
+  cursor: var(--z-nwso), nwse-resize !important;
+}
+.pc [data-kante="no"],
+.pc [data-kante="sw"],
+.pc.g-no *,
+.pc.g-sw * {
+  cursor: var(--z-nosw), nesw-resize !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .menuezeile,
+  .dock,
+  .handyleiste {
+    background: var(--neben) !important;
+    backdrop-filter: none !important;
+  }
 }

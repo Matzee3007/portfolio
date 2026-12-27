@@ -179,3 +179,11 @@ export const KNOPF = {
     '<svg viewBox="0 0 14 14" aria-hidden="true"><rect x="1.5" y="4.5" width="8" height="8" rx="1.6"/><path d="M5 2h5.5q2 0 2 2v5.5"/></svg>',
   zu: '<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 3l8 8M11 3l-8 8"/></svg>',
 };
+
+/** Haken vor dem geltenden Eintrag eines Menüs. */
+export const HAKEN =
+  '<svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 7.5l3.5 3.5L12 3.5"/></svg>';
+
+/** Die Buchstaben MD in der Menüleiste. */
+export const LOGO =
+  '<svg viewBox="0 0 50 30" fill="none" stroke="currentColor" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 27V3l10.5 13L25 3v24M25 3h4q17 0 17 12T29 27h-4"/></svg>';

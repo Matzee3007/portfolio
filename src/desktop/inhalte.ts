@@ -12,6 +12,8 @@ import { app, type AppId } from "./apps";
 import { ENTWUERFE } from "./entwuerfe";
 import { bildAdresse, lernwegHtml, lernwegListe } from "./lernweg-html";
 import { type Bild, LERNWEGE } from "./lernwege";
+import { zeigerHtml } from "./mauszeiger";
+import { HINTERGRUENDE } from "./menues";
 import { farbton, FILTERZEICHEN, symbol } from "./symbole";
 
 export type Filter = "alle" | "fertig" | "arbeit";
@@ -169,7 +171,20 @@ export function bildHtml({ bild, text, station }: Ansicht): string {
 
 const TERMINAL = `<div class="konsole"><pre>Tippe help und drücke Enter.</pre><form><label for="eingabe">besucher@md ~ </label><input id="eingabe" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Befehl"></form></div>`;
 
-const FOLGT = '<p class="mut">Dieser Inhalt folgt.</p>';
+/** „Über diesen Desktop“. Welcher Hintergrund gilt, trägt desktop.ts ein. */
+function ueber(): string {
+  const wahl = HINTERGRUENDE.map(
+    ([id, name]) =>
+      `<button type="button" data-hintergrund="${id}" aria-pressed="false">${name}</button>`,
+  );
+  return `<h3 class="gross">Ein Desktop, den es nur hier gibt</h3>
+<p>Symbole, Fenster, Mauszeiger und Hintergründe sind eigens für diese Seite entstanden.</p>
+<h3 class="m">Hintergrund</h3>
+<div class="wahlreihe">${wahl.join("")}</div>
+<p class="mut klein">Die 3D-Stadt war bis Dezember 2026 mein Portfolio. ${zurStelle(4)}</p>
+<div class="nur-pc"><h3 class="m">Mauszeiger</h3>${zeigerHtml()}</div>
+<p class="nur-handy"><button type="button" class="zweit" data-tu="abmelden">Abmelden</button></p>`;
+}
 
 /** HTML für das Innere eines Fensters. Das Fenster „Bild“ füllt `bildHtml`. */
 export function inhaltHtml(id: AppId): string {
@@ -182,6 +197,5 @@ export function inhaltHtml(id: AppId): string {
   if (id === "kontakt") return kontakt();
   if (id === "papierkorb") return papierkorb();
   if (id === "terminal") return TERMINAL;
-  // „Über diesen Desktop“ folgt mit Aufgabe 8 (docs/plaene/2026-12-27-desktop.md)
-  return rolle(FOLGT);
+  return rolle(ueber());
 }

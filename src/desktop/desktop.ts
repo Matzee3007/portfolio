@@ -3,6 +3,14 @@ import { PROFIL } from "../profil";
 import { projekte } from "../projekte";
 import { merker } from "./anmeldung";
 import {
+  type Art,
+  blendeEin,
+  fliege,
+  haltAn,
+  laufeEin,
+  ruhig,
+} from "./bewegung";
+import {
   app,
   type AppId,
   DESKTOP,
@@ -38,6 +46,9 @@ import {
   vorschauHtml,
 } from "./inhalte";
 import { konsoleStarten } from "./konsole";
+import { zeigerSetzen, zeigeWarten } from "./mauszeiger";
+import { menuesStarten } from "./menueleiste";
+import type { Eintrag, Hintergrund, Lagebild } from "./menues";
 import { KNOPF, symbol, symbolVorrat } from "./symbole";
 import { gleicheAb, legeAuf } from "./verlauf";
 
@@ -108,11 +119,14 @@ function neuesFenster(id: AppId): HTMLElement {
   return el;
 }
 
-/** Meldet Mausbewegungen, bis die Taste losgelassen wird. Unter 5 px gilt es noch als Klick, erst dann beginnt es. */
+/** Meldet Mausbewegungen, bis die Taste losgelassen wird. Unter 5 px gilt es noch als Klick, erst dann beginnt es.
+    Solange gezogen wird, trägt die Seite `klasse`: Sie hält den Mauszeiger fest. */
 function ziehe(
   start: PointerEvent,
+  klasse: string,
   beginne: () => void,
   bewege: (dx: number, dy: number) => void,
+  beende?: () => void,
 ): void {
   const ende = new AbortController();
   const { signal } = ende;
@@ -125,6 +139,7 @@ function ziehe(
       if (!laeuft) {
         if (Math.hypot(dx, dy) < 5) return;
         laeuft = true;
+        document.body.classList.add(klasse);
         beginne();
       }
       bewege(dx, dy);
@@ -132,12 +147,29 @@ function ziehe(
     { signal },
   );
   for (const art of ["pointerup", "pointercancel"])
-    addEventListener(art, () => ende.abort(), { signal });
+    addEventListener(
+      art,
+      () => {
+        ende.abort();
+        document.body.classList.remove(klasse);
+        if (laeuft) beende?.();
+      },
+      { signal },
+    );
 }
 
+/** Der Teil eines Auslösers, aus dem ein Fenster kommt: sein Bild, sonst er selbst. */
+const bildVon = (el: HTMLElement | null | undefined) =>
+  el?.isConnected
+    ? (
+        el.querySelector(".vorschaubild, .bildchen") ?? el
+      ).getBoundingClientRect()
+    : null;
+
 /** Fenster, Symbole und Leisten. Jede Handlung ändert den Zustand über fenster.ts, `zeichne` zeigt ihn an. Am Handy ist
-    es derselbe Zustand, nur füllt jedes Fenster den Bildschirm (desktop.css) und der Verlauf des Browsers führt. */
-function fensterStarten(wurzel: HTMLElement): void {
+    es derselbe Zustand, nur füllt jedes Fenster den Bildschirm (desktop.css) und der Verlauf des Browsers führt.
+    Liefert eine Funktion, die alles auf Anfang setzt. */
+function fensterStarten(wurzel: HTMLElement, abmelden: () => void): () => void {
   const flaeche = finde<HTMLElement>(wurzel, ".flaeche");
   const symbole = finde<HTMLElement>(wurzel, "#symbole");
   const leiste = finde<HTMLElement>(wurzel, ".dock");
@@ -153,6 +185,9 @@ function fensterStarten(wurzel: HTMLElement): void {
   let ansicht: Ansicht | null = null;
   let zuletztGeoeffnet = -Infinity;
   let gezogen = false;
+  let hintergrund: Hintergrund = "berg";
+  /** Beim Laden, Abmelden und beim Wechsel zwischen PC und Handy stehen die Fenster sofort an ihrem Platz. */
+  let bewegt = false;
 
   const pc = () => wurzel.classList.contains("pc");
   /** Am Handy zählt die Lage nicht. Dort gilt ein üblicher Bildschirm, falls das Fenster später am PC zu sehen ist. */
@@ -167,6 +202,10 @@ function fensterStarten(wurzel: HTMLElement): void {
   const eintrag = (stapel: AppId[]) => ({ stapel, ansicht });
   const leistenplatz = (id: AppId) =>
     leiste.querySelector<HTMLElement>(`[data-dock="${id}"]`);
+
+  const bewege = async (el: HTMLElement, art: Art, von: DOMRect | null) => {
+    if (bewegt) await fliege(el, art, von);
+  };
 
   function zeichneLeiste(): void {
     const mitte = finde(leiste, ".offen");
@@ -188,17 +227,26 @@ function fensterStarten(wurzel: HTMLElement): void {
       b.setAttribute("aria-label", titel(id) + stand);
       finde(b, ".schildchen").textContent = titel(id);
     }
+    const { aktiv } = zustand;
+    finde(wurzel, ".appname").textContent = aktiv
+      ? (app(aktiv).kurz ?? titel(aktiv))
+      : "Desktop";
   }
 
   /** Gleicht das DOM mit dem Zustand ab. Vorhandene Fenster bleiben erhalten, samt Inhalt und Rollposition. */
   function zeichne(): void {
     for (const [id, el] of elemente)
       if (!fensterVon(id)) {
-        el.remove();
         elemente.delete(id);
+        // Der Zustand gilt sofort, zu sehen ist das Fenster noch, bis es weggesunken ist
+        el.inert = true;
+        el.classList.remove("vorn");
+        if (!pc()) el.style.zIndex = "900";
+        void bewege(el, "zu", null).then(() => el.remove());
       }
     zustand.fenster.forEach((f, i) => {
       let el = elemente.get(f.id);
+      const neu = !el;
       if (!el) {
         el = neuesFenster(f.id);
         elemente.set(f.id, el);
@@ -210,9 +258,9 @@ function fensterStarten(wurzel: HTMLElement): void {
           );
         }
         flaeche.append(el);
+        if (f.id === "ueber") zeigeWahl();
       }
-      el.hidden = f.minimiert;
-      el.inert = !pc() && zustand.aktiv !== f.id;
+      el.inert = f.minimiert || (!pc() && zustand.aktiv !== f.id);
       el.classList.toggle("vorn", zustand.aktiv === f.id);
       Object.assign(el.style, {
         left: `${f.lage.x}px`,
@@ -221,6 +269,21 @@ function fensterStarten(wurzel: HTMLElement): void {
         height: `${f.lage.h}px`,
         zIndex: String(10 + i),
       });
+      if (neu) void bewege(el, "auf", bildVon(ausloeser.get(f.id)));
+      if (el.classList.contains("abgelegt") !== f.minimiert) {
+        const fenster = el;
+        const platz = bildVon(leistenplatz(f.id));
+        fenster.classList.toggle("abgelegt", f.minimiert);
+        if (f.minimiert)
+          void bewege(fenster, "ab", platz).then(() => {
+            // Inzwischen kann es schon wieder zurückgeholt sein
+            fenster.hidden = fenster.classList.contains("abgelegt");
+          });
+        else {
+          fenster.hidden = false;
+          void bewege(fenster, "hoch", platz);
+        }
+      }
       const gross = f.vorher !== null;
       if (el.classList.toggle("gross", gross) !== (el.dataset.gross === "ja")) {
         el.dataset.gross = gross ? "ja" : "nein";
@@ -245,7 +308,9 @@ function fensterStarten(wurzel: HTMLElement): void {
   function fokussiere(...ersatz: (HTMLElement | null | undefined)[]): void {
     const vorn = zustand.aktiv && elemente.get(zustand.aktiv);
     const aktiv = vorn && (vorn.querySelector("input") ?? vorn);
-    const ziel = [aktiv, ...ersatz].find((el) => el && el.isConnected);
+    const ziel = [aktiv, ...ersatz].find(
+      (el) => el?.isConnected && !el.closest("[inert]"),
+    );
     (ziel || flaeche).focus({ preventScroll: true });
   }
 
@@ -257,7 +322,10 @@ function fensterStarten(wurzel: HTMLElement): void {
     station?: number,
   ): void {
     zuletztGeoeffnet = performance.now();
-    if (!fensterVon(id)) ausloeser.set(id, von);
+    if (!fensterVon(id)) {
+      ausloeser.set(id, von);
+      if (pc()) zeigeWarten(wurzel);
+    }
     if (!pc()) history.pushState(eintrag(legeAuf(offen(), id)), "");
     setze(oeffne(zustand, id, mass()));
     const el = elemente.get(id)!;
@@ -356,10 +424,88 @@ function fensterStarten(wurzel: HTMLElement): void {
     });
   }
 
+  function zeigeWahl(): void {
+    for (const b of wurzel.querySelectorAll<HTMLElement>("[data-hintergrund]"))
+      b.setAttribute(
+        "aria-pressed",
+        String(b.dataset.hintergrund === hintergrund),
+      );
+  }
+
+  /** Gilt bis zum Neuladen. Die Stadt behält die hellen oder dunklen Fenster, die gerade zu sehen sind. */
+  function waehleHintergrund(neu: Hintergrund): void {
+    hintergrund = neu;
+    wurzel.dataset.wand = neu;
+    if (neu !== "stadt") {
+      wurzel.classList.toggle("hell", neu === "hell");
+      wurzel.classList.toggle("dunkel", neu !== "hell");
+    }
+    zeigeWahl();
+  }
+
+  /** Wählt Symbole auf dem Desktop aus. Mit `dazu` bleibt die übrige Auswahl bestehen. */
+  function markiere(s: HTMLElement | null, dazu = false): void {
+    if (!dazu)
+      for (const x of symbole.querySelectorAll(".an")) x.classList.remove("an");
+    s?.classList.toggle("an");
+  }
+
+  /** Die ausgewählten Symbole im vorderen Fenster, ohne Fenster die auf dem Desktop. */
+  const auswahl = () => {
+    const raum = zustand.aktiv ? elemente.get(zustand.aktiv)! : symbole;
+    return [...raum.querySelectorAll<HTMLElement>(".symbol.an")];
+  };
+
+  const ablegbar = () =>
+    zustand.fenster.filter((f) => !f.minimiert && f.id !== "willkommen");
+
+  function lagebild(): Lagebild {
+    const vorn = zustand.aktiv;
+    const reiter = vorn
+      ? elemente
+          .get(vorn)!
+          .querySelector<HTMLElement>("[role=tab][aria-selected=true]")
+      : null;
+    return {
+      vorn,
+      titel: vorn ? titel(vorn) : "",
+      reiter: reiter?.dataset.reiter === "lernweg" ? "lernweg" : "ueberblick",
+      maximiert: !!vorn && fensterVon(vorn)!.vorher !== null,
+      sichtbar: ablegbar().length,
+      auswahl: auswahl().length,
+      hintergrund,
+    };
+  }
+
+  /** Führt einen Eintrag eines Menüs aus. */
+  function tue(e: Eintrag, knopf: HTMLElement | null): void {
+    const vorn = zustand.aktiv;
+    if (e.auf) return auf(e.auf, knopf ?? flaeche);
+    if (e.tu === "abmelden") return abmelden();
+    if (e.tu === "oeffnen") {
+      for (const s of auswahl())
+        if (s.dataset.muell)
+          zeigeBild(ansichtVonEntwurf(Number(s.dataset.muell)), s);
+        else auf(s.dataset.id as AppId, s);
+      return markiere(null);
+    }
+    if (vorn && e.tu === "zu") return zu(vorn);
+    if (vorn && e.tu === "mini") return ablegen(vorn);
+    if (vorn && e.reiter) return wechsleReiter(elemente.get(vorn)!, e.reiter);
+    if (vorn && e.tu === "maxi") maximieren(vorn);
+    else if (e.tu === "alleweg")
+      setze(ablegbar().reduce((z, f) => minimiere(z, f.id), zustand));
+    else if (e.tu === "ordnen") ordne();
+    else if (e.hintergrund) waehleHintergrund(e.hintergrund);
+    // Das Menü ist weg, der Fokus geht dorthin zurück, wo gearbeitet wird
+    fokussiere(knopf);
+  }
+
   function verschiebeFenster(e: PointerEvent, id: AppId): void {
     let start: Lage;
     ziehe(
       e,
+      "zieht",
       () => {
         const anteil = e.clientX / flaeche.clientWidth;
         const warGross = fensterVon(id)!.vorher !== null;
@@ -374,17 +520,63 @@ function fensterStarten(wurzel: HTMLElement): void {
     );
   }
 
-  function verschiebeSymbol(e: PointerEvent, s: HTMLElement): void {
-    const x = s.offsetLeft;
-    const y = s.offsetTop;
+  /** Verschiebt ein Symbol, mit ihm alle anderen ausgewählten. */
+  function verschiebeSymbole(e: PointerEvent, s: HTMLElement): void {
     const { w, h } = mass();
+    let start: { el: HTMLElement; x: number; y: number }[] = [];
     ziehe(
       e,
-      () => (gezogen = true),
-      (dx, dy) => {
-        s.style.left = `${Math.max(0, Math.min(w - s.offsetWidth, x + dx))}px`;
-        s.style.top = `${Math.max(0, Math.min(h - s.offsetHeight, y + dy))}px`;
+      "zieht",
+      () => {
+        gezogen = true;
+        if (!s.classList.contains("an")) markiere(s, mitTaste(e));
+        start = [...symbole.querySelectorAll<HTMLElement>(".an")].map((el) => ({
+          el,
+          x: el.offsetLeft,
+          y: el.offsetTop,
+        }));
       },
+      (dx, dy) => {
+        for (const { el, x, y } of start) {
+          el.style.left = `${Math.max(0, Math.min(w - el.offsetWidth, x + dx))}px`;
+          el.style.top = `${Math.max(0, Math.min(h - el.offsetHeight, y + dy))}px`;
+        }
+      },
+    );
+  }
+
+  /** Zieht auf dem leeren Desktop einen Rahmen auf und wählt aus, was er berührt. */
+  function rahme(e: PointerEvent): void {
+    const rahmen = document.createElement("div");
+    rahmen.id = "lasso";
+    const oben = flaeche.getBoundingClientRect().top;
+    ziehe(
+      e,
+      "rahmt",
+      () => flaeche.append(rahmen),
+      (dx, dy) => {
+        const l = Math.min(e.clientX, e.clientX + dx);
+        const t = Math.min(e.clientY, e.clientY + dy);
+        const r = l + Math.abs(dx);
+        const b = t + Math.abs(dy);
+        Object.assign(rahmen.style, {
+          left: `${l}px`,
+          top: `${t - oben}px`,
+          width: `${r - l}px`,
+          height: `${b - t}px`,
+        });
+        for (const s of symbole.querySelectorAll(".symbol")) {
+          const q = s.getBoundingClientRect();
+          // Rundherum ist etwas Luft um das Bild, sie zählt nicht
+          const beruehrt =
+            q.left + 20 < r &&
+            q.right - 20 > l &&
+            q.top < b &&
+            q.bottom - 10 > t;
+          s.classList.toggle("an", beruehrt);
+        }
+      },
+      () => rahmen.remove(),
     );
   }
 
@@ -403,15 +595,39 @@ function fensterStarten(wurzel: HTMLElement): void {
       const start = fensterVon(id)!.lage;
       ziehe(
         e,
+        `g-${kante}`,
         () => {},
         (dx, dy) => setze(aendereGroesse(zustand, id, kante, start, dx, dy)),
       );
     } else if (id) {
       if (ziel.closest(".titel") && !ziel.closest("button"))
         verschiebeFenster(e, id);
-    } else if (s) verschiebeSymbol(e, s);
-    else setze(nachVorn(zustand, null));
+    } else if (s) verschiebeSymbole(e, s);
+    else {
+      markiere(null);
+      setze(nachVorn(zustand, null));
+      rahme(e);
+    }
   });
+
+  wurzel.addEventListener("contextmenu", (e) => {
+    const ziel = e.target as HTMLElement;
+    // In Fenstern bleibt das Menü des Browsers, dort will man Text kopieren oder Links öffnen
+    if (!pc() || ziel.closest(".fenster, .sperre")) return;
+    e.preventDefault();
+    if (!ziel.closest(".flaeche")) return;
+    const s = ziel.closest<HTMLElement>(".symbol");
+    if (!s?.classList.contains("an")) markiere(s);
+    setze(nachVorn(zustand, null));
+    // Mit der Kontextmenü-Taste kommt keine Mausposition, dann öffnet es am Symbol
+    const { left, top } = ziel.getBoundingClientRect();
+    const [x, y] =
+      e.clientX || e.clientY ? [e.clientX, e.clientY] : [left, top];
+    menues.kontext(s ? "symbol" : "desktop", x, y);
+  });
+
+  /** Mit gedrückter Umschalt-, Befehls- oder Strg-Taste kommt ein Symbol zur Auswahl dazu. */
+  const mitTaste = (e: MouseEvent) => e.shiftKey || e.metaKey || e.ctrlKey;
 
   /** Der zweite Klick eines Doppelklicks träfe sonst etwas im gerade geöffneten Fenster oder legte es gleich ab. */
   const ausDoppelklick = (e: MouseEvent) =>
@@ -427,9 +643,9 @@ function fensterStarten(wurzel: HTMLElement): void {
     const eigenes = el?.dataset.id as AppId | undefined;
     const { id, dock, auf: ziel, tu, zoom, filter, reiter, sprung } = b.dataset;
     const { station, muell, gross, bild } = b.dataset;
+    const wand = b.dataset.hintergrund;
     if (!(b instanceof HTMLElement)) {
-      const ruhig = matchMedia("(prefers-reduced-motion: reduce)").matches;
-      if (el) springe(el, Number(sprung), ruhig ? "instant" : "smooth");
+      if (el) springe(el, Number(sprung), ruhig() ? "instant" : "smooth");
     } else if (muell) {
       if (pc()) waehle(b);
       else zeigeBild(ansichtVonEntwurf(Number(muell)), b);
@@ -437,8 +653,15 @@ function fensterStarten(wurzel: HTMLElement): void {
     else if (bild) zeigeBild(ansichtVonBild(bild), b);
     else if (b.matches(".symbol")) {
       // Nach dem Ziehen kommt beim Loslassen auch ein Klick. Enter (detail 0) öffnet immer
-      if (!(gezogen && e.detail)) auf(id as AppId, b);
-    } else if (dock) {
+      if (gezogen && e.detail) return;
+      if (pc() && e.detail && mitTaste(e)) markiere(b, true);
+      else {
+        markiere(null);
+        auf(id as AppId, b);
+      }
+    } else if (wand) waehleHintergrund(wand as Hintergrund);
+    else if (tu === "abmelden") abmelden();
+    else if (dock) {
       if (zustand.aktiv === dock) ablegen(dock);
       else auf(dock as AppId, b);
     } else if (ziel) {
@@ -523,6 +746,8 @@ function fensterStarten(wurzel: HTMLElement): void {
 
   /** Wechselt zwischen PC und Handy, z. B. beim Drehen eines Tablets. Das vorderste Fenster bleibt offen. */
   function wechsleAnsicht(): void {
+    bewegt = false;
+    menues.schliesse();
     wurzel.classList.toggle("handy", schmal());
     wurzel.classList.toggle("pc", !schmal());
     if (!pc()) {
@@ -538,6 +763,7 @@ function fensterStarten(wurzel: HTMLElement): void {
     }
     richteEin();
     begruesse();
+    bewegt = true;
   }
 
   const pruefeAnsicht = () => {
@@ -554,6 +780,8 @@ function fensterStarten(wurzel: HTMLElement): void {
     if (!pc()) folgeVerlauf();
   });
 
+  zeigerSetzen(wurzel);
+  const menues = menuesStarten(wurzel, lagebild, tue);
   const feste = LEISTE.filter((id) => id !== "papierkorb");
   leiste.innerHTML = `${feste.map(leistenKnopf).join("")}<div class="offen"></div><hr>${leistenKnopf("papierkorb")}`;
   handyleiste.innerHTML = HANDY_LEISTE.map(symbolHtml).join("");
@@ -562,6 +790,18 @@ function fensterStarten(wurzel: HTMLElement): void {
   begruesse();
   // Nach dem Neuladen liegt am Handy wieder dieselbe App oben
   if (!pc()) folgeVerlauf();
+  bewegt = true;
+
+  return () => {
+    bewegt = false;
+    // Sonst öffnete Neuladen am Handy die letzte App wieder
+    if (!pc()) history.replaceState(null, "");
+    ansicht = null;
+    zustand = LEER;
+    richteEin();
+    begruesse();
+    bewegt = true;
+  };
 }
 
 const RICHTUNG: Record<string, [number, number]> = {
@@ -607,27 +847,54 @@ export function desktopStarten(wurzel: HTMLElement): void {
   ];
   const gesperrt = () => wurzel.classList.contains("gesperrt");
 
+  /** Gibt den Desktop frei. Der Anmeldebildschirm ist damit gesperrt, aber noch zu sehen. */
   const freigeben = () => {
-    wurzel.classList.remove("gesperrt");
-    sperre.hidden = true;
+    wurzel.classList.remove("gesperrt", "meldet-an");
     for (const b of bereiche) b.inert = false;
+    sperre.inert = true;
   };
-  const anmelden = () => {
-    if (!gesperrt()) return;
-    anmeldung.setze(true);
-    freigeben();
+  const fokussiere = () => {
     const vorn = flaeche.querySelector<HTMLElement>(".fenster.vorn");
     (vorn ?? flaeche).focus({ preventScroll: true });
+  };
+  const anmelden = async () => {
+    if (!gesperrt() || wurzel.classList.contains("meldet-an")) return;
+    anmeldung.setze(true);
+    if (!ruhig()) {
+      wurzel.classList.add("meldet-an");
+      await new Promise((weiter) => setTimeout(weiter, 500));
+    }
+    freigeben();
+    fokussiere();
+    if (!ruhig()) await laufeEin(wurzel, sperre);
+    // Wer sich sofort wieder abmeldet, hat den Anmeldebildschirm schon zurück
+    if (gesperrt()) return;
+    sperre.hidden = true;
+    haltAn(sperre);
+  };
+  const abmelden = () => {
+    anmeldung.setze(false);
+    haltAn(sperre);
+    wurzel.classList.add("gesperrt");
+    for (const b of bereiche) b.inert = true;
+    sperre.hidden = false;
+    sperre.inert = false;
+    aufAnfang();
+    blendeEin(sperre);
+    finde<HTMLElement>(sperre, ".rein").focus();
   };
 
   wurzel.insertAdjacentHTML("afterbegin", symbolVorrat());
   uhrStarten(wurzel);
-  fensterStarten(wurzel);
-  if (!gesperrt()) freigeben();
-  sperre.addEventListener("click", anmelden);
+  const aufAnfang = fensterStarten(wurzel, abmelden);
+  if (!gesperrt()) {
+    freigeben();
+    sperre.hidden = true;
+  }
+  sperre.addEventListener("click", () => void anmelden());
   document.addEventListener("keydown", (e) => {
     if (!gesperrt() || e.repeat || (e.key !== "Enter" && e.key !== " ")) return;
     e.preventDefault();
-    anmelden();
+    void anmelden();
   });
 }
