@@ -242,3 +242,111 @@ test("Schaltflächen sind mindestens 44 px hoch", async ({ page }) => {
     await expect(page.locator(".fenster")).toHaveCount(0);
   }
 });
+
+test.describe("Mat-Bot", () => {
+  const chat = (page: Page) => app(page, "Chat mit Mat-Bot");
+  const robo = (page: Page) => page.locator(".robo");
+
+  test("Zurück schließt nur den Chat", async ({ page }) => {
+    const adresse = page.url();
+    await symbol(page, "Quiz-Poker").tap();
+    await robo(page).tap();
+    await expect(chat(page)).toBeVisible();
+    await page.goBack();
+    await expect(chat(page)).toBeHidden();
+    await expect(app(page, "Quiz-Poker")).toBeVisible();
+    await page.goBack();
+    await aufStartseite(page, adresse);
+  });
+
+  test("eine Quelle öffnet die App, Zurück führt in den Chat", async ({
+    page,
+  }) => {
+    await page.route("**/api/matbot", (route) =>
+      route.fulfill({
+        json: {
+          text: "Fertig.",
+          quellen: [{ art: "app", titel: "Quiz-Poker", app: "quiz-poker" }],
+        },
+      }),
+    );
+    await robo(page).tap();
+    await chat(page).getByRole("textbox").fill("Was?");
+    await chat(page).getByRole("button", { name: "Senden" }).tap();
+    await chat(page).getByRole("button", { name: "Quiz-Poker" }).tap();
+    await expect(app(page, "Quiz-Poker")).toBeVisible();
+    await expect(chat(page)).toBeHidden();
+    await page.goBack();
+    await expect(chat(page)).toContainText("Fertig.");
+    await expect(page.locator(".fenster")).toHaveCount(0);
+  });
+
+  test("füllt den Bildschirm, alles ist groß genug zum Tippen", async ({
+    page,
+  }) => {
+    await robo(page).tap();
+    const { width, height } = page.viewportSize()!;
+    expect(await chat(page).boundingBox()).toEqual({
+      x: 0,
+      y: 0,
+      width,
+      height,
+    });
+    for (const b of await chat(page).getByRole("button").all())
+      expect((await b.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+    await expect(page.locator(".flaeche")).toHaveJSProperty("inert", true);
+  });
+
+  test("am Seitenende liegt kein Symbol unter dem Roboter, im Programm ist er weg", async ({
+    page,
+  }) => {
+    await page
+      .locator(".flaeche")
+      .evaluate((el) => el.scrollTo(0, el.scrollHeight));
+    const r = (await robo(page).boundingBox())!;
+    for (const s of await page.locator(".symbol:visible").all()) {
+      const q = (await s.boundingBox())!;
+      const frei =
+        q.x + q.width <= r.x ||
+        q.x >= r.x + r.width ||
+        q.y + q.height <= r.y ||
+        q.y >= r.y + r.height;
+      expect(frei, await s.innerText()).toBe(true);
+    }
+    await page.route("https://quiz-poker.**", (route) =>
+      route.fulfill({ contentType: "text/html", body: "Spiel" }),
+    );
+    await symbol(page, "Quiz-Poker").tap();
+    await app(page, "Quiz-Poker")
+      .getByRole("button", { name: "Starten" })
+      .tap();
+    await expect(page.locator("iframe")).toBeVisible();
+    await expect(robo(page)).toBeHidden();
+  });
+
+  test("in Apps liegt am Ende nichts unter dem Roboter", async ({ page }) => {
+    for (const id of [
+      "quiz-poker",
+      "projekte",
+      "lernweg",
+      "ich",
+      "kontakt",
+      "papierkorb",
+      "ueber",
+    ]) {
+      await page.locator(`[data-id="${id}"]:visible`).first().tap();
+      const fenster = page.locator(`.fenster[data-id="${id}"]`);
+      const unten = await fenster.evaluate((el) => {
+        for (const x of el.querySelectorAll("*")) x.scrollTop = x.scrollHeight;
+        const ziele = [...el.querySelectorAll("a, button, p, li")]
+          .map((x) => x.getBoundingClientRect())
+          .filter((q) => q.width && q.right > innerWidth - 74);
+        return Math.max(0, ...ziele.map((q) => q.bottom));
+      });
+      const oben = (await robo(page).boundingBox())!.y;
+      expect(unten, id).toBeLessThanOrEqual(oben);
+      await page.goBack();
+      await expect(fenster).toHaveCount(0);
+    }
+  });
+});

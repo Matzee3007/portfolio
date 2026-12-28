@@ -61,13 +61,14 @@ Begründung und Alternativen: [[projects/portfolio/docs/adr/0001-stack|ADR 0001]
 | Tests | Vitest (Logik), Playwright (Bedienung im echten Browser) |
 | Prüfen und Formatieren | ESLint, Prettier |
 | Hosting | Cloudflare Workers mit Static Assets (`wrangler deploy`) |
+| Mat-Bot | Workers AI, Vectorize, Durable Object ([[projects/portfolio/docs/adr/0014-mat-bot-mit-offenem-modell\|ADR 0014]]) |
 | Domain | Cloudflare Registrar (Phase 3) |
 
 ## Architekturentscheidungen
 
 1. **Statische Seite:** nur Dateien, kein Server-Code und keine Datenbank. Ein Kontaktformular oder eine API wäre
-   eine neue Entscheidung. Gilt bis Phase 4: Mat-Bot (früher „Inselbewohner“) braucht Server-Code (bewusst so gewählt am
-   2026-12-01).
+   eine neue Entscheidung. Einzige Ausnahme seit Phase 4: Mat-Bot (früher „Inselbewohner“) braucht Server-Code (bewusst so
+   gewählt am 2026-12-01).
 2. **Bedienbar vor verspielt:** Der Desktop erklärt sich selbst, es gibt keine zweite Ansicht für Besucher. Alles ist mit
    Maus, Touch, Tastatur und Screenreader bedienbar. Die Projekttexte stehen zusätzlich unsichtbar im HTML, für
    Suchmaschinen und Browser ohne JavaScript.
@@ -76,7 +77,7 @@ Begründung und Alternativen: [[projects/portfolio/docs/adr/0001-stack|ADR 0001]
    des Entwicklers: Vereinswappen bei Fun Facts und in Projektbildern ([[projects/portfolio/docs/adr/0012-desktop-statt-stadt|ADR 0012]]).
 4. **Schnell laden:** Grafiken klein halten, die erste Szene steht schnell.
 5. **Kein Datenversand an Dritte:** kein Tracking, die Telemetrie der Phaser-Vorlage (`log.js`) wird nicht
-   übernommen. Eigene Apps laden im Fenster erst nach einem Klick. Ab Phase 4 gehen Fragen an Mat-Bot an einen KI-Anbieter, mit Hinweis für Besucher.
+   übernommen. Eigene Apps laden im Fenster erst nach einem Klick. Fragen an Mat-Bot gehen an ein Modell bei Cloudflare, mit Hinweis für Besucher.
 
 ## Roadmap
 
@@ -102,6 +103,8 @@ abgeschlossen (Regel „Phasenwechsel“ in der globalen `CLAUDE.md`).
   Lernziele: RAG-Pipeline, Embeddings, Chunking, Suche, Kosten. Fertig, wenn der Inselbewohner online Fragen zu den
   öffentlichen Projekten beantwortet, jede Antwort einen Link zur Quelle hat, er als KI gekennzeichnet ist, ein
   Tageslimit gilt und Besucher vor der ersten Frage den Hinweis zum Datenversand sehen.
+  Beginnt am 2026-12-27 vor dem Kauf der Domain, Phase 3 bleibt dafür offen
+  ([[projects/portfolio/docs/adr/0014-mat-bot-mit-offenem-modell|ADR 0014]]).
 - [ ] **Phase 5 – Feinschliff:** Ladezeit, Geräusche, Barrierefreiheit, Umschalter für die ganze Seite auf Englisch.
   Fertig, wenn die Seite schnell lädt, mit Tastatur und Screenreader bedienbar ist und auf Englisch umschaltet.
 
@@ -263,5 +266,6 @@ Varianten, hier steht nur, was zu sehen ist. Seit 2026-12-27 gilt für Aussehen 
   die Stadt online läuft.
 - ~~Parkplatz: Soll man auch am Handy mit der Spielfigur laufen (durch Antippen eines Ziels)? Wieder aufgreifen,
   wenn Phase 4 abgeschlossen ist.~~ Entfällt mit ADR 0007.
-- Parkplatz: Technik des Inselbewohners (KI-Anbieter, Embedding-Modell, Schutz gegen Prompt Injection, Tageslimit,
-  Kosten). Wieder aufgreifen, wenn Phase 4 beginnt.
+- ~~Parkplatz: Technik des Inselbewohners (KI-Anbieter, Embedding-Modell, Schutz gegen Prompt Injection, Tageslimit,
+  Kosten). Wieder aufgreifen, wenn Phase 4 beginnt.~~ Entschieden am 2026-12-27:
+  [[projects/portfolio/docs/adr/0014-mat-bot-mit-offenem-modell|ADR 0014]].

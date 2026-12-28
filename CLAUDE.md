@@ -25,7 +25,8 @@ einbetten, dazu Hosting bei Cloudflare und eine eigene Domain.
 - **Bauen und lokal starten:** Vite 8
 - **Tests:** Vitest für die Logik, Playwright für die Bedienung in Chromium und WebKit (Safari)
 - **Prüfen und Formatieren:** ESLint, Prettier
-- **Hosting:** Cloudflare Workers mit Static Assets (`wrangler deploy`, kein Worker-Code)
+- **Hosting:** Cloudflare Workers mit Static Assets (`wrangler deploy`), Worker-Code nur für Mat-Bot
+- **Mat-Bot:** Workers AI, Vectorize und ein Durable Object als Zähler (ADR 0014)
 
 Begründung in `docs/adr/0001-stack.md` und `docs/adr/0012-desktop-statt-stadt.md`.
 
@@ -55,13 +56,16 @@ src/desktop/fenster.ts, verlauf.ts, menues.ts, terminal.ts   reine Logik
 src/desktop/programme.ts, programm-fenster.ts   Projekte, die im Fenster laufen (iframe), bisher Quiz-Poker
 src/desktop/inhalte.ts   Inhalte der Fenster; lernwege.ts und entwuerfe.ts sind die Texte dazu
 src/desktop/desktop.css  Gestaltung nach dem Mock
+src/matbot/vertrag.ts    Typen, die Seite und Worker austauschen
+worker/                  Mat-Bot auf dem Server: antwort.ts und limit.ts reine Logik, index.ts verbindet Cloudflare
+werkzeuge/matbot/        Texte zerlegen, Suchindex bauen, Testfragen
 src/**/*.test.ts         Tests der Logik, neben der Datei
 browser/                 Prüfungen im echten Browser (Playwright)
 public/                  statische Dateien (Favicon, Schriften, Hintergründe, Bilder)
 docs/                    Projektvision, ADRs, Pläne, Journale, Mocks
 werkzeuge/symbole/       Blender-Skript für die Symbole in public/desktop/symbole/ (ADR 0013)
 werkzeuge/stadt, abspieler  frühere Stadt, von der Seite nicht mehr benutzt
-wrangler.jsonc           Cloudflare-Hosting: lädt dist/ hoch
+wrangler.jsonc           Cloudflare-Hosting: lädt dist/ und den Worker hoch
 checks.sh                alle Prüfungen
 ```
 
@@ -70,6 +74,10 @@ checks.sh                alle Prüfungen
 ```bash
 npm install            # Abhängigkeiten installieren
 npm run dev            # lokal starten (Adresse steht in der Ausgabe)
+npm run dev:bot        # Mat-Bot dazu starten (Modell und Suche bei Cloudflare, Zähler lokal)
+npm run dev:bot -- --var OLLAMA_MODELL:qwen3.5:9b   # Antworten vom lokalen Modell, die erste Frage lädt es nur
+npm run matbot:index   # Suchindex neu bauen, nach Änderungen an Projekttexten, READMEs oder ADRs
+npm run matbot:fragen  # Testfragen: Findet die Suche die richtigen Quellen?
 npm run lint           # ESLint
 npm test               # Vitest
 npm run test:browser   # Playwright, einmalig nötig: npx playwright install chromium webkit

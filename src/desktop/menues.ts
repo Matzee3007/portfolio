@@ -16,7 +16,15 @@ export type Eintrag = {
   text: string;
   // Was der Eintrag tut, immer genau eines davon
   auf?: AppId;
-  tu?: "mini" | "maxi" | "zu" | "alleweg" | "ordnen" | "oeffnen" | "abmelden";
+  tu?:
+    | "mini"
+    | "maxi"
+    | "zu"
+    | "alleweg"
+    | "ordnen"
+    | "oeffnen"
+    | "abmelden"
+    | "matbot";
   link?: string;
   reiter?: "ueberblick" | "lernweg";
   hintergrund?: Hintergrund;
@@ -134,6 +142,7 @@ const MENUES: Record<MenueName, (l: Lagebild) => Eintrag[]> = {
     ];
   },
   hilfe: () => [
+    { text: "Mat-Bot fragen", tu: "matbot" },
     { text: "Bedienung und Mauszeiger", auf: "ueber" },
     {
       text: "E-Mail schreiben",

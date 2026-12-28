@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "dev:bot": "npm run build && CLOUDFLARE_LOAD_DEV_VARS_FROM_DOT_ENV=false wrangler dev --port 8787",
     "build": "vite build",
     "preview": "npm run build && vite preview",
     "deploy": "npm run build && wrangler deploy",
@@ -15,7 +16,9 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "check": "npm run lint && npm run format:check && npm run typecheck && npm test && npm run build",
-    "test:browser": "playwright test"
+    "test:browser": "playwright test",
+    "matbot:index": "node werkzeuge/matbot/start.mjs index-bauen",
+    "matbot:fragen": "node werkzeuge/matbot/start.mjs fragen"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

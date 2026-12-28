@@ -25,6 +25,7 @@ alle benutzten Befehle, Fehler.
 | Vitest, ESLint und Prettier | 2026-12-01 | Tests, Code prüfen, Code formatieren |
 | [[projects/portfolio/docs/tools/Playwright\|Playwright]] | 2026-12-27 | bedient die fertige Seite im echten Browser |
 | [[Cloudflare Workers]] (wrangler) | 2026-12-01 | Hosting der fertigen Seite |
+| [[Workers AI und Vectorize]] | 2026-12-27 | Modell und Suche für Mat-Bot |
 
 ## Nicht mehr im Einsatz
 

@@ -11,8 +11,9 @@ Gehört zu [[Tools Übersicht]]. Entscheidung: [[projects/portfolio/docs/adr/000
 
 ## Was ist das
 
-Cloudflare Workers führt Code und Dateien auf den Servern von Cloudflare weltweit aus. Wir nutzen nur
-**Static Assets**: Cloudflare liefert die fertigen Dateien aus `dist/` aus, ohne eigenen Worker-Code.
+Cloudflare Workers führt Code und Dateien auf den Servern von Cloudflare weltweit aus. Wir nutzen
+**Static Assets**: Cloudflare liefert die fertigen Dateien aus `dist/` aus. Eigener Worker-Code läuft seit 2026-12-27 nur
+unter `/api/` für Mat-Bot ([[Workers AI und Vectorize]]).
 `wrangler` ist das Kommandozeilen-Werkzeug dazu.
 
 ## Wofür wir es nutzen

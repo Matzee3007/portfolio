@@ -13,6 +13,7 @@
       content="Ich baue KI-gestützte Software und führe Projekte strukturiert von der Idee bis zum Livegang."
     />
     <link rel="stylesheet" href="/src/desktop/desktop.css" />
+    <link rel="stylesheet" href="/src/desktop/matbot.css" />
     <link rel="stylesheet" href="/src/textliste.css" />
     <script>
       document.documentElement.classList.add("js");
@@ -90,6 +91,28 @@
     </main>
     <footer class="dock" aria-label="App-Leiste" inert></footer>
     <nav class="handyleiste" aria-label="Wichtigste Apps" inert></nav>
+    <!-- Mat-Bot, gefüllt von src/desktop/matbot.ts -->
+    <button type="button" class="hallo weg" data-tu="matbot" tabindex="-1">
+      Hi! Frag mich etwas über Matthias.
+    </button>
+    <section
+      class="chatpanel"
+      id="chat"
+      role="dialog"
+      aria-label="Chat mit Mat-Bot"
+      tabindex="-1"
+      inert
+      hidden
+    ></section>
+    <button
+      type="button"
+      class="robo"
+      data-tu="matbot"
+      aria-label="Mat-Bot fragen"
+      aria-expanded="false"
+      aria-controls="chat"
+      inert
+    ></button>
     <!-- Alle Projekttexte für Browser ohne JavaScript und Suchmaschinen, beim Bauen eingesetzt (src/liste-vorab.ts) -->
     <section id="texte"><main id="textliste"></main></section>
     <script type="module" src="/src/main.ts"></script>

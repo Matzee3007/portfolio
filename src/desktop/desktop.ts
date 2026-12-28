@@ -46,6 +46,7 @@ import {
   vorschauHtml,
 } from "./inhalte";
 import { konsoleStarten } from "./konsole";
+import { matbotStarten } from "./matbot";
 import { zeigerSetzen, zeigeWarten } from "./mauszeiger";
 import { menuesStarten } from "./menueleiste";
 import type { Eintrag, Hintergrund, Lagebild } from "./menues";
@@ -176,12 +177,13 @@ const bildVon = (el: HTMLElement | null | undefined) =>
 function fensterStarten(
   wurzel: HTMLElement,
   abmelden: () => void,
-): { aufAnfang(): void; zeichne(): void } {
+): { aufAnfang(): void; zeichne(): void; begruesse(): void } {
   const flaeche = finde<HTMLElement>(wurzel, ".flaeche");
   const symbole = finde<HTMLElement>(wurzel, "#symbole");
   const leiste = finde<HTMLElement>(wurzel, ".dock");
   const kopf = finde<HTMLElement>(wurzel, ".kopf-handy");
   const handyleiste = finde<HTMLElement>(wurzel, ".handyleiste");
+  const robo = finde<HTMLElement>(wurzel, ".robo");
   /** Jedes Mal frisch gefragt: Beim Ereignis `resize` steht in einer gespeicherten Abfrage in Safari noch der alte Wert. */
   const schmal = () => matchMedia(SCHMAL).matches;
   let zustand: Zustand = LEER;
@@ -199,6 +201,7 @@ function fensterStarten(
   let bewegt = false;
 
   const pc = () => wurzel.classList.contains("pc");
+  const chat = matbotStarten(wurzel, pc);
   /** Am Handy zählt die Lage nicht. Dort gilt ein üblicher Bildschirm, falls das Fenster später am PC zu sehen ist. */
   const mass = () =>
     pc()
@@ -312,6 +315,9 @@ function fensterStarten(
     // Am Handy verdeckt eine App alles dahinter, auch für Tastatur und Screenreader
     const verdeckt = gesperrt() || (!pc() && zustand.aktiv !== null);
     for (const el of [kopf, symbole, handyleiste]) el.inert = verdeckt;
+    const chatVorn = !pc() && chat.offen();
+    if (chatVorn) handyleiste.inert = true;
+    for (const el of [flaeche, robo]) el.inert = gesperrt() || chatVorn;
     zeichneLeiste();
   }
 
@@ -342,8 +348,11 @@ function fensterStarten(
       ausloeser.set(id, von);
       if (pc()) zeigeWarten(wurzel);
     }
-    if (!pc())
+    if (!pc()) {
+      // Die App liegt über dem Chat, Zurück führt wieder zu ihm
+      chat.zeige(false);
       history.pushState(eintrag(legeAuf(offen(), id), tiefe() + 1), "");
+    }
     setze(oeffne(zustand, id, mass()));
     const el = elemente.get(id)!;
     if (reiter) zeigeReiter(el, reiter);
@@ -383,6 +392,21 @@ function fensterStarten(
     fokussiere(ausloeser.get(id), leistenplatz(id));
   }
 
+  function chatAuf(): void {
+    // Am Handy ist auch der Chat ein Schritt im Verlauf, Zurück schließt ihn
+    if (!pc() && !chat.offen())
+      history.pushState({ ...eintrag(offen(), tiefe() + 1), chat: true }, "");
+    chat.zeige(true);
+    zeichne();
+    chat.fokussiere();
+  }
+
+  function chatZu(): void {
+    if (!pc()) return history.back();
+    chat.zeige(false);
+    chat.fokussiere();
+  }
+
   function ablegen(id: AppId): void {
     setze(minimiere(zustand, id));
     fokussiere(leistenplatz(id));
@@ -397,7 +421,10 @@ function fensterStarten(
     const { schliessen, oeffnen } = gleicheAb(offen(), ziel);
     let neu = schliessen.reduce(schliesse, zustand);
     if (oeffnen) neu = oeffne(neu, oeffnen, mass());
+    const warOffen = chat.offen();
+    chat.zeige(!!history.state?.chat);
     setze(nachVorn(neu, ziel.at(-1) ?? null));
+    if (chat.offen() || (warOffen && !oeffnen)) return chat.fokussiere();
     fokussiere(...schliessen.map((id) => ausloeser.get(id)));
   }
 
@@ -524,6 +551,7 @@ function fensterStarten(
     const vorn = zustand.aktiv;
     if (e.auf) return auf(e.auf, knopf ?? flaeche);
     if (e.tu === "abmelden") return abmelden();
+    if (e.tu === "matbot") return chatAuf();
     if (e.tu === "oeffnen") {
       for (const s of auswahl())
         if (s.dataset.muell)
@@ -655,8 +683,8 @@ function fensterStarten(
 
   wurzel.addEventListener("contextmenu", (e) => {
     const ziel = e.target as HTMLElement;
-    // In Fenstern bleibt das Menü des Browsers, dort will man Text kopieren oder Links öffnen
-    if (!pc() || ziel.closest(".fenster, .sperre")) return;
+    // In Fenstern und im Chat bleibt das Menü des Browsers, dort will man Text kopieren oder Links öffnen
+    if (!pc() || ziel.closest(".fenster, .sperre, .chatpanel")) return;
     e.preventDefault();
     if (!ziel.closest(".flaeche")) return;
     const s = ziel.closest<HTMLElement>(".symbol");
@@ -707,6 +735,8 @@ function fensterStarten(
       }
     } else if (wand) waehleHintergrund(wand as Hintergrund);
     else if (tu === "abmelden") abmelden();
+    else if (tu === "matbot-zu" || (tu === "matbot" && chat.offen())) chatZu();
+    else if (tu === "matbot") chatAuf();
     else if (dock) {
       if (zustand.aktiv === dock) ablegen(dock);
       else auf(dock as AppId, b);
@@ -749,7 +779,9 @@ function fensterStarten(
     if (gesperrt()) return;
     if (e.key === "Escape") {
       const oberstes = zustand.fenster.findLast((f) => !f.minimiert);
-      if (oberstes) zu(oberstes.id);
+      const imChat = !!(e.target as Element).closest(".chatpanel, .robo");
+      if (chat.offen() && (imChat || !oberstes || !pc())) chatZu();
+      else if (oberstes) zu(oberstes.id);
       return;
     }
     const ziel = e.target as HTMLElement;
@@ -795,6 +827,7 @@ function fensterStarten(
   function wechsleAnsicht(): void {
     bewegt = false;
     menues.schliesse();
+    chat.zeige(false);
     wurzel.classList.toggle("handy", schmal());
     wurzel.classList.toggle("pc", !schmal());
     if (!pc()) {
@@ -804,7 +837,7 @@ function fensterStarten(
         if (id !== bleibt) zustand = schliesse(zustand, id);
       zustand = nachVorn(zustand, bleibt);
       // Von einem früheren Wechsel kann schon ein Eintrag da sein, der nicht mehr stimmt
-      if (history.state?.stapel?.length)
+      if (history.state?.stapel)
         history.replaceState(eintrag(offen(), tiefe()), "");
       else if (bleibt) history.pushState(eintrag(offen(), tiefe() + 1), "");
     }
@@ -839,6 +872,7 @@ function fensterStarten(
 
   const aufAnfang = () => {
     bewegt = false;
+    chat.neu();
     // Sonst öffneten Neuladen und die Zurück-Geste am Handy die alten Apps wieder
     if (!pc() && tiefe()) history.go(-tiefe());
     ansicht = null;
@@ -846,7 +880,7 @@ function fensterStarten(
     richteEin();
     bewegt = true;
   };
-  return { aufAnfang, zeichne };
+  return { aufAnfang, zeichne, begruesse: chat.begruesse };
 }
 
 const RICHTUNG: Record<string, [number, number]> = {
@@ -916,6 +950,7 @@ export function desktopStarten(wurzel: HTMLElement): void {
     if (gesperrt()) return;
     sperre.hidden = true;
     haltAn(sperre);
+    begruesse();
   };
   const abmelden = () => {
     anmeldung.setze(false);
@@ -930,7 +965,7 @@ export function desktopStarten(wurzel: HTMLElement): void {
   };
 
   uhrStarten(wurzel);
-  const { aufAnfang, zeichne } = fensterStarten(wurzel, abmelden);
+  const { aufAnfang, zeichne, begruesse } = fensterStarten(wurzel, abmelden);
   if (!gesperrt()) {
     freigeben();
     sperre.hidden = true;
