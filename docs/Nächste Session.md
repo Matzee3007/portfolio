@@ -1,22 +1,23 @@
 ---
 titel: Nächste Session
 status: aktiv
-erstellt: 2026-12-27
+erstellt: 2026-12-28
 tags: [session, übergabe]
 ---
 
 # Nächste Session
 
-Stand vom 2026-12-27. Gehört zu [[projects/portfolio/docs/Projektvision|Projektvision]], letztes Journal: [[Lernjournal Phase 3 - Desktop statt Stadt]].
+Stand vom 2026-12-28. Gehört zu [[projects/portfolio/docs/Projektvision|Projektvision]], letztes Journal: [[Lernjournal Phase 4 - Mat-Bot]].
 
 ## Stand bei Sessionende
 
-- **Branch:** `main` (nach dem Merge von PR #40)
+- **Branch:** `main` (nach dem Merge von PR #43)
 - **Offene PRs:** keine
 - **Nicht committet:** Screenshots der Mocks in `docs/mocks/` (`2026-12-26-*` und `2026-12-27-*`). Sie bleiben absichtlich
   außerhalb des Repos und können gelöscht werden, wenn du sie nicht mehr brauchst.
-- **Live:** der Desktop mit Quiz-Poker im Fenster (PR #39) unter <https://portfolio.matzee3007.workers.dev>. Notfall:
-  `npx wrangler rollback e6bf2b63-851f-4d81-8702-0509c1f34e8a` holt den Desktop ohne Programme zurück.
+- **Live:** der Desktop mit Mat-Bot (PR #42) unter <https://portfolio.matzee3007.workers.dev>. Notfall:
+  `npx wrangler rollback 249ede09-204c-4e64-bc7b-5d694bf0c8ca` holt den ersten Stand von Mat-Bot zurück, ohne die Korrekturen
+  aus dem Review. Weiter zurück geht es vermutlich nicht, weil ältere Versionen den Zähler (Durable Object) nicht kennen.
 
 ## Vor dem Start
 
@@ -30,6 +31,9 @@ Stand vom 2026-12-27. Gehört zu [[projects/portfolio/docs/Projektvision|Projekt
 
 ## Wartet auf dich
 
+- [ ] Spielerzahl von Quiz-Poker nennen (blockiert: nichts, bis dahin weiß Mat-Bot darauf keine Antwort)
+  - Ort: einfach im Chat sagen
+  - Erwartet: Claude trägt sie in `src/projekte.ts` ein und baut den Suchindex neu
 - [ ] Live-Seite kurz auf dem iPhone in Safari prüfen, die letzten Korrekturen kamen nach deiner Abnahme (blockiert: nichts)
   - Ort: <https://portfolio.matzee3007.workers.dev>: „Info“ öffnen, abmelden, wieder anmelden, dann zurückwischen
   - Erwartet: Nach dem Anmelden erscheint der Startbildschirm, das Zurückwischen öffnet keine alte App
@@ -59,22 +63,26 @@ Stand vom 2026-12-27. Gehört zu [[projects/portfolio/docs/Projektvision|Projekt
 
 ## Womit es weitergeht
 
-**Phase 3 – Auftritt und Domain.** Der Desktop ist live, Quiz-Poker läuft darin im Fenster. Es fehlen die Demo des
-Tages-Dashboards, die Lernwege und die Domain.
+**Phase 4 ist abgeschlossen, Phase 3 – Auftritt und Domain ist noch offen.** Es fehlen die Lernwege, die Demo des
+Tages-Dashboards und die Domain.
 
-1. **Anstehende Entscheidungen:**
-   - Was zuerst: Demo des Tages-Dashboards, Lernwege ausarbeiten oder die Domain? Empfehlung: erst die Lernwege, denn sechs sind
-     sichtbar als Entwurf gekennzeichnet.
-   - „Ungefragt“ aus [[Lernjournal Phase 3 - Desktop statt Stadt]] bestätigen oder umdrehen. Vieles davon hat die Freigabe des
-     Mocks geklärt. Neu: Hintergrund gilt nur bis zum Neuladen, Stationen der Wegkarte einzeln per Tab erreichbar,
-     Browser-Prüfungen mit reduzierter Bewegung.
+1. **Zuerst fragen**, ob etwas anderes ansteht: neue Ideen, Skills, Tools oder Restpunkte.
+2. **Anstehende Entscheidungen:**
+   - Was zuerst: Lernwege, Demo des Tages-Dashboards oder Domain? Empfehlung: die Lernwege, denn sechs sind sichtbar als
+     Entwurf gekennzeichnet.
+   - „Ungefragt“ aus [[Lernjournal Phase 4 - Mat-Bot]]: Limit je IPv6-Netz, Platz für den Roboter am Ende jeder App, kein
+     Zurückholen beim Rollen im Chat.
+   - „Ungefragt“ aus [[Lernjournal Phase 3 - Desktop statt Stadt]] bestätigen oder umdrehen, vor allem: Hintergrund gilt nur bis
+     zum Neuladen, Stationen der Wegkarte einzeln per Tab erreichbar, Browser-Prüfungen mit reduzierter Bewegung.
    - „Ungefragt“ aus [[Lernjournal Phase 3 - Stadt in src]] und [[Lernjournal Phase 3 - Auftritt und Grafik]]: Prüfen, was mit
      dem Desktop noch gilt.
-2. **Lernwege:** sechs Entwürfe in `src/desktop/lernwege.ts` ausarbeiten (`entwurf: true`), aus Journalen und ADRs der Projekte.
-3. **Demo des Tages-Dashboards:** eigener Plan mit `/plan-schreiben`. Nachbildung mit erfundenen Beispieldaten, immer als Demo
+3. **Lernwege:** sechs Entwürfe in `src/desktop/lernwege.ts` ausarbeiten (`entwurf: true`), aus Journalen und ADRs der Projekte.
+   Danach `npm run matbot:index`, damit Mat-Bot sie kennt.
+4. **Demo des Tages-Dashboards:** eigener Plan mit `/plan-schreiben`. Nachbildung mit erfundenen Beispieldaten, immer als Demo
    gekennzeichnet (ADR 0012, Mock `docs/mocks/2026-12-27-desktop-programme.html`, Suchwort `dashboardDemo`). Sie baut auf
    `src/desktop/programme.ts` auf.
-4. **Domain:** Wunschname, dann Plan für Kauf und Verbindung. Vorher `docs/Tools für später.md` prüfen. Damit endet Phase 3.
+5. **Domain:** Wunschname, dann Plan für Kauf und Verbindung. Vorher `docs/Tools für später.md` prüfen. Damit endet Phase 3.
+6. **Klein, bei Gelegenheit:** Anschlussfragen an Mat-Bot („Und welches davon kann ich spielen?“) werden umständlich beantwortet.
 
 ## Passende Skills
 
