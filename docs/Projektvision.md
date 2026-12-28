@@ -97,13 +97,13 @@ abgeschlossen (Regel „Phasenwechsel“ in der globalen `CLAUDE.md`).
   Grafik → Umbau zum Desktop (ergänzt am 2026-12-27, ohne Mat-Bot) → eigene Domain kaufen und verbinden. Fertig, wenn die Seite unter der Domain erreichbar ist und
   professionell wirkt (siehe „Ergebnis“). Geändert am 2026-12-05: Die Seite soll für Bewerbungen professioneller
   wirken, und der Feinschliff rückt hinter den Inselbewohner (jetzt Phase 5).
-- [ ] **Phase 4 – Mat-Bot** (bis 2026-12-27 „Inselbewohner“; vor den Feinschliff gezogen am 2026-12-05, weil er zeigt, dass ich KI in Produkte
+- [x] **Phase 4 – Mat-Bot** (bis 2026-12-27 „Inselbewohner“; vor den Feinschliff gezogen am 2026-12-05, weil er zeigt, dass ich KI in Produkte
   einbaue, wichtig für Bewerbungen als AI Engineer): Der Inselbewohner beantwortet Besucherfragen zu den Projekten aus deren
   öffentlichen READMEs und ADRs, mit Link zur Quelle (RAG), siehe [[projects/portfolio/docs/adr/0003-inselbewohner-mit-rag|ADR 0003]].
   Lernziele: RAG-Pipeline, Embeddings, Chunking, Suche, Kosten. Fertig, wenn der Inselbewohner online Fragen zu den
   öffentlichen Projekten beantwortet, jede Antwort einen Link zur Quelle hat, er als KI gekennzeichnet ist, ein
   Tageslimit gilt und Besucher vor der ersten Frage den Hinweis zum Datenversand sehen.
-  Beginnt am 2026-12-27 vor dem Kauf der Domain, Phase 3 bleibt dafür offen
+  Abgeschlossen am 2026-12-28, vor dem Kauf der Domain, Phase 3 bleibt dafür offen
   ([[projects/portfolio/docs/adr/0014-mat-bot-mit-offenem-modell|ADR 0014]]).
 - [ ] **Phase 5 – Feinschliff:** Ladezeit, Geräusche, Barrierefreiheit, Umschalter für die ganze Seite auf Englisch.
   Fertig, wenn die Seite schnell lädt, mit Tastatur und Screenreader bedienbar ist und auf Englisch umschaltet.
