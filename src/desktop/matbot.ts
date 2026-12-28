@@ -127,8 +127,12 @@ export function matbotStarten(wurzel: HTMLElement, pc: () => boolean): Chat {
   let gespraech = 0;
   let halloUhr: ReturnType<typeof setTimeout> | undefined;
 
-  /** Rollt ans Ende, aber nie über die letzte Frage hinaus: Der Anfang der Antwort soll zu sehen bleiben. */
-  const nachUnten = () => {
+  /** Wo das letzte eigene Rollen endete. Steht der Chat woanders, hat der Besucher selbst gerollt. */
+  let gerollt = 0;
+  /** Rollt ans Ende, aber nie über die letzte Frage hinaus: Der Anfang der Antwort soll zu sehen bleiben. Wer selbst
+      gerollt hat, bleibt mit `sanft` dort, wo er liest. */
+  const nachUnten = (sanft = false) => {
+    if (sanft && Math.abs(verlaufEl.scrollTop - gerollt) > 2) return;
     const letzte = [...verlaufEl.querySelectorAll(".du")].at(-1);
     const bis = letzte
       ? letzte.getBoundingClientRect().top -
@@ -139,6 +143,7 @@ export function matbotStarten(wurzel: HTMLElement, pc: () => boolean): Chat {
       verlaufEl.scrollHeight,
       verlaufEl.scrollTop + bis,
     );
+    gerollt = verlaufEl.scrollTop;
   };
 
   function setzeDenkt(neu: boolean): void {
@@ -179,7 +184,7 @@ export function matbotStarten(wurzel: HTMLElement, pc: () => boolean): Chat {
       for (const wort of teil.text.split(/(?<=\s)/)) {
         ziel.append(wort);
         if (ruhig() || !an) continue;
-        nachUnten();
+        nachUnten(true);
         await new Promise((weiter) => setTimeout(weiter, WORT_MS));
         if (meins !== gespraech) return;
       }
@@ -222,7 +227,7 @@ export function matbotStarten(wurzel: HTMLElement, pc: () => boolean): Chat {
     if (meins !== gespraech) return;
     setzeDenkt(false);
     zeigeVorschlaege();
-    nachUnten();
+    nachUnten(true);
   }
 
   function zeige(neu: boolean): void {
@@ -314,7 +319,7 @@ export function matbotStarten(wurzel: HTMLElement, pc: () => boolean): Chat {
       "--tastatur",
       `${gezoomt ? 0 : Math.max(0, unten)}px`,
     );
-    if (an && !pc()) nachUnten();
+    if (an && !pc()) nachUnten(true);
   };
   sicht?.addEventListener("resize", weicheAus);
   sicht?.addEventListener("scroll", weicheAus);

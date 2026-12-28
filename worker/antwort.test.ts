@@ -76,6 +76,19 @@ it("ersetzt Nummern durch Quellen", () => {
   expect(pruefeAntwort("Viel [1][2][3][4].", treffer).quellen).toHaveLength(3);
 });
 
+it.each([
+  ["Ja [Quelle 2].", [2]],
+  ["Ja [Quellen 1 und 3].", [1, 3]],
+  ["Ja [1; 2].", [1, 2]],
+  ["Ja [2-4].", [2, 3, 4]],
+  ["Ja [3–99999999].", [3, 4]],
+])("versteht auch die Schreibweise „%s“", (roh, nummern) => {
+  expect(pruefeAntwort(roh, treffer)).toEqual({
+    text: "Ja.",
+    quellen: nummern.map(link),
+  });
+});
+
 it("nennt dieselbe Adresse nur einmal", () => {
   const doppelt = [treffer[0], { ...treffer[0], text: "Teil 2" }];
   expect(pruefeAntwort("Ja [1][2].", doppelt).quellen).toEqual([link(1)]);

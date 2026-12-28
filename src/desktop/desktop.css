@@ -2062,8 +2062,9 @@ body #symbole .symbol.an .n {
 .handy .koerper {
   border-radius: 0;
 }
+/* Unten bleibt in jeder App Platz für Mat-Bot, sonst läge er auf dem letzten Knopf */
 .handy .fenster .rolle {
-  padding-bottom: calc(32px + env(safe-area-inset-bottom));
+  padding-bottom: calc(100px + env(safe-area-inset-bottom));
   font-size: 16px;
 }
 .handy :is(.haupt, .zweit, .startknopf) {
@@ -2151,7 +2152,7 @@ body #symbole .symbol.an .n {
   min-height: 44px;
 }
 .handy .galerie {
-  padding-bottom: calc(24px + env(safe-area-inset-bottom));
+  padding-bottom: calc(100px + env(safe-area-inset-bottom));
 }
 
 /* Am Handy öffnet ein Tippen im Papierkorb gleich das große Bild */
@@ -2162,16 +2163,18 @@ body #symbole .symbol.an .n {
   box-shadow: none;
 }
 .handy .ablage {
-  padding-bottom: calc(24px + env(safe-area-inset-bottom));
+  padding-bottom: calc(100px + env(safe-area-inset-bottom));
 }
 .handy .betrachter {
   padding: 0;
 }
 .handy .unterschrift {
+  padding-right: 90px;
   padding-bottom: calc(14px + env(safe-area-inset-bottom));
 }
 /* Unter 16 px zoomt iOS beim Tippen in das Feld */
 .handy .konsole {
+  padding-bottom: calc(100px + env(safe-area-inset-bottom));
   font-size: 16px;
 }
 .handy .konsole pre {

@@ -1,7 +1,7 @@
 import { DurableObject } from "cloudflare:workers";
 import { EINBETTUNG, MODELL, type Nachricht, type Treffer } from "./antwort";
 import { beantworte, type Dienste } from "./beantworte";
-import { type Stand, zaehle } from "./limit";
+import { anschluss, type Stand, zaehle } from "./limit";
 
 const TREFFER = 6;
 const ANTWORT_TOKEN = 400;
@@ -58,7 +58,7 @@ export class Zaehler extends DurableObject {
 
   async frage(ip: string): Promise<"besucher" | "tag" | null> {
     const tag = new Date().toISOString().slice(0, 10);
-    const besucher = await pruefsumme((await this.salz(tag)) + ip);
+    const besucher = await pruefsumme((await this.salz(tag)) + anschluss(ip));
     // Zwischen Lesen und Schreiben darf nichts anderes warten, sonst zählen zwei Anfragen vom selben Stand aus
     const stand = await this.ctx.storage.get<Stand>("stand");
     const neu = zaehle(

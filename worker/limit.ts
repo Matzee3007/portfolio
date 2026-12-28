@@ -10,6 +10,20 @@ export type Stand = {
   besucher: Record<string, number>;
 };
 
+/** Ein Anschluss mit IPv6 hat meist ein ganzes Netz voller Adressen. Gleich ist dabei nur die vordere Hälfte, sonst ließe
+    sich das Limit mit jeder neuen Adresse umgehen. */
+export function anschluss(ip: string): string {
+  if (!ip.includes(":")) return ip;
+  const [vorn, hinten] = ip
+    .split("::")
+    .map((teil) => (teil ? teil.split(":") : []));
+  const luecke = Array(8 - vorn.length - (hinten?.length ?? 0)).fill("0");
+  return [...vorn, ...(hinten ? [...luecke, ...hinten] : [])]
+    .slice(0, 4)
+    .map((block) => parseInt(block, 16).toString(16))
+    .join(":");
+}
+
 /** Zählt eine Frage, wenn sie noch erlaubt ist, sonst nennt `grund` das erreichte Limit. */
 export function zaehle(
   stand: Stand,

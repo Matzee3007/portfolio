@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { type Stand, zaehle } from "./limit";
+import { anschluss, type Stand, zaehle } from "./limit";
 
 const TAG = "2026-12-28";
 const leer: Stand = { tag: TAG, gesamt: 0, besucher: {} };
@@ -41,4 +41,13 @@ it("beginnt an einem neuen Tag von vorn und vergisst alte Besucher", () => {
     grund: null,
     stand: { tag: "2026-12-29", gesamt: 1, besucher: { a: 1 } },
   });
+});
+
+it("zählt bei IPv6 den ganzen Anschluss statt der einzelnen Adresse", () => {
+  const netz = anschluss("2001:db8:0:7::1");
+  expect(anschluss("2001:db8:0:7:aaaa:bbbb:cccc:dddd")).toBe(netz);
+  expect(anschluss("2001:0db8::7:0:0:0:2")).toBe(netz);
+  expect(anschluss("2001:db8:0:8::1")).not.toBe(netz);
+  expect(anschluss("203.0.113.7")).toBe("203.0.113.7");
+  expect(anschluss("")).toBe("");
 });

@@ -93,6 +93,37 @@ test("zeigt nach einer langen Antwort deren Anfang", async ({ page }) => {
   });
 });
 
+test("wer beim Schreiben selbst rollt, wird nicht zurückgeholt", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await worker(page, { ...ANTWORT, text: "Langer Satz. ".repeat(100) });
+  await robo(page).click();
+  await frage(page, "Was ist Quiz-Poker?");
+  const log = chat(page).locator(".chatverlauf");
+  const stelle = () => log.evaluate((el) => el.scrollTop);
+  const laenge = async () => (await log.textContent())!.length;
+  // Erst wenn der Text länger ist als das Panel, rollt der Chat überhaupt
+  await expect.poll(stelle, { timeout: 8000 }).toBeGreaterThan(40);
+  await log.evaluate((el) => el.scrollTo(0, 0));
+  const vorher = await laenge();
+  await expect.poll(laenge).toBeGreaterThan(vorher + 50);
+  expect(await stelle()).toBe(0);
+});
+
+test("im Chat bleibt das Menü des Browsers für Kopieren und Einfügen", async ({
+  page,
+}) => {
+  test.skip(amHandy(page), "am Handy gibt es keinen Rechtsklick");
+  await robo(page).click();
+  const erlaubt = await eingabe(page).evaluate((el) =>
+    el.dispatchEvent(
+      new MouseEvent("contextmenu", { bubbles: true, cancelable: true }),
+    ),
+  );
+  expect(erlaubt).toBe(true);
+});
+
 test("schickt bei der nächsten Frage die vorige mit", async ({ page }) => {
   const anfragen = await worker(page);
   await robo(page).click();

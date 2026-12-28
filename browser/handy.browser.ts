@@ -323,4 +323,30 @@ test.describe("Mat-Bot", () => {
     await expect(page.locator("iframe")).toBeVisible();
     await expect(robo(page)).toBeHidden();
   });
+
+  test("in Apps liegt am Ende nichts unter dem Roboter", async ({ page }) => {
+    for (const id of [
+      "quiz-poker",
+      "projekte",
+      "lernweg",
+      "ich",
+      "kontakt",
+      "papierkorb",
+      "ueber",
+    ]) {
+      await page.locator(`[data-id="${id}"]:visible`).first().tap();
+      const fenster = page.locator(`.fenster[data-id="${id}"]`);
+      const unten = await fenster.evaluate((el) => {
+        for (const x of el.querySelectorAll("*")) x.scrollTop = x.scrollHeight;
+        const ziele = [...el.querySelectorAll("a, button, p, li")]
+          .map((x) => x.getBoundingClientRect())
+          .filter((q) => q.width && q.right > innerWidth - 74);
+        return Math.max(0, ...ziele.map((q) => q.bottom));
+      });
+      const oben = (await robo(page).boundingBox())!.y;
+      expect(unten, id).toBeLessThanOrEqual(oben);
+      await page.goBack();
+      await expect(fenster).toHaveCount(0);
+    }
+  });
 });

@@ -683,8 +683,8 @@ function fensterStarten(
 
   wurzel.addEventListener("contextmenu", (e) => {
     const ziel = e.target as HTMLElement;
-    // In Fenstern bleibt das Menü des Browsers, dort will man Text kopieren oder Links öffnen
-    if (!pc() || ziel.closest(".fenster, .sperre")) return;
+    // In Fenstern und im Chat bleibt das Menü des Browsers, dort will man Text kopieren oder Links öffnen
+    if (!pc() || ziel.closest(".fenster, .sperre, .chatpanel")) return;
     e.preventDefault();
     if (!ziel.closest(".flaeche")) return;
     const s = ziel.closest<HTMLElement>(".symbol");

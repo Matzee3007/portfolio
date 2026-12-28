@@ -74,7 +74,18 @@ export function nachrichten(
   ];
 }
 
-const NUMMERN = /\s*\[(\d+(?:\s*,\s*\d+)*)\]/g;
+/** „[2]“, aber auch „[1, 3]“, „[2-4]“ und „[Quelle 2]“, so genau hält sich das Modell nicht an die Vorgabe. */
+const NUMMERN = /\s*\[(?:Quellen?\s*)?(\d+(?:\s*(?:,|;|-|–|und)\s*\d+)*)\]/gi;
+
+/** Die genannten Nummern, höchstens bis `max`. */
+function nummern(liste: string, max: number): number[] {
+  return liste.split(/,|;|und/i).flatMap((teil) => {
+    const [von, bis = von] = teil.split(/[-–]/).map(Number);
+    return Array.from({ length: max }, (_, i) => i + 1).filter(
+      (n) => n >= von && n <= bis,
+    );
+  });
+}
 
 /** Lässt nur Antworten durch, die sich auf eine Quelle berufen. Das stoppt auch Antworten auf untergeschobene Befehle. */
 export function pruefeAntwort(
@@ -83,10 +94,10 @@ export function pruefeAntwort(
 ): Antwort {
   const text = roh.replace(NUMMERN, "").trim();
   const quellen = new Map<string, Quelle>();
-  for (const [, nummern] of roh.matchAll(NUMMERN))
-    for (const n of nummern.split(",")) {
-      const quelle = treffer[Number(n) - 1]?.quelle;
-      if (quelle) quellen.set(JSON.stringify(quelle), quelle);
+  for (const [, liste] of roh.matchAll(NUMMERN))
+    for (const n of nummern(liste, treffer.length)) {
+      const { quelle } = treffer[n - 1];
+      quellen.set(JSON.stringify(quelle), quelle);
     }
   if (!text || !quellen.size || text.startsWith("Dazu weiß ich nichts"))
     return { text: WEISS_NICHT, quellen: [] };
