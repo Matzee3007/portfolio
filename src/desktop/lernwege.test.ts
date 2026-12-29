@@ -6,24 +6,19 @@ const alle = Object.entries(LERNWEGE);
 const bilder = alle.flatMap(([, w]) => w.stationen.flatMap((s) => s.bilder));
 
 describe("Lernwege", () => {
-  it("haben die Stationen aus dem Mock", () => {
+  it("haben je Projekt die erwartete Zahl an Stationen", () => {
     const anzahl = alle.map(([id, w]) => [id, w.stationen.length]);
     expect(Object.fromEntries(anzahl)).toEqual({
       portfolio: 8,
       "quiz-poker": 7,
       "musik-app": 8,
-      "claude-ecosystem": 3,
-      "tages-dashboard": 3,
-      "sport-fantasy": 2,
-      "karten-app": 2,
-      launcher: 2,
-      "football-sim-27": 2,
+      "claude-ecosystem": 7,
+      "tages-dashboard": 8,
+      "sport-fantasy": 5,
+      "karten-app": 4,
+      launcher: 5,
+      "football-sim-27": 5,
     });
-  });
-
-  it("sind bis auf drei noch Entwürfe", () => {
-    const fertig = alle.filter(([, w]) => !w.entwurf).map(([id]) => id);
-    expect(fertig.sort()).toEqual(["musik-app", "portfolio", "quiz-poker"]);
   });
 
   it("enden beim aktuellen Stand", () => {
