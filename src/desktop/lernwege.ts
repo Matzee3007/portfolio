@@ -18,13 +18,11 @@ export type Station = {
   gelernt?: string;
   bilder: Bild[];
 };
-/** Ein Entwurf stammt nur aus den Projektnotizen, der ausführliche Weg folgt noch. */
-export type Lernweg = { entwurf: boolean; stationen: Station[] };
+export type Lernweg = { stationen: Station[] };
 
 /** Die Lernwege aller Projekte. Jede Station nennt als Kommentar, woraus sie stammt. */
 export const LERNWEGE: Record<Projekt["id"], Lernweg> = {
   portfolio: {
-    entwurf: false,
     stationen: [
       // Quelle: portfolio/docs/journal/Lernjournal Phase 0 - Projektstart.md (Wie es anfing); Bild docs/mocks/2026-12-01-insel-variante-a.png
       {
@@ -176,7 +174,6 @@ export const LERNWEGE: Record<Projekt["id"], Lernweg> = {
     ],
   },
   "quiz-poker": {
-    entwurf: false,
     stationen: [
       // Quelle: quiz-poker/docs/journal/Lernjournal Phase 0 - Projektvision und CI.md (sechs Fragerunden, „Fachbegriffe zuerst klären“)
       {
@@ -283,7 +280,6 @@ export const LERNWEGE: Record<Projekt["id"], Lernweg> = {
     ],
   },
   "musik-app": {
-    entwurf: false,
     stationen: [
       // Quelle: musik-app/docs/journal/Lernjournal Phase 1 - Spiel auf einem Gerät.md (keine Musik, 25 Songs, Rad nachgerüstet)
       {
@@ -378,67 +374,171 @@ export const LERNWEGE: Record<Projekt["id"], Lernweg> = {
     ],
   },
   "claude-ecosystem": {
-    entwurf: true,
     stationen: [
-      // Quelle: claude-ecosystem/docs/adr/0009
+      // Quelle: claude-ecosystem/docs/journal/Lernjournal 2026-10-18 - Ecosystem aufbauen.md (Stufen 1 und 2)
       {
         art: "entscheidung",
-        datum: "19. Okt. 2026",
-        titel: "Werkzeugkasten statt Wissensablage",
-        text: "Zuerst lag alles Wissen an einer zentralen Stelle. Jetzt ist jedes Projekt für sich vollständig, und die Werkstatt liefert nur, was überall gilt.",
+        datum: "18. Okt. 2026",
+        titel: "Regeln für alle Projekte",
+        text: "Meine Regeln und Abläufe für die Arbeit mit KI steckten zuerst in einem einzigen Projekt, Sport-Fantasy. Bevor das nächste begann, habe ich sie herausgelöst: Was überall gilt, liegt seitdem in einem eigenen Repo.",
         bilder: [],
       },
-      // Quelle: claude-ecosystem/docs/adr/0012
+      // Quelle: claude-ecosystem/docs/adr/0009 (Kontext, Entscheidung)
+      {
+        art: "verworfen",
+        datum: "19. Okt. 2026",
+        titel: "Alles Wissen an einem Ort",
+        text: "In der ersten Fassung lag das Wissen zentral, und die Projekte hätten nur darauf verwiesen. Jetzt ist jedes Projekt für sich vollständig, und die Werkstatt liefert Werkzeuge, Regeln und eine Vorlage für den Start.",
+        bilder: [],
+      },
+      // Quelle: claude-ecosystem/docs/adr/0012 (Kontext, Entscheidung)
       {
         art: "stolperstein",
         datum: "20. Okt. 2026",
         titel: "Eine Regel allein reicht nicht",
-        text: "Ein KI-Agent hätte bei einem Test fast meine E-Mail-Adresse an einen fremden Dienst geschickt. Seitdem prüft ein Skript jeden Aufruf nach außen und fragt nach.",
+        text: "Ein KI-Agent hatte bei einem Test meine E-Mail-Adresse in eine Anfrage an einen fremden Dienst geschrieben. Gesendet wurde sie nur deshalb nicht, weil die Verbindung an einem Zertifikat scheiterte. Seitdem prüft ein Skript Aufrufe nach außen und fragt bei einem Treffer nach.",
+        gelernt:
+          "Was nie passieren darf, gehört in ein Skript, nicht nur in eine Anweisung.",
         bilder: [],
       },
-      // Quelle: claude-ecosystem/docs/adr/0045
+      // Quelle: claude-ecosystem/docs/adr/0013 (Test 1, Entscheidung)
       {
-        art: "aktuell",
+        art: "verworfen",
+        datum: "20. Okt. 2026",
+        titel: "Ein eigener Agent für Code-Reviews",
+        text: "Geplant war ein selbst gebauter Prüfer. Vorher habe ich getestet, ob die eingebaute Prüfung reicht: Sie fand 9 Probleme im neuen Datenschutz-Skript, darunter einen schweren Fehler. Den eigenen Agenten habe ich nie gebaut.",
+        bilder: [],
+      },
+      // Quelle: claude-ecosystem/docs/adr/0045 (Kontext, Entscheidung)
+      {
+        art: "entscheidung",
         datum: "18. Dez. 2026",
         titel: "Reviews nur nach Risiko",
-        text: "Eine KI-Prüfung vor jedem Merge kostete zu viel. Jetzt entscheidet das Risiko der Änderung, ob und wie gründlich geprüft wird.",
+        text: "Eine KI-Prüfung vor jedem Merge kostete zu viel: Rund 62.000 Tokens gingen für eine Änderung von 40 Zeilen drauf, gefunden wurde nichts. Jetzt entscheidet das Risiko der Änderung, ob und wie gründlich geprüft wird.",
+        bilder: [],
+      },
+      // Quelle: claude-ecosystem/docs/adr/0048 (Kontext)
+      {
+        art: "stolperstein",
+        datum: "21. Dez. 2026",
+        titel: "Regeln geladen, trotzdem nicht befolgt",
+        text: "Neben Claude Code sollte auch Codex nach meinen Regeln arbeiten. Die Prüfung war grün, alle Regeln waren geladen. In einer echten Sitzung kündigte Codex dann Arbeit an, ohne sie zu tun, und änderte Code ohne Plan.",
+        gelernt:
+          "Dass eine Regel geladen ist, sagt nichts darüber, ob sie wirkt.",
+        bilder: [],
+      },
+      // Quelle: claude-ecosystem/docs/adr/0051 (Entscheidung); Lernjournal 2026-12-27 - Codex-Abnahme abgeschlossen.md (Kerntest 21 von 21, rund 3.700 Zeilen weniger)
+      {
+        art: "aktuell",
+        datum: "27. Dez. 2026",
+        titel: "Ein kleiner Kern statt vieler Nachbauten",
+        text: "Statt jede Funktion für jedes Werkzeug nachzubauen, zählt nur noch ein Kern: Regeln, Skills, Schutz-Skripte und der Projektstand. Er besteht 21 von 21 Prüfungen in drei KI-Werkzeugen. Beim Aufräumen fielen rund 3.700 Zeilen weg.",
         bilder: [],
       },
     ],
   },
   "tages-dashboard": {
-    entwurf: true,
     stationen: [
-      // Quelle: tages-dashboard/docs/adr/0009
+      // Quelle: tages-dashboard/docs/adr/0003 (Kontext, Entscheidung)
+      {
+        art: "entscheidung",
+        datum: "2. Nov. 2026",
+        titel: "Eine Oberfläche für alle Geräte",
+        text: "Auf dem Mac sollte sich das Dashboard wie eine richtige App anfühlen, angesehen wird es aber vor allem auf dem iPhone. Deshalb gibt es die Oberfläche nur einmal, als Web-App. Die Mac-App ist eine Hülle, die sie in einem eigenen Fenster zeigt.",
+        bilder: [],
+      },
+      // Quelle: tages-dashboard/docs/adr/0009 (Kontext: Messung vom 2026-11-08)
       {
         art: "stolperstein",
         datum: "8. Nov. 2026",
         titel: "Tore, die nicht ankommen",
-        text: "Die geplante Datenquelle hatte Stunden nach dem Anstoß noch kein Ergebnis. Ich habe die Quelle gewechselt, die alte bleibt der Ausweg.",
+        text: "Über drei Stunden nach dem Anstoß hatte die geplante Datenquelle noch kein einziges Tor, denn dort tragen Freiwillige die Ergebnisse ein. Eine andere Quelle zeigte zur selben Zeit Endstand und Torschützen. Ich habe gewechselt, die alte bleibt der Ausweg.",
         bilder: [],
       },
-      // Quelle: tages-dashboard/docs/adr/0010
+      // Quelle: tages-dashboard/docs/adr/0010 (Entscheidung, Nachtrag 2026-11-15: Ergebnis der Evaluation)
       {
         art: "entscheidung",
-        datum: "13. Nov. 2026",
+        datum: "13. bis 15. Nov. 2026",
         titel: "Das Sprachmodell läuft auf meinem Mac",
-        text: "Der Mac fasst neue Artikel zusammen und legt sie ab, die Website liest nur. So kostet kein Aufruf Geld.",
+        text: "Der Mac fasst neue Artikel zusammen und legt sie ab, die Website liest nur. So kostet kein Aufruf Geld. Zwei Modelle habe ich an 15 echten Meldungen verglichen: Beide trafen alle 15, also gewann das fast dreimal so schnelle.",
+        gelernt:
+          "Bestehen alle Kandidaten, war der Test zu leicht, um sie zu unterscheiden.",
         bilder: [],
       },
-      // Quelle: tages-dashboard/docs/adr/0013
+      // Quelle: tages-dashboard/docs/adr/0013 (Nachtrag 2026-11-17: Evaluation)
+      {
+        art: "durchbruch",
+        datum: "17. Nov. 2026",
+        titel: "Von 0 auf 9 von 10 Spielberichten",
+        text: "Dasselbe Modell scheiterte an Spielberichten: Keiner von 10 bestand die Prüfung, Spieler standen im falschen Team. Geholfen haben ein größeres Modell und weniger Text, nur Tore, Karten, Halbzeit und Ende statt des ganzen Livetickers. Danach bestanden 9 von 10.",
+        bilder: [],
+      },
+      // Quelle: tages-dashboard/docs/adr/0013 (Nachtrag 2026-11-23: Mac im Ruhezustand)
+      {
+        art: "stolperstein",
+        datum: "23. Nov. 2026",
+        titel: "Der Mac schläft, der Bericht auch",
+        text: "Ein Bericht zum Freitagsspiel kam rund 10 Stunden nach Abpfiff. Der Mac hatte geschlafen und war nur alle 15 Minuten für etwa 20 Sekunden wach. Ich habe das bewusst so gelassen: Ist er wieder wach, holt er Fehlendes zum laufenden Spieltag nach.",
+        bilder: [],
+      },
+      // Quelle: tages-dashboard/docs/adr/0015 (Kontext, Entscheidung, Alternativen); Bilder: Ausschnitte aus tages-dashboard/assets/mocks/2026-11-17-aussehen-g.html und 2026-11-27-aussehen-h.html (Beispieldaten)
+      {
+        art: "entscheidung",
+        datum: "27. bis 30. Nov. 2026",
+        titel: "Zu voll",
+        text: "Fünf Wettbewerbe untereinander, jeder mit Spieltag und Tabelle: Das war mir zu viel auf einmal, vor allem am Mac. Aus drei Entwürfen habe ich die Mischung gewählt. Laufende Spiele stehen groß oben, im Sport ist immer nur ein Wettbewerb offen.",
+        bilder: [
+          {
+            datei: "lernweg/tages-dashboard-vorher.webp",
+            alt: "Entwurf vorher: drei Wettbewerbe nebeneinander mit allen Partien",
+            titel: "Vorher",
+            breite: 900,
+            hoehe: 562,
+          },
+          {
+            datei: "lernweg/tages-dashboard-h1-sport-verworfen.webp",
+            alt: "Entwurf H1: schwarzer Grund, Wettbewerbe in zwei Spalten",
+            titel: "H1 Sport, verworfen",
+            breite: 900,
+            hoehe: 562,
+          },
+          {
+            datei: "lernweg/tages-dashboard-h2-wetter-verworfen.webp",
+            alt: "Entwurf H2: violetter Verlauf mit durchscheinenden Kacheln",
+            titel: "H2 Wetter, verworfen",
+            breite: 900,
+            hoehe: 562,
+          },
+          {
+            datei: "lernweg/tages-dashboard-h3-mischung-gewaehlt.webp",
+            alt: "Entwurf H3: laufende Spiele als große Kacheln, darunter ruhige Listen",
+            titel: "H3 Mischung, gewählt",
+            breite: 900,
+            hoehe: 562,
+          },
+        ],
+      },
+      // Quelle: tages-dashboard/docs/adr/0016 (Kontext, Nachtrag 2026-12-03)
+      {
+        art: "verworfen",
+        datum: "1. bis 3. Dez. 2026",
+        titel: "Schritte vom Handgelenk",
+        text: "Geplant war ein Kurzbefehl auf dem iPhone, aber meine Uhr legt ihre Schritte gar nicht in Apple Health ab. Der Weg über Google verlangt eine eigene Domain, und die wollte ich dafür nicht mieten. Die Kachel ist auf später verschoben.",
+        bilder: [],
+      },
+      // Quelle: tages-dashboard/docs/adr/0017 (Kontext, Entscheidung)
       {
         art: "aktuell",
-        datum: "17. Nov. 2026",
-        titel: "Spielberichte nur mit Prüfung",
-        text: "Länge, Sprache und Endstand müssen stimmen, sonst wird ein Bericht verworfen.",
+        datum: "28. Dez. 2026",
+        titel: "Gelesen ist gelesen",
+        text: "„Neu“ hing bisher nur am Alter einer Meldung, auch wenn ich sie längst kannte. Jetzt merkt sich das Dashboard auf allen Geräten, was ich gelesen habe. Gelesenes wird blasser und verschwindet aus der Übersicht.",
         bilder: [],
       },
     ],
   },
   "sport-fantasy": {
-    entwurf: true,
     stationen: [
-      // Quelle: sport-fantasy/docs/adr/0001
+      // Quelle: sport-fantasy/docs/adr/0001 (Kontext, Alternativen)
       {
         art: "entscheidung",
         datum: "13. Okt. 2026",
@@ -446,75 +546,162 @@ export const LERNWEGE: Record<Projekt["id"], Lernweg> = {
         text: "Formel 1 wäre mit kleineren Datenmengen leichter gewesen. Angefangen habe ich trotzdem mit Fußball, weil ich ihn zuerst nutzen will.",
         bilder: [],
       },
-      // Quelle: sport-fantasy/docs/adr/0003; Lernjournal Phase 2 - Erste API.md
+      // Quelle: sport-fantasy/docs/journal/Lernjournal Phase 0 - Arbeitsweise und Journal-Skill.md (Gedächtnis, Journal-Skill); Lernjournal Phase 0 - Repo und Claude Code.md („Das Repo ist die Wahrheit“)
       {
-        art: "aktuell",
+        art: "entscheidung",
+        datum: "14. Okt. 2026",
+        titel: "Das Gedächtnis liegt im Repo",
+        text: "Ein neuer Chat mit der KI weiß nichts vom letzten. Deshalb stehen Regeln, Entscheidungen und ein Lernjournal als Dateien im Projekt. Aus dieser Arbeitsweise ist später die KI-Werkstatt entstanden.",
+        bilder: [],
+      },
+      // Quelle: sport-fantasy/docs/adr/0003; Lernjournal Phase 2 - Erste API.md (3 Tests, Gegenprobe)
+      {
+        art: "durchbruch",
         datum: "16. Okt. 2026",
         titel: "Die erste Schnittstelle liefert Daten",
-        text: "Das SQL dafür schreibe ich selbst, statt es erzeugen zu lassen. Drei Tests sichern die Abfrage ab.",
+        text: "Das SQL dafür schreibe ich selbst, statt es erzeugen zu lassen. Drei Tests sichern die Abfrage ab. Zur Gegenprobe habe ich den Schutz kurz ausgebaut, und der Test wurde rot.",
+        gelernt: "Ein Test ist erst etwas wert, wenn er auch rot werden kann.",
+        bilder: [],
+      },
+      // Quelle: sport-fantasy/docs/journal/Lernjournal Phase 3 - Dashboards und Agents.md (TRUNCATE); Lernjournal Phase 3 - CI und Tabellenrechte.md (6 Tests erst rot); ADR 0005
+      {
+        art: "stolperstein",
+        datum: "16. und 17. Okt. 2026",
+        titel: "Besucher hätten Tabellen leeren dürfen",
+        text: "Ein Prüf-Agent fiel über die Rechte in meiner Datenbank: Die Vorlage gibt nicht angemeldeten Besuchern mehr, als ich vergeben hatte, auch das Leeren ganzer Tabellen. Online war noch nichts. Sechs Tests zeigten das Problem, danach durften Besucher nur noch lesen.",
+        bilder: [],
+      },
+      // Quelle: sport-fantasy/docs/adr/0004 (Nachtrag 2026-11-08); Lernjournal Phase 3 - Dashboard als Website.md (PR #68 offen, am 2026-12-29 geprüft)
+      {
+        art: "aktuell",
+        datum: "18. Dez. 2026",
+        titel: "Erst der Projektstand, dann das Spiel",
+        text: "Online ist bisher nur eine Seite, die den Stand des Projekts zeigt. Damit übe ich das Veröffentlichen, bevor echte Spieldaten dazukommen. Dass jede Änderung von selbst online geht, ist gebaut, aber noch nicht eingeschaltet.",
         bilder: [],
       },
     ],
   },
   "karten-app": {
-    entwurf: true,
     stationen: [
-      // Quelle: karten-app/docs/adr/0001
+      // Quelle: karten-app/docs/adr/0001 (Entscheidung, Alternativen)
       {
         art: "entscheidung",
         datum: "25. Okt. 2026",
         titel: "Godot als Engine",
-        text: "Kostenlos, stark in 2D, und Szenen sind Textdateien, die auch ein KI-Agent lesen und ändern kann.",
+        text: "Kostenlos, stark in 2D, und Szenen sind Textdateien, die auch ein KI-Agent lesen und ändern kann. Mit Web-Technik hätte ich Animationen und Szenen selbst bauen müssen.",
         bilder: [],
       },
-      // Quelle: karten-app/docs/adr/0002
+      // Quelle: karten-app/docs/adr/0002 (Entscheidung, Alternativen)
+      {
+        art: "verworfen",
+        datum: "26. Okt. 2026",
+        titel: "Lange Ketten von Reaktionen",
+        text: "Zauber auf Zauber auf Zauber: Das macht Partien langsam und den Computergegner schwer zu bauen. Bei mir darf man im Zug des Gegners blocken oder einmal antworten, dann ist Schluss. Eine Partie soll nur 10 bis 15 Minuten dauern.",
+        bilder: [],
+      },
+      // Quelle: karten-app/docs/journal/Lernjournal Phase 0 - Projektvision geschärft.md („Glossar gegen Doppeldeutigkeit“)
+      {
+        art: "stolperstein",
+        datum: "29. Okt. 2026",
+        titel: "Ein Wort, zwei Bedeutungen",
+        text: "„Angriff“ hätte den Wert einer Kreatur und die Handlung gemeint, „Leben“ die Kreatur und den Spieler. Aufgefallen ist das beim Schreiben des Glossars, bevor die Wörter im Code standen.",
+        bilder: [],
+      },
+      // Quelle: karten-app/docs/Projektvision.md (Startwerte, Roadmap); src/ enthält am 2026-12-29 nur das Gerüst
       {
         art: "aktuell",
-        datum: "26. Okt. 2026",
-        titel: "Eine Reaktion, dann ist Schluss",
-        text: "Im Zug des Gegners darf man blocken oder einmal antworten. Lange Ketten habe ich verworfen, weil sie Partien langsam machen.",
+        datum: "29. Okt. 2026",
+        titel: "Die Regeln stehen, das Spiel noch nicht",
+        text: "20 Lebenspunkte, 30 Karten im Deck, 4 auf der Starthand: Die Grundregeln sind festgelegt, gebaut ist bisher nur das Gerüst. Als Nächstes kommen die Regeln als Code, noch ganz ohne Grafik.",
         bilder: [],
       },
     ],
   },
   launcher: {
-    entwurf: true,
     stationen: [
-      // Quelle: launcher/docs/adr/0003
+      // Quelle: launcher/docs/adr/0002 (Kontext, Entscheidung, Alternativen)
+      {
+        art: "entscheidung",
+        datum: "4. Nov. 2026",
+        titel: "Nur meine Spiele",
+        text: "Zuerst sollte der Launcher alle meine Projekte zeigen, nur für mich. Am selben Tag wurde daraus ein Launcher nur für meine Spiele, den später auch Freunde herunterladen können.",
+        bilder: [],
+      },
+      // Quelle: launcher/docs/adr/0003 (Entscheidung, Alternativen, Konsequenzen)
       {
         art: "entscheidung",
         datum: "5. Nov. 2026",
         titel: "Die Spieleliste liegt in Rust",
-        text: "In TypeScript wäre es weniger Code gewesen, aber die Adressen stünden doppelt.",
+        text: "In TypeScript wäre es weniger Code gewesen, aber die Adressen stünden doppelt. So kann die Oberfläche nur Spiele starten, die in der Liste stehen.",
         bilder: [],
       },
-      // Quelle: launcher/docs/adr/0005
+      // Quelle: launcher/docs/journal/Lernjournal Phase 1 - Startfläche.md (Fehler „Tab erreicht die Kacheln nicht“)
+      {
+        art: "stolperstein",
+        datum: "5. Nov. 2026",
+        titel: "Die Tab-Taste tut nichts",
+        text: "In der fertigen App ließen sich die Kacheln nicht mit der Tastatur erreichen, ganz ohne Fehlermeldung. Der Grund war kein Fehler im Code: Auf dem Mac muss die Tastaturnavigation erst in den Systemeinstellungen eingeschaltet werden.",
+        bilder: [],
+      },
+      // Quelle: launcher/docs/adr/0004 (Entscheidung: 19 statt 55 Crates); Lernjournal Phase 2 - Komfort.md
+      {
+        art: "entscheidung",
+        datum: "6. Nov. 2026",
+        titel: "19 statt 55 fremde Pakete",
+        text: "Um zu zeigen, ob ein Spiel online ist, braucht der Launcher eine Bibliothek für Netzabfragen. Mit den Standardeinstellungen hätte sie 55 weitere Pakete mitgebracht. Ich habe nur eingeschaltet, was er braucht, damit sind es 19.",
+        bilder: [],
+      },
+      // Quelle: launcher/docs/adr/0005 (Kontext, Entscheidung); ADR 0002 (Phase 3 wartet auf die Karten-App)
       {
         art: "aktuell",
         datum: "8. Nov. 2026",
         titel: "Doch Platzhalter für kommende Spiele",
-        text: "Anfangs hatte ich sie ausgeschlossen. Jetzt zeigt die Startfläche auch, was noch kommt.",
+        text: "Anfangs hatte ich sie ausgeschlossen. Jetzt zeigt die Startfläche auch, was noch kommt. Das Installieren von Spielen folgt, wenn das Sammelkartenspiel so weit ist, bis dahin ruht der Launcher.",
         bilder: [],
       },
     ],
   },
   "football-sim-27": {
-    entwurf: true,
     stationen: [
-      // Quelle: football-sim-27/docs/adr/0003
+      // Quelle: football-sim-27/docs/adr/0001 (Entscheidung, Alternativen); Lernjournal Phase 0 - Projektstart.md (Aus dem Chat)
+      {
+        art: "entscheidung",
+        datum: "15. Nov. 2026",
+        titel: "3D, obwohl 2D einfacher wäre",
+        text: "Empfohlen war mir eine 2D-Ansicht, schneller gebaut und Godots Stärke. Ich wollte trotzdem 3D. Einfache Formen mit wenigen Flächen halten den Aufwand klein.",
+        bilder: [],
+      },
+      // Quelle: football-sim-27/docs/adr/0003 (Kontext, Entscheidung)
       {
         art: "verworfen",
         datum: "15. Nov. 2026",
         titel: "Schicht für Schicht bauen",
-        text: "So hätte sich erst nach Phase 3 gezeigt, ob das Spiel Spaß macht. Jetzt entsteht zuerst eine winzige, aber vollständige Fassung.",
+        text: "So hätte sich erst nach Phase 3 gezeigt, ob das Spiel Spaß macht. Jetzt entsteht zuerst eine winzige, aber vollständige Fassung: drei Gebäude, ein Club und eine Liga mit acht Vereinen.",
         bilder: [],
       },
-      // Quelle: football-sim-27/docs/adr/0002
+      // Quelle: football-sim-27/docs/adr/0002 (Entscheidung, Alternativen)
+      {
+        art: "entscheidung",
+        datum: "15. Nov. 2026",
+        titel: "Die Zeit läuft weiter",
+        text: "Das Gelände lebt ständig, mit Pause und Tempostufen. Runden von Spieltag zu Spieltag wären leichter zu testen gewesen, hätten aber nach Tabellenarbeit ausgesehen.",
+        bilder: [],
+      },
+      // Quelle: football-sim-27/docs/journal/Lernjournal Phase 0 - Projektstart.md („Ohne Filter landet alles im Spiel“, 511 Dateien)
+      {
+        art: "stolperstein",
+        datum: "15. Nov. 2026",
+        titel: "511 Dateien zu viel",
+        text: "Ohne Filter packt Godot auch Tests und alte Berichte mit ins fertige Spiel. Eine Prüfung fand 511 Dateien, die dort nichts zu suchen haben. Sie läuft seitdem bei jedem Bau mit.",
+        gelernt: "Eine neue Prüfung ist erst belegt, wenn sie einmal rot war.",
+        bilder: [],
+      },
+      // Quelle: football-sim-27/docs/journal/Lernjournal Phase 0 - Projektstart.md (Builds für Mac und Windows, Phase 0 abgeschlossen); src/ enthält am 2026-12-29 nur die Hauptszene mit Titel
       {
         art: "aktuell",
         datum: "15. Nov. 2026",
-        titel: "Die Zeit läuft weiter",
-        text: "Das Gelände lebt ständig, mit Pause und Tempostufen. Runden von Spieltag zu Spieltag hätten nach Tabellenarbeit ausgesehen.",
+        titel: "Startet auf Mac und Windows",
+        text: "Noch ist nur ein Titel zu sehen, aber der Weg bis zum fertigen Programm steht: Jede übernommene Änderung wird automatisch für beide Systeme gebaut. Als Nächstes kommt die erste spielbare Fassung.",
         bilder: [],
       },
     ],

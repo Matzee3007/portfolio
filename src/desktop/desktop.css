@@ -1490,16 +1490,6 @@ body #symbole .symbol.an .n {
   pointer-events: none;
 }
 
-.platz {
-  border: 1px dashed var(--warn);
-  padding: 9px 13px;
-  font-size: 14px;
-  border-radius: 8px;
-}
-.platz + .karte-weg {
-  margin-top: 20px;
-}
-
 /* Lernweg */
 .einleitung {
   max-width: 62ch;

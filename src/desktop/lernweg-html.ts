@@ -84,29 +84,24 @@ function stationHtml(s: Station): string {
 
 /** Der ganze Lernweg eines Projekts: Wegkarte, Legende und Stationen als Zeitstrahl. */
 export function lernwegHtml(id: Projekt["id"]): string {
-  const { entwurf, stationen } = LERNWEGE[id];
-  const hinweis = entwurf
-    ? '<p class="platz">Entwurf, wird ergänzt. Diese Stationen stammen aus meinen Projektnotizen, der ausführliche Weg folgt.</p>'
-    : "";
+  const { stationen } = LERNWEGE[id];
   const legende = (Object.keys(NAME) as Art[])
     .filter((art) => stationen.some((s) => s.art === art))
     .map((art) => `<span>${zeichen(art)}${NAME[art]}</span>`);
-  return `${hinweis}${wegkarteSvg(stationen, false)}<div class="legende">${legende.join("")}</div><ol class="strahl">${stationen.map(stationHtml).join("")}</ol>`;
+  return `${wegkarteSvg(stationen, false)}<div class="legende">${legende.join("")}</div><ol class="strahl">${stationen.map(stationHtml).join("")}</ol>`;
 }
 
-/** Das Fenster „Lernweg“: alle Wege im Überblick, ausgearbeitete zuerst. */
+/** Das Fenster „Lernweg“: alle Wege im Überblick, Vorzeigeprojekte zuerst. */
 export function lernwegListe(): string {
   const zeile = (p: Projekt) => {
-    const { entwurf, stationen } = LERNWEGE[p.id];
+    const { stationen } = LERNWEGE[p.id];
     const weg = anzahlVerworfen(stationen);
     const umfang = `${stationen.length} Stationen${weg ? `, ${weg} verworfen` : ""}`;
-    return `<button type="button" data-auf="${p.id}" data-reiter="lernweg">${symbol(p.id)}<span><b>${maskiert(p.name)}</b><small>${entwurf ? "Entwurf, wird ergänzt" : umfang}</small></span><span class="mitte">${wegkarteSvg(stationen, true)}</span><i>${KNOPF.zurueck}</i></button>`;
+    return `<button type="button" data-auf="${p.id}" data-reiter="lernweg">${symbol(p.id)}<span><b>${maskiert(p.name)}</b><small>${umfang}</small></span><span class="mitte">${wegkarteSvg(stationen, true)}</span><i>${KNOPF.zurueck}</i></button>`;
   };
   const sortiert = [
     ...vorzeigeprojekte(projekte),
     ...weitereProjekte(projekte),
-  ].sort(
-    (a, b) => Number(LERNWEGE[a.id].entwurf) - Number(LERNWEGE[b.id].entwurf),
-  );
+  ];
   return `<h3 class="gross">Nichts war von Anfang an perfekt</h3><p class="einleitung">Hier steht zu jedem Projekt, was ich entschieden, verworfen und gelernt habe. Abzweige, die nach unten enden, sind Entwürfe, die es nicht geschafft haben.</p><div class="wegliste">${sortiert.map(zeile).join("")}</div>`;
 }

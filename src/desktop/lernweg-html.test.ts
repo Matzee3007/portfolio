@@ -33,11 +33,6 @@ describe("lernwegHtml", () => {
     expect(zaehle(html, /class="bild weg"/g)).toBe(3);
   });
 
-  it("kennzeichnet nur Entwürfe als Entwurf", () => {
-    expect(lernwegHtml("launcher")).toContain("Entwurf, wird ergänzt.");
-    expect(lernwegHtml("portfolio")).not.toContain("Entwurf, wird ergänzt.");
-  });
-
   it("erklärt in der Legende nur Arten, die vorkommen", () => {
     const legende = (html: string) =>
       html.slice(html.indexOf('"legende"'), html.indexOf("<ol"));
@@ -74,14 +69,14 @@ describe("wegkarteSvg", () => {
 });
 
 describe("lernwegListe", () => {
-  it("führt zu jedem Lernweg, ausgearbeitete zuerst", () => {
+  it("führt zu jedem Lernweg, Vorzeigeprojekte zuerst", () => {
     const ids = [...lernwegListe().matchAll(/data-auf="([^"]+)"/g)];
     expect(ids.map((m) => m[1])).toEqual([
       "portfolio",
-      "quiz-poker",
-      "musik-app",
       "claude-ecosystem",
       "tages-dashboard",
+      "quiz-poker",
+      "musik-app",
       "karten-app",
       "launcher",
       "sport-fantasy",
