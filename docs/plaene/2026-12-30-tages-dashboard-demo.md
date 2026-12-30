@@ -100,7 +100,7 @@ export function dashboardHtml(s: Stand): string;      // Inhalt von .tagdemo
 Werte von `data-demo`: `bereich:<Bereich>`, `liga:<LigaId>` (öffnet „Sport“ mit Einzelansicht), `liste` (zurück zur Liste),
 `meldung:<Absender>-<Nr>` (öffnet „KI-News“ mit aufgeklappter Meldung), `falte:<Schlüssel>` (auf- und zuklappen).
 
-- [ ] **Schritt 1: Fehlschlagende Tests schreiben**
+- [x] **Schritt 1: Fehlschlagende Tests schreiben**
 
 ```ts
 const nach = (minute: number, s = ANFANG): Stand => ({ ...s, minute });
@@ -146,13 +146,13 @@ it("nennt weder echte Adressen noch Knöpfe, die der Desktop auswertet", () => {
   Dazu „zählt die neuen Meldungen“: Die Zahl am Reiter und in „Heute“ ist die Anzahl der Meldungen mit `neu` in den Daten (4),
   nicht fest eingetragen.
 
-- [ ] **Schritt 2:** `npx vitest run src/desktop/dashboard.test.ts` → FAIL, Datei `dashboard.ts` fehlt
-- [ ] **Schritt 3:** `dashboard-daten.ts` mit `VEREINE`, `LIGEN` und `NEWS` aus dem Mock, Partien und Meldungen als Objekte mit benannten
+- [x] **Schritt 2:** `npx vitest run src/desktop/dashboard.test.ts` → FAIL, Datei `dashboard.ts` fehlt
+- [x] **Schritt 3:** `dashboard-daten.ts` mit `VEREINE`, `LIGEN` und `NEWS` aus dem Mock, Partien und Meldungen als Objekte mit benannten
   Feldern statt Listen
-- [ ] **Schritt 4:** `dashboard.ts` umsetzen. Das Ergebnis der laufenden Partie folgt allein aus `minute`. Abweichung vom Mock: In
+- [x] **Schritt 4:** `dashboard.ts` umsetzen. Das Ergebnis der laufenden Partie folgt allein aus `minute`. Abweichung vom Mock: In
   Knöpfen stehen `<span>` statt `<h3>` (Überschriften in Knöpfen sind ungültiges HTML)
-- [ ] **Schritt 5:** `npm test` → PASS
-- [ ] **Schritt 6:** `bash checks.sh`, dann Commit „Add logic for dashboard demo“
+- [x] **Schritt 5:** `npm test` → PASS
+- [x] **Schritt 6:** `bash checks.sh`, dann Commit „Add logic for dashboard demo“
 
 ### Aufgabe 2: Demo im Fenster starten
 
@@ -178,7 +178,7 @@ export function dashboardStarten(fenster: HTMLElement): void;
 `skalierung` und `programmStarten` nehmen nur noch `WebProgramm`. Werte der Demo: Name „Dashboard-Demo“, Knopf „Demo starten“,
 `w` 1040, `h` 660. In `PROGRAMME` steht sie nach Quiz-Poker.
 
-- [ ] **Schritt 1: Fehlschlagende Tests in Vitest schreiben**
+- [x] **Schritt 1: Fehlschlagende Tests in Vitest schreiben**
 
   - `programme.test.ts`: „gibt es nur für Projekte mit Live-Adresse“ gilt nur noch für `art: "web"`. Neu: `programmHtml` der Demo
     enthält den genauen Hinweis aus „Feste Vorgaben“, aber kein `<iframe` und kein `http`.
@@ -189,7 +189,7 @@ export function dashboardStarten(fenster: HTMLElement): void;
   - `apps.test.ts`, `symbole.test.ts`: Name, Größe und Symbol der Demo.
   - `seite.test.ts`: „lädt nichts von fremden Servern“ prüft auch `dashboard.css`.
 
-- [ ] **Schritt 2: Fehlschlagende Browser-Tests schreiben** (`demo.browser.ts`, nur PC, Zeit über `page.clock`)
+- [x] **Schritt 2: Fehlschlagende Browser-Tests schreiben** (`demo.browser.ts`, nur PC, Zeit über `page.clock`)
 
   - „startet vom Projektfenster und von der Karte“: Dialog „Dashboard-Demo“ mit Hinweis und Partie „FC Musterstadt“.
   - „fragt keinen fremden Server“: alle drei Bereiche, eine Partie und eine Meldung öffnen → jede Anfrage geht an den Host der
@@ -201,22 +201,22 @@ export function dashboardStarten(fenster: HTMLElement): void;
   - „zeigt den Hinweis auch nach dem Scrollen“: `.tagdemo` ans Ende scrollen → Hinweis im sichtbaren Bereich des Fensters.
   - „beginnt nach dem Schließen von vorn“: 33 s vorstellen, schließen, neu starten → „1:1“ und Minute 61.
 
-- [ ] **Schritt 3:** `npm test` und `npx playwright test demo --project=pc` → FAIL, der Knopf „Demo starten“ fehlt
-- [ ] **Schritt 4:** `programme.ts` und `desktop.ts` umsetzen: `zeichne` ruft je nach `art` `programmStarten` oder `dashboardStarten` auf
-- [ ] **Schritt 5:** `dashboardStarten`: Ein Klick auf `[data-demo]` zeichnet neu. Alle 3 Sekunden vergeht eine Spielminute, auch
+- [x] **Schritt 3:** `npm test` und `npx playwright test demo --project=pc` → FAIL, der Knopf „Demo starten“ fehlt
+- [x] **Schritt 4:** `programme.ts` und `desktop.ts` umsetzen: `zeichne` ruft je nach `art` `programmStarten` oder `dashboardStarten` auf
+- [x] **Schritt 5:** `dashboardStarten`: Ein Klick auf `[data-demo]` zeichnet neu. Alle 3 Sekunden vergeht eine Spielminute, auch
   minimiert. Neu gezeichnet wird nur, wenn `brauchtNeuesBild` gilt, sonst nur der Text in `[data-minute]`. Bei 90 oder
   geschlossenem Fenster endet der Takt. Fokus: derselbe Knopf über seinen Wert von `data-demo`. Gibt es ihn nicht mehr, der
   Inhaltsbereich (`tabindex="-1"`). Beim Wechsel der Ansicht beginnt sie oben
-- [ ] **Schritt 6:** `dashboard.css` aus dem Mock übertragen, Schrift „Geist“ wie im Desktop, `.progleiste .demo` in `desktop.css`
-- [ ] **Schritt 7:** `npm test` und `npx playwright test demo --project=pc --project=pc-safari` → PASS
-- [ ] **Schritt 8:** Screenshots bei 1280 px von „Heute“, „Sport“ und „KI-News“ mit dem Mock vergleichen
-- [ ] **Schritt 9:** `bash checks.sh`, dann Commit „Run dashboard demo in a window“
+- [x] **Schritt 6:** `dashboard.css` aus dem Mock übertragen, Schrift „Geist“ wie im Desktop, `.progleiste .demo` in `desktop.css`
+- [x] **Schritt 7:** `npm test` und `npx playwright test demo --project=pc --project=pc-safari` → PASS
+- [x] **Schritt 8:** Screenshots bei 1280 px von „Heute“, „Sport“ und „KI-News“ mit dem Mock vergleichen
+- [x] **Schritt 9:** `bash checks.sh`, dann Commit „Run dashboard demo in a window“
 
 ### Aufgabe 3: Handy
 
 **Dateien:** Ändern `browser/handy.browser.ts`, `dashboard.css`, bei Bedarf `desktop.ts` (`zu`).
 
-- [ ] **Schritt 1: Tests schreiben**
+- [x] **Schritt 1: Tests schreiben**
 
   - „die Demo passt aufs Handy“: Demo starten, in „Heute“, „Sport“, einem Wettbewerb und „KI-News“ → `ragtHeraus` ist leer, alle
     Knöpfe sind mindestens 44 px hoch, der Hinweis ist ganz lesbar (`scrollWidth` ist nicht größer als `clientWidth`).
@@ -225,15 +225,15 @@ export function dashboardStarten(fenster: HTMLElement): void;
   - „Zurück schließt die Demo in einem Schritt“: Drei Ansichten öffnen, „Zurück“ → Projektfenster „Tages-Dashboard“ sichtbar, Adresse
     unverändert. Dasselbe mit `page.goBack()`.
 
-- [ ] **Schritt 2:** `npx playwright test handy --project=handy` → mindestens die Prüfung auf 44 px FAIL: Im Mock sind mehrere Knöpfe
+- [x] **Schritt 2:** `npx playwright test handy --project=handy` → mindestens die Prüfung auf 44 px FAIL: Im Mock sind mehrere Knöpfe
   niedriger (Reiter 42 px)
-- [ ] **Schritt 3:** Höhen in `dashboard.css` am Handy (`.handy .tagdemo button`) auf mindestens 44 px setzen
-- [ ] **Schritt 4:** `npx playwright test handy --project=handy` → PASS. Screenshots bei 390 px ansehen
-- [ ] **Schritt 5:** `bash checks.sh`, dann Commit „Fit dashboard demo to phones“
+- [x] **Schritt 3:** Höhen in `dashboard.css` am Handy (`.handy .tagdemo button`) auf mindestens 44 px setzen
+- [x] **Schritt 4:** `npx playwright test handy --project=handy` → PASS. Screenshots bei 390 px ansehen
+- [x] **Schritt 5:** `bash checks.sh`, dann Commit „Fit dashboard demo to phones“
 
 ### Aufgabe 4: Abnahme, Doku und Livegang
 
-- [ ] **Schritt 1:** `CLAUDE.md`: neue Dateien in die Repo-Struktur, „bisher Quiz-Poker“ anpassen. ADR 0012, „Konsequenzen“: festhalten, auf
+- [x] **Schritt 1:** `CLAUDE.md`: neue Dateien in die Repo-Struktur, „bisher Quiz-Poker“ anpassen. ADR 0012, „Konsequenzen“: festhalten, auf
   welchem Stand des echten Dashboards die Demo beruht und was ihr fehlt (dessen ADR 0017 und 0018)
 - [ ] **Schritt 2:** Agent `plan-pruefer`, PR, `/code-review low`, Funde mit dem Entwickler durchgehen
 - [ ] **Schritt 3 (Entwickler):** Demo lokal ansehen und freigeben

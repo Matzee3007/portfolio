@@ -53,7 +53,9 @@ src/profil.ts, kontakt.ts  Name, Rolle, Leitsatz, E-Mail, GitHub
 src/textliste.ts         Textfassung für Browser ohne JavaScript und Suchmaschinen
 src/desktop/desktop.ts   Zustand ins DOM übertragen, Maus, Tasten, Anmelden und Abmelden
 src/desktop/fenster.ts, verlauf.ts, menues.ts, terminal.ts   reine Logik
-src/desktop/programme.ts, programm-fenster.ts   Projekte, die im Fenster laufen (iframe), bisher Quiz-Poker
+src/desktop/programme.ts, programm-fenster.ts   Projekte, die im Fenster laufen: Quiz-Poker (iframe), Dashboard-Demo
+src/desktop/dashboard.ts, dashboard-daten.ts   Demo des Tages-Dashboards: reine Logik und erfundene Beispieldaten
+src/desktop/dashboard-fenster.ts, dashboard.css   Demo im Fenster: Klicks, laufende Partie, Gestaltung
 src/desktop/inhalte.ts   Inhalte der Fenster; lernwege.ts und entwuerfe.ts sind die Texte dazu
 src/desktop/desktop.css  Gestaltung nach dem Mock
 src/matbot/vertrag.ts    Typen, die Seite und Worker austauschen
