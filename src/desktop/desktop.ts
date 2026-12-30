@@ -706,8 +706,18 @@ function fensterStarten(
   const ausDoppelklick = (e: MouseEvent) =>
     e.detail > 1 && performance.now() - zuletztGeoeffnet < 500;
 
+  // Vor allen anderen, denn Fenster wie die Dashboard-Demo hören selbst auf Klicks
+  wurzel.addEventListener(
+    "click",
+    (e) => {
+      if (!ausDoppelklick(e)) return;
+      e.preventDefault();
+      e.stopPropagation();
+    },
+    true,
+  );
+
   wurzel.addEventListener("click", (e) => {
-    if (ausDoppelklick(e)) return e.preventDefault();
     const b = (e.target as Element).closest<HTMLElement | SVGElement>(
       "button, [data-sprung]",
     );

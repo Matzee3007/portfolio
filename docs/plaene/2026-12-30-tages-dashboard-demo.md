@@ -80,7 +80,7 @@ Keine. Die Demo läuft ganz im Browser.
 
 ```ts
 export type Bereich = "heute" | "sport" | "ki-news";
-export type LigaId = "muster" | "pokal" | "rennen";
+// LigaId ("muster" | "pokal" | "rennen") kommt aus dashboard-daten.ts
 export type Stand = {
   bereich: Bereich;
   liga: LigaId;
@@ -150,7 +150,8 @@ it("nennt weder echte Adressen noch Knöpfe, die der Desktop auswertet", () => {
 - [x] **Schritt 3:** `dashboard-daten.ts` mit `VEREINE`, `LIGEN` und `NEWS` aus dem Mock, Partien und Meldungen als Objekte mit benannten
   Feldern statt Listen
 - [x] **Schritt 4:** `dashboard.ts` umsetzen. Das Ergebnis der laufenden Partie folgt allein aus `minute`. Abweichung vom Mock: In
-  Knöpfen stehen `<span>` statt `<h3>` (Überschriften in Knöpfen sind ungültiges HTML)
+  Knöpfen stehen `<span>` statt `<h3>` (Überschriften in Knöpfen sind ungültiges HTML), und der Knopf der laufenden Partie hat kein
+  `aria-label`, damit Screenreader auch Spielstand und Minute vorlesen
 - [x] **Schritt 5:** `npm test` → PASS
 - [x] **Schritt 6:** `bash checks.sh`, dann Commit „Add logic for dashboard demo“
 
@@ -227,7 +228,8 @@ export function dashboardStarten(fenster: HTMLElement): void;
 
 - [x] **Schritt 2:** `npx playwright test handy --project=handy` → mindestens die Prüfung auf 44 px FAIL: Im Mock sind mehrere Knöpfe
   niedriger (Reiter 42 px)
-- [x] **Schritt 3:** Höhen in `dashboard.css` am Handy (`.handy .tagdemo button`) auf mindestens 44 px setzen
+- [x] **Schritt 3:** Höhen in `dashboard.css` am Handy (`.handy .tagdemo`) auf mindestens 44 px setzen.
+  Abweichung vom Mock: Lange Vereinsnamen werden getrennt, bei 360 px sprengten sie die Spalte
 - [x] **Schritt 4:** `npx playwright test handy --project=handy` → PASS. Screenshots bei 390 px ansehen
 - [x] **Schritt 5:** `bash checks.sh`, dann Commit „Fit dashboard demo to phones“
 
@@ -235,6 +237,6 @@ export function dashboardStarten(fenster: HTMLElement): void;
 
 - [x] **Schritt 1:** `CLAUDE.md`: neue Dateien in die Repo-Struktur, „bisher Quiz-Poker“ anpassen. ADR 0012, „Konsequenzen“: festhalten, auf
   welchem Stand des echten Dashboards die Demo beruht und was ihr fehlt (dessen ADR 0017 und 0018)
-- [ ] **Schritt 2:** Agent `plan-pruefer`, PR, `/code-review low`, Funde mit dem Entwickler durchgehen
+- [x] **Schritt 2:** Agent `plan-pruefer`, PR, `/code-review low`, Funde mit dem Entwickler durchgehen
 - [ ] **Schritt 3 (Entwickler):** Demo lokal ansehen und freigeben
 - [ ] **Schritt 4:** Merge, `npm run deploy`, `npm run matbot:index` (ADR 0012 ist Teil des Suchindex), Demo auf der Live-Seite starten

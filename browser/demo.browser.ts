@@ -121,7 +121,67 @@ test("beginnt nach dem Schließen von vorn", async ({ page }) => {
     .getByRole("button", { name: "Demo starten" })
     .click();
   await expect(knopf(page, /1:1\s*SV/)).toContainText("61'");
-  // Nur ein Takt läuft
+});
+
+test("beendet den Takt mit dem Fenster", async ({ page }) => {
+  await page.clock.install();
+  await page.evaluate(() => {
+    const takte = new Set<unknown>();
+    const { setInterval: an, clearInterval: aus } = window;
+    Object.assign(window, {
+      takte,
+      setInterval: (f: () => void, ms: number) => {
+        const nr = an(f, ms);
+        if (ms === 3000) takte.add(nr);
+        return nr;
+      },
+      clearInterval: (nr: number) => {
+        takte.delete(nr);
+        aus(nr);
+      },
+    });
+  });
+  const anzahl = () =>
+    page.evaluate(
+      () => (window as unknown as { takte: Set<unknown> }).takte.size,
+    );
+  await starte(page);
+  expect(await anzahl()).toBe(1);
+  await knopf(page, "Schließen").click();
+  await expect(fenster(page)).toHaveCount(0);
   await page.clock.runFor(3000);
-  await expect(knopf(page, /1:1\s*SV/)).toContainText("62'");
+  expect(await anzahl()).toBe(0);
+});
+
+test("ein Doppelklick auf „Demo starten“ löst in der Demo nichts aus", async ({
+  page,
+}) => {
+  await page.locator('#symbole [data-id="tages-dashboard"]').click();
+  await page.waitForTimeout(550); // Doppelklick-Schutz nach dem Öffnen
+  // Der zweite Klick trifft, was im neuen Fenster unter der Maus liegt, hier die laufende Partie
+  await page.evaluate(() => {
+    document
+      .querySelector<HTMLElement>('.fenster .haupt[data-auf^="start-"]')!
+      .click();
+    document
+      .querySelector(".tagdemo .held")!
+      .dispatchEvent(new MouseEvent("click", { bubbles: true, detail: 2 }));
+  });
+  await expect(reiter(page, "Heute")).toHaveAttribute("aria-current", "page");
+});
+
+test("zeigt „Sport“ im schmalen Fenster erst als Liste", async ({ page }) => {
+  await starte(page);
+  const r = (await fenster(page).boundingBox())!;
+  await page.mouse.move(r.x + r.width - 2, r.y + r.height - 2);
+  await page.mouse.down();
+  await page.mouse.move(r.x + 700, r.y + r.height - 2, { steps: 8 });
+  await page.mouse.up();
+  await reiter(page, "Sport").click();
+  const tabelle = fenster(page).getByRole("table");
+  await expect(tabelle).toBeHidden();
+  await knopf(page, /Musterliga/).click();
+  await expect(tabelle).toBeVisible();
+  await knopf(page, "‹ Sport").click();
+  await expect(tabelle).toBeHidden();
 });
