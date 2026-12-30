@@ -192,6 +192,8 @@ const ragtHeraus = (page: Page) =>
     const breit = [...document.querySelectorAll<HTMLElement>("body *")].filter(
       (el) =>
         el.checkVisibility() &&
+        // Text nur für Screenreader ist absichtlich auf 1 px beschnitten
+        !el.matches(".nur-vorlesen") &&
         getComputedStyle(el).overflowX !== "visible" &&
         el.scrollWidth > el.clientWidth,
     );
@@ -218,29 +220,107 @@ for (const breite of [390, 360])
     }
   });
 
+/** Knöpfe mitten im Satz (`.text`) sind ausgenommen, sie richten sich nach der Zeile. */
+const zuKlein = (page: Page) =>
+  page.evaluate(() =>
+    [
+      ...document.querySelectorAll<HTMLElement>(
+        "button:not(.text), a.haupt, a.zweit",
+      ),
+    ]
+      .filter((el) => el.checkVisibility() && !el.closest("[inert]"))
+      .filter((el) => el.getBoundingClientRect().height < 44)
+      .map((el) => el.textContent || el.ariaLabel),
+  );
+
 test("Schaltflächen sind mindestens 44 px hoch", async ({ page }) => {
-  /** Knöpfe mitten im Satz (`.text`) sind ausgenommen, sie richten sich nach der Zeile. */
-  const zuKlein = () =>
-    page.evaluate(() =>
-      [
-        ...document.querySelectorAll<HTMLElement>(
-          "button:not(.text), a.haupt, a.zweit",
-        ),
-      ]
-        .filter((el) => el.checkVisibility() && !el.closest("[inert]"))
-        .filter((el) => el.getBoundingClientRect().height < 44)
-        .map((el) => el.textContent || el.ariaLabel),
-    );
-  expect(await zuKlein(), "Startseite").toEqual([]);
+  expect(await zuKlein(page), "Startseite").toEqual([]);
   const ids = await alleApps(page);
   expect(ids).toHaveLength(16);
   for (const id of ids) {
     await page.locator(`.symbol[data-id="${id}"]`).tap();
     await expect(page.locator(`.fenster[data-id="${id}"]`)).toBeVisible();
-    expect(await zuKlein(), id).toEqual([]);
+    expect(await zuKlein(page), id).toEqual([]);
     await page.goBack();
     await expect(page.locator(".fenster")).toHaveCount(0);
   }
+});
+
+test.describe("Demo des Tages-Dashboards", () => {
+  const demo = (page: Page) => app(page, "Dashboard-Demo");
+  const knopf = (page: Page, name: string | RegExp) =>
+    demo(page).getByRole("button", { name });
+  const reiter = (page: Page, name: string) =>
+    demo(page)
+      .getByRole("navigation", { name: "Bereiche" })
+      .getByRole("button", { name });
+
+  async function demoStarten(page: Page) {
+    await symbol(page, "Tages-Dashboard").tap();
+    await app(page, "Tages-Dashboard")
+      .getByRole("button", { name: "Demo starten" })
+      .tap();
+    await expect(demo(page)).toBeVisible();
+  }
+
+  for (const breite of [390, 360])
+    test(`passt aufs Handy bei ${breite} px`, async ({ page }) => {
+      await page.setViewportSize({ width: breite, height: 664 });
+      await demoStarten(page);
+      const pruefe = async (ansicht: string) => {
+        expect(await ragtHeraus(page), ansicht).toEqual([]);
+        expect(await zuKlein(page), ansicht).toEqual([]);
+        await expect(demo(page).locator(".demo")).toBeInViewport({ ratio: 1 });
+      };
+      await pruefe("Heute");
+      await reiter(page, "Sport").tap();
+      await pruefe("Sport");
+      for (const liga of ["Musterliga", "Beispielpokal", "Rennserie"]) {
+        await knopf(page, new RegExp(liga)).tap();
+        const zu = demo(page).locator('.partie [aria-expanded="false"]');
+        while (await zu.count()) await zu.first().tap();
+        await pruefe(liga);
+        await knopf(page, "‹ Sport").tap();
+      }
+      await reiter(page, "KI-News").tap();
+      await knopf(page, "Zusammenfassung").first().tap();
+      await pruefe("KI-News");
+    });
+
+  test("„Sport“ zeigt erst die Liste, dann den Wettbewerb", async ({
+    page,
+  }) => {
+    await demoStarten(page);
+    await reiter(page, "Sport").tap();
+    const liste = demo(page).getByRole("navigation", { name: "Wettbewerbe" });
+    const tabelle = demo(page).getByRole("table");
+    await expect(liste.getByRole("button")).toHaveCount(3);
+    await expect(tabelle).toBeHidden();
+    await liste.getByRole("button", { name: /Musterliga/ }).tap();
+    await expect(tabelle).toBeVisible();
+    await expect(liste).toBeHidden();
+    await knopf(page, "‹ Sport").tap();
+    await expect(liste).toBeVisible();
+    await expect(tabelle).toBeHidden();
+  });
+
+  for (const [weg, zurueck] of [
+    ["Knopf", (page: Page) => knopf(page, "Zurück").tap()],
+    ["Geste", (page: Page) => page.goBack()],
+  ] as const)
+    test(`Zurück schließt die Demo in einem Schritt (${weg})`, async ({
+      page,
+    }) => {
+      const adresse = page.url();
+      await demoStarten(page);
+      await reiter(page, "Sport").tap();
+      await knopf(page, /Musterliga/).tap();
+      await reiter(page, "KI-News").tap();
+      await zurueck(page);
+      await expect(demo(page)).toHaveCount(0);
+      await expect(app(page, "Tages-Dashboard")).toBeVisible();
+      expect(page.url()).toBe(adresse);
+    });
 });
 
 test.describe("Mat-Bot", () => {

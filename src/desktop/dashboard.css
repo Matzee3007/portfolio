@@ -575,6 +575,9 @@
     padding: 12px 12px;
     gap: 0 8px;
     font-size: 14px;
+    /* Lange Vereinsnamen trennen, statt die Spalte zu sprengen */
+    overflow-wrap: anywhere;
+    hyphens: auto;
   }
   .tagdemo .falte {
     min-height: 44px;
@@ -582,4 +585,7 @@
   .tagdemo .ligakopf {
     font-size: 24px;
   }
+}
+.handy .tagdemo :is(header nav button, .feld button, .falte, .mehr) {
+  min-height: 44px;
 }
