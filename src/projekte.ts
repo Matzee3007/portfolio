@@ -61,7 +61,7 @@ export const projekte: readonly Projekt[] = [
     kurzinfo:
       "Quiz für Spieleabende: Alle setzen Pokerchips auf ihr Wissen, bevor die Frage kommt.",
     problemUndLoesung:
-      "Bei Quizabenden gewinnt meist, wer am meisten weiß. Mit Quiz-Poker zählt auch, wie gut man sich selbst einschätzt: Wer vor der Frage viel setzt, gewinnt oder verliert viel. Ein Quiz-Master eröffnet einen Spielraum, alle spielen am eigenen Gerät mit, und eigene Quizze entstehen im Editor.",
+      "Bei Quizabenden gewinnt meist, wer am meisten weiß. Mit Quiz-Poker zählt auch, wie gut man sich selbst einschätzt: Wer vor der Frage viel setzt, gewinnt oder verliert viel. Ein Quiz-Master eröffnet einen Spielraum, alle spielen am eigenen Gerät mit, und eigene Quizze entstehen im Editor. Man braucht mindestens drei Leute: einen Quiz-Master und zwei Mitspieler.",
     stack: [
       "Svelte 5",
       "TypeScript",
