@@ -7,10 +7,12 @@ import {
   programmHtml,
   programmVon,
   skalierung,
+  type WebProgramm,
 } from "./programme";
 import { symbol } from "./symbole";
 
-const g = programm("start-quiz-poker")!;
+const g = programm("start-quiz-poker") as WebProgramm;
+const demo = programm("start-tages-dashboard")!;
 
 describe("skalierung", () => {
   it("lässt schmale und breite Fenster, wie sie sind", () => {
@@ -44,9 +46,20 @@ describe("Programme", () => {
     expect(inhaltHtml(g.id)).toBe(html);
   });
 
-  it("gibt es nur für Projekte mit Live-Adresse, nicht für Musik-Bingo", () => {
-    for (const p of PROGRAMME)
+  it("kennzeichnet die Demo und bettet nichts ein", () => {
+    const html = programmHtml(demo);
+    expect(html).toContain(
+      "Demo mit Beispieldaten. Vereine, Ergebnisse und Meldungen sind erfunden.",
+    );
+    expect(html).not.toMatch(/<iframe|http/);
+    expect(inhaltHtml(demo.id)).toBe(html);
+  });
+
+  it("bettet nur Projekte mit Live-Adresse ein, nicht Musik-Bingo", () => {
+    for (const p of PROGRAMME.filter((x) => x.art === "web"))
       expect(projekte.find((x) => x.id === p.projekt)!.live).not.toBeNull();
+    expect(projekte.find((x) => x.id === demo.projekt)!.live).toBeNull();
+    expect(programmVon("tages-dashboard")).toBe(demo);
     expect(programmVon("quiz-poker")).toBe(g);
     expect(programmVon("musik-app")).toBeUndefined();
     expect(programmVon(null)).toBeUndefined();

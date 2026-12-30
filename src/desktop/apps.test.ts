@@ -14,6 +14,11 @@ describe("apps", () => {
       w: 1040,
       h: 660,
     });
+    expect(app("start-tages-dashboard")).toEqual({
+      name: "Dashboard-Demo",
+      w: 1040,
+      h: 660,
+    });
   });
 
   it("legt am PC jedes Projekt auf den Desktop, fertige zuerst", () => {

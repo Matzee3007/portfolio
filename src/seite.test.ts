@@ -5,18 +5,19 @@ import { describe, expect, it } from "vitest";
 import html from "../index.html?raw";
 
 // Direkt von der Festplatte: Vitest liefert CSS-Importe als leeren Text, auch mit ?raw.
-const css = readFileSync(
-  join(import.meta.dirname, "desktop/desktop.css"),
-  "utf8",
-);
+const lies = (datei: string) =>
+  readFileSync(join(import.meta.dirname, "desktop", datei), "utf8");
+const css = lies("desktop.css");
 
 describe("Seite", () => {
   it("lädt nichts von fremden Servern", () => {
     expect(html).not.toMatch(
       /<(script|link|img|video|source|iframe)[^>]+(src|href)="(https?:)?\/\//,
     );
-    expect(css).not.toMatch(/url\(["']?(https?:)?\/\//);
-    expect(css).not.toMatch(/@import/);
+    for (const text of [css, lies("dashboard.css")]) {
+      expect(text).not.toMatch(/url\(["']?(https?:)?\/\//);
+      expect(text).not.toMatch(/@import/);
+    }
   });
 
   it("liefert die Schriften selbst aus", () => {

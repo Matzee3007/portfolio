@@ -1412,6 +1412,15 @@ body #symbole .symbol.an .n {
   font-size: 13.5px;
   color: var(--ink);
 }
+.progleiste .demo {
+  color: #f3cf8f;
+  font-weight: 560;
+  white-space: normal;
+  line-height: 1.35;
+}
+.hell .progleiste .demo {
+  color: #7a4f05;
+}
 .buehne {
   flex: 1;
   min-height: 0;

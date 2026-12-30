@@ -1,10 +1,10 @@
-import { type Programm, skalierung } from "./programme";
+import { skalierung, type WebProgramm } from "./programme";
 
 const GEDULD_MS = 12_000;
 
 /** Begleitet ein geöffnetes Programmfenster: zeigt die Seite, sobald sie geladen ist, hilft weiter, wenn das zu lange
     dauert, und passt sie der Größe des Fensters an. */
-export function programmStarten(fenster: HTMLElement, g: Programm): void {
+export function programmStarten(fenster: HTMLElement, g: WebProgramm): void {
   const buehne = fenster.querySelector<HTMLElement>(".buehne")!;
   const seite = fenster.querySelector("iframe")!;
   const uhr = setTimeout(() => {

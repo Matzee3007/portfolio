@@ -63,7 +63,9 @@ Freigegeben am 2026-12-27: `docs/mocks/2026-12-27-desktop-programme.html`.
 - **Bekannte Grenze (so entschieden am 2026-12-27):** In Browsern ohne Navigation API geht „Zurück“ am Handy schrittweise durch
   den Verlauf des Programms. Wer dort im Quiz-Editor ein ungespeichertes Quiz hat und die Rückfrage mit „Abbrechen“
   beantwortet, kann sie bis zu 30-mal bekommen (Fund aus dem Review von PR #39, nicht nachgestellt).
-- Die Demo des Tages-Dashboards ist eine Nachbildung. Ändert sich das echte Dashboard, veraltet sie.
+- Die Demo des Tages-Dashboards ist eine Nachbildung. Ändert sich das echte Dashboard, veraltet sie. Sie zeigt den Stand des
+  Mocks vom 2026-12-27. Gelesen-Markierung (ADR 0017 des Dashboards) und Pokal-Kacheln (ADR 0018 des Dashboards) kamen
+  danach und fehlen (so entschieden am 2026-12-30).
 - „Nicht kommerziell“ hebt Markenrechte an Wappen nicht automatisch auf. Bei einer Beanstandung wird das Bild ersetzt.
 - **Offen:** Der Live-Link zu Musik-Bingo bleibt (entschieden am 2026-12-27). Das widerspricht ADR 0009 der musik-app
   („kein öffentliches Bewerben“ wegen der Spotify-Regeln). Eingebettet wird die App nicht, solange das ungeklärt ist.

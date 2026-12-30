@@ -42,6 +42,16 @@ describe("Menü „Ablage“", () => {
     expect(texte(mit("musik-app"))[0]).toBe("Live ausprobieren");
   });
 
+  it("startet beim Tages-Dashboard die Demo", () => {
+    const texte = eintraege("ablage", mit("tages-dashboard")).map(
+      (e) => e.text,
+    );
+    expect(texte.slice(0, 2)).toEqual(["Demo starten", "Code auf GitHub"]);
+    expect(finde("ablage", mit("tages-dashboard"), "Demo starten")!.auf).toBe(
+      "start-tages-dashboard",
+    );
+  });
+
   it("zeigt bei privaten Projekten und anderen Apps keinen Link", () => {
     expect(links(mit("karten-app"))).toEqual([]);
     expect(links(mit("kontakt"))).toEqual([]);
