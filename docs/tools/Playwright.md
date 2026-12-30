@@ -53,3 +53,5 @@ npx playwright test --headed --project pc           # zusehen
   4190. Lösung: einen anderen Port nehmen, z. B. 4193.
 - **ESLint meldet `ENOENT … test-results`:** Playwright löscht den Ordner, während ESLint ihn liest. Lösung: Laufen beide
   gleichzeitig, Playwright mit `--output <anderer Ordner>` starten.
+- **`Found another Vite preview process for this project`:** Es läuft schon ein Vorschau-Server dieses Projekts, auch auf einem
+  anderen Port. Lösung: mit `lsof -tiTCP:<port> -sTCP:LISTEN` finden und beenden.

@@ -1,6 +1,6 @@
 ---
 titel: "Plan: Demo des Tages-Dashboards"
-status: aktiv
+status: abgeschlossen
 erstellt: 2026-12-30
 tags: [plan, desktop, demo]
 ---
@@ -239,4 +239,4 @@ export function dashboardStarten(fenster: HTMLElement): void;
   welchem Stand des echten Dashboards die Demo beruht und was ihr fehlt (dessen ADR 0017 und 0018)
 - [x] **Schritt 2:** Agent `plan-pruefer`, PR, `/code-review low`, Funde mit dem Entwickler durchgehen
 - [x] **Schritt 3 (Entwickler):** Demo lokal ansehen und freigeben
-- [ ] **Schritt 4:** Merge, `npm run deploy`, `npm run matbot:index` (ADR 0012 ist Teil des Suchindex), Demo auf der Live-Seite starten
+- [x] **Schritt 4:** Merge, `npm run deploy`, `npm run matbot:index` (ADR 0012 ist Teil des Suchindex), Demo auf der Live-Seite starten
