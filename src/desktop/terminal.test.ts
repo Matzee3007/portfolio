@@ -46,6 +46,10 @@ describe("Terminal", () => {
       text: "Starte Quiz-Poker.",
       aktion: { art: "oeffne", app: "start-quiz-poker" },
     });
+    expect(fuehreAus("start tages").aktion).toEqual({
+      art: "oeffne",
+      app: "start-tages-dashboard",
+    });
   });
 
   it("sagt, was sich nicht starten lässt", () => {
@@ -53,7 +57,7 @@ describe("Terminal", () => {
       text: "Musik-Bingo läuft nicht im Desktop.",
     });
     expect(fuehreAus("start")).toEqual({
-      text: "Starten lässt sich: quiz-poker",
+      text: "Starten lässt sich: quiz-poker, tages-dashboard",
     });
     expect(fuehreAus("start xyz").text).toContain("Kein Projekt „xyz“.");
   });

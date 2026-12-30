@@ -18,6 +18,7 @@ describe("symbol", () => {
       ...HANDY_RASTER,
       "bild",
       "start-quiz-poker",
+      "start-tages-dashboard",
     ]);
     for (const id of alle) {
       const pfad = /href="([^"]+)"/.exec(symbol(id))![1];

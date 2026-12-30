@@ -63,13 +63,14 @@ describe("Startbildschirm am Handy", () => {
       "quiz-poker",
       "start-quiz-poker",
       "tages-dashboard",
+      "start-tages-dashboard",
       "projekte",
     ]);
     expect(html).toContain("Alle Projekte");
   });
 
   it("verspricht nichts, was es noch nicht gibt", () => {
-    expect(html).not.toMatch(/Mat-Bot|Demo/);
+    expect(html).not.toMatch(/Mat-Bot/);
   });
 });
 
@@ -79,6 +80,7 @@ describe("Projekte", () => {
   it("zeigt fünf fertige Projekte, die mit Bild zuerst", () => {
     expect(karten("fertig")).toEqual([
       "tages-dashboard",
+      "start-tages-dashboard",
       "quiz-poker",
       "start-quiz-poker",
       "musik-app",
@@ -87,11 +89,14 @@ describe("Projekte", () => {
     ]);
   });
 
-  it("startet nur Quiz-Poker direkt von der Karte", () => {
+  it("startet Quiz-Poker und die Demo direkt von der Karte", () => {
     const html = galerieHtml("alle");
-    expect(html.match(/data-auf="start-[^"]*"/g)).toHaveLength(1);
+    expect(html.match(/data-auf="start-[^"]*"/g)).toHaveLength(2);
     expect(html).toContain(
       'data-auf="start-quiz-poker" aria-label="Quiz-Poker: Starten"',
+    );
+    expect(html).toContain(
+      'data-auf="start-tages-dashboard" aria-label="Tages-Dashboard: Demo starten"',
     );
   });
 

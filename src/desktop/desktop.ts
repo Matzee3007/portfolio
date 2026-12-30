@@ -50,6 +50,7 @@ import { matbotStarten } from "./matbot";
 import { zeigerSetzen, zeigeWarten } from "./mauszeiger";
 import { menuesStarten } from "./menueleiste";
 import type { Eintrag, Hintergrund, Lagebild } from "./menues";
+import { dashboardStarten } from "./dashboard-fenster";
 import { programm } from "./programme";
 import { programmStarten } from "./programm-fenster";
 import { KNOPF, symbol } from "./symbole";
@@ -277,7 +278,8 @@ function fensterStarten(
         flaeche.append(el);
         if (f.id === "ueber") zeigeWahl();
         const g = programm(f.id);
-        if (g) programmStarten(el, g);
+        if (g?.art === "web") programmStarten(el, g);
+        if (g?.art === "demo") dashboardStarten(el);
       }
       el.inert = f.minimiert || (!pc() && zustand.aktiv !== f.id);
       el.classList.toggle("vorn", zustand.aktiv === f.id);
